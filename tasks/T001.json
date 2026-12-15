@@ -28,5 +28,5 @@
     "node scripts/check-task-records.mjs 통과, node --test scripts/check-task-records.test.mjs scripts/branch-guard.test.mjs 22개 통과",
     "미실행: Windows·macOS 실제 화면에서 투명 배경·무테·작업표시줄(Dock) 숨김의 육안 확인. 컨테이너에 컴포지터·데스크톱이 없어 BrowserWindow 옵션(transparent·frame:false·skipTaskbar)을 코드로만 확인했다."
   ],
-  "handoff": "base=develop 8b2b76f. 사용자가 Windows·macOS에서 npm ci && npm run dev로 투명·무테·작업표시줄 숨김을 육안 확인한 뒤 PR 병합을 판단한다. 다음 작업은 T002(src/shared/types.ts, store, ipc). 앱 빌드·타입 검사는 아직 CI에 연결하지 않았다(.github는 T001 범위 밖). 스냅샷: docs/handoffs/2026-12-15-T001-claude.md"
+  "handoff": "base=develop 8b2b76f. 사용자가 Windows·macOS에서 npm ci && npm run dev로 투명·무테·작업표시줄 숨김을 육안 확인한 뒤 PR 병합을 판단한다. 다음 작업은 T002(src/shared/types.ts, store, ipc). 앱 빌드·타입 검사는 아직 CI에 연결하지 않았다(.github는 T001 범위 밖). PR: https://github.com/yonguki1992/tree-on-desk/pull/3. 스냅샷: docs/handoffs/2026-12-15-T001-claude.md"
 }
