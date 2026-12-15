@@ -1,9 +1,9 @@
 {
   "id": "T001",
   "title": "Electron 앱 골격",
-  "status": "todo",
+  "status": "review",
   "owner": "claude",
-  "branch": "",
+  "branch": "feat/T001-electron-skeleton",
   "dependsOn": [],
   "scope": [
     "package.json",
@@ -19,6 +19,14 @@
     "깨끗한 체크아웃에서 의존성 설치 후 개발 모드로 투명·무테·작업표시줄 숨김 TreeWindow를 연다.",
     "React와 TypeScript로 동일 renderer 번들을 빌드하고 preload contextBridge를 연결한다. 개발 실행·타입 검사·빌드 명령을 docs/PROJECT.md에 기록한다."
   ],
-  "evidence": [],
-  "handoff": "프로젝트 지침을 읽고 electron-vite 진입점부터 만든다."
+  "evidence": [
+    "npm run typecheck / Linux, Node v22.23.5, TypeScript 7.0.2 / 성공 / tsconfig.node.json(main·preload·설정), tsconfig.web.json(renderer) 오류 0",
+    "npm run build / Linux / 성공 / out/main/index.js, out/preload/index.js, out/renderer/index.html 생성",
+    "깨끗한 복사본(git 추적 파일만)에서 npm ci → npm run build → 실행 / Linux / 성공 / Electron 45.7.0 바이너리는 첫 실행 때 내려받음",
+    "Playwright _electron + Xvfb로 빌드본 실행 / Linux / 성공 / 창 1개, 280x360, 표시됨, 크기 조절 불가, location.hash=#/, window.api 존재, window.require·ipcRenderer 미노출, body 배경 rgba(0,0,0,0), window.api.getVersion() IPC 응답 v0.0.0 렌더링",
+    "xvfb-run npm run dev / Linux / 성공 / dev server(5173)와 Electron이 25초간 비정상 종료 없이 실행. 로그의 IPv6 소켓·NODE_OPTIONS 오류는 컨테이너 환경 메시지",
+    "node scripts/check-task-records.mjs 통과, node --test scripts/check-task-records.test.mjs scripts/branch-guard.test.mjs 22개 통과",
+    "미실행: Windows·macOS 실제 화면에서 투명 배경·무테·작업표시줄(Dock) 숨김의 육안 확인. 컨테이너에 컴포지터·데스크톱이 없어 BrowserWindow 옵션(transparent·frame:false·skipTaskbar)을 코드로만 확인했다."
+  ],
+  "handoff": "base=develop 8b2b76f. 사용자가 Windows·macOS에서 npm ci && npm run dev로 투명·무테·작업표시줄 숨김을 육안 확인한 뒤 PR 병합을 판단한다. 다음 작업은 T002(src/shared/types.ts, store, ipc). 앱 빌드·타입 검사는 아직 CI에 연결하지 않았다(.github는 T001 범위 밖). 스냅샷: docs/handoffs/2026-12-15-T001-claude.md"
 }
