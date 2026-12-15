@@ -18,7 +18,7 @@ function createTreeWindow(): BrowserWindow {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: false
+      sandbox: true
     }
   })
 
@@ -37,6 +37,8 @@ function createTreeWindow(): BrowserWindow {
 ipcMain.handle('app:get-version', () => app.getVersion())
 
 app.whenReady().then(() => {
+  // macOS는 skipTaskbar만으로 Dock 아이콘이 숨겨지지 않는다.
+  if (process.platform === 'darwin') app.dock?.hide()
   createTreeWindow()
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createTreeWindow()
