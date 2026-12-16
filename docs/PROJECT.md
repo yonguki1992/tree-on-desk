@@ -10,7 +10,10 @@
 
 | 경로 | 책임 |
 | --- | --- |
-| `src/main/index.ts` | 앱 수명주기, TreeWindow 생성(투명·무테·작업표시줄 숨김), IPC 핸들러 |
+| `src/main/index.ts` | 앱 수명주기와 단일 실행, TreeWindow 생성(투명·무테·작업표시줄 숨김)과 저장 위치 복원 |
+| `src/main/store.ts` | 위젯 상태의 단일 기준. 변경을 검증해 합치고 `electron-store` 파일에 저장 |
+| `src/main/ipc.ts` | 상태 조회·변경 IPC 핸들러, 확정 상태를 열린 창에 전달 |
+| `src/shared/types.ts`, `src/shared/widgetState.ts` | Main·preload·renderer 공용 상태 타입, 기본값과 유효성 검사 |
 | `src/preload/index.ts`, `src/preload/api.d.ts` | contextBridge로 허용된 호출만 `window.api`에 노출하고 그 타입을 정의 |
 | `src/renderer/` | React 단일 번들. 창 종류는 해시 라우트(`#/`, 이후 `#/editor`, `#/onboarding`)로 구분 |
 | `electron.vite.config.ts`, `tsconfig*.json` | 빌드 설정과 Node(main·preload)/Web(renderer) 타입 검사 범위 |
@@ -23,6 +26,7 @@ Node 22.12.0 이상(Electron 45 요구, `package.json` engines)에서 저장소 
 npm ci              # 의존성 설치(lockfile 기준)
 npm run dev         # 개발 모드: renderer dev server + Electron TreeWindow 실행
 npm run typecheck   # main·preload·renderer 타입 검사
+npm test            # 상태 저장 단위 테스트(node:test)
 npm run build       # 타입 검사 후 out/ 에 main·preload·renderer 번들 생성
 npm run preview     # 빌드 결과로 앱 실행
 ```

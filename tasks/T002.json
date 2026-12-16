@@ -1,20 +1,24 @@
 {
   "id": "T002",
   "title": "위젯 상태 저장과 창 간 동기화",
-  "status": "todo",
+  "status": "in_progress",
   "owner": "claude",
-  "branch": "",
+  "branch": "feat/T002-widget-state",
   "dependsOn": [
     "T001"
   ],
   "scope": [
     "src/shared/types.ts",
+    "src/shared/widgetState.ts",
     "src/main/store.ts",
     "src/main/ipc.ts",
     "src/main/index.ts",
     "src/preload/",
     "package.json",
     "lockfile",
+    "src/main/store.test.ts",
+    "tsconfig.node.json, tsconfig.web.json의 shared 포함 설정",
+    "docs/PROJECT.md 모듈 표와 테스트 명령",
     "tasks/T002.json 및 해당 작업 인계 기록"
   ],
   "acceptance": [
@@ -22,6 +26,13 @@
     "Main이 electron-store 읽기·쓰기를 소유한다. Renderer는 제한된 IPC로 상태를 읽고 변경하며 열린 창은 확정 상태를 수신한다.",
     "설정·위치·배치·개인 프리셋·가이드 플래그를 변경한 뒤 재시작해 복원한다. 연속 변경 시 다른 필드가 유실되지 않는지 확인한다."
   ],
-  "evidence": [],
-  "handoff": "기획서 §4.4의 타입과 저장 기본값부터 맞춘다."
+  "evidence": [
+    "npm test / macOS 15.6.1, Node v24.22.1 / 성공 / 기본값, 전체 필드 연속 변경 후 복원, 잘못된 변경 거부, 손상 필드 복구, 저장 실패 시 이전 상태 유지 5개 통과",
+    "npm run build(typecheck 포함) / macOS, Node v24.22.1 / 성공",
+    "빌드본을 Playwright _electron과 임시 userData로 실행 / macOS, Electron 45.7.0 / 성공 / 두 창이 동시에 보낸 변경 8건이 유실 없이 저장되고 두 창 모두 같은 확정 상태를 수신. 잘못된 값과 Renderer의 위치 변경 거부, 구독 해제, 재시작 후 전체 상태 복원 확인",
+    "같은 환경 / 성공 / 저장 위치로 창 복원, 화면 밖 위치는 OS 기본 위치 사용, 깨진 JSON은 기본값으로 시작 후 재저장, 같은 userData의 두 번째 실행은 종료",
+    "npm run dev / macOS / 성공 / TreeWindow 표시",
+    "미실행: Windows 실기 확인(장비 없음), 실제 다중 모니터 분리 후 위치 복원. 검증에 쓴 Playwright 스크립트는 저장소에 넣지 않았다."
+  ],
+  "handoff": "base=develop 468f047. PR 생성 전. 저장된 크기와 항상 위는 T003·T004에서 창에 적용한다. 위치 기록은 T004의 드래그가 Main에서 store.update로 한다. 개인 프리셋 3개 한도와 ornamentId 목록 검증은 T006 범위다."
 }
