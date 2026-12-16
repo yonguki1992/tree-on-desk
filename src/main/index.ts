@@ -3,22 +3,17 @@ import { app, BrowserWindow, screen } from 'electron'
 import ElectronStore from 'electron-store'
 import type { WidgetState } from '../shared/types.ts'
 import { broadcastState, registerIpc } from './ipc.ts'
-import { createWidgetStore } from './store.ts'
+import { clampToWorkArea } from './position.ts'
+import { createWidgetStore, setAsideBrokenFile } from './store.ts'
 
 // 위젯 본체 기본 크기. 저장된 크기 프리셋(sm/md/lg)은 T003에서 트리 렌더링과 함께 연결한다.
 const TREE_WINDOW_SIZE = { width: 280, height: 360 }
 
-/** 저장된 위치가 지금 연결된 모니터에 보일 때만 쓴다. 아니면 OS 기본 위치로 연다. */
+/** 저장된 위치와 가장 가까운 모니터의 작업 영역 안으로 맞춘다. 저장한 적이 없으면 OS 기본 위치로 연다. */
 function restorePosition(saved: WidgetState['position']): { x: number; y: number } | undefined {
   if (!saved) return undefined
-  const position = { x: Math.round(saved.x), y: Math.round(saved.y) }
-  const { workArea } = screen.getDisplayMatching({ ...position, ...TREE_WINDOW_SIZE })
-  const visible =
-    position.x < workArea.x + workArea.width &&
-    position.x + TREE_WINDOW_SIZE.width > workArea.x &&
-    position.y < workArea.y + workArea.height &&
-    position.y + TREE_WINDOW_SIZE.height > workArea.y
-  return visible ? position : undefined
+  const bounds = { x: Math.round(saved.x), y: Math.round(saved.y), ...TREE_WINDOW_SIZE }
+  return clampToWorkArea(bounds, screen.getDisplayMatching(bounds).workArea)
 }
 
 function createTreeWindow(position: WidgetState['position']): BrowserWindow {
@@ -53,8 +48,8 @@ function createTreeWindow(position: WidgetState['position']): BrowserWindow {
 }
 
 function start(): void {
-  // 파일이 JSON으로 읽히지 않으면 비우고 기본값으로 시작한다.
-  const storage = new ElectronStore<Record<string, unknown>>({ clearInvalidConfig: true })
+  setAsideBrokenFile(join(app.getPath('userData'), 'config.json'))
+  const storage = new ElectronStore<Record<string, unknown>>({ name: 'config' })
   const store = createWidgetStore(storage, broadcastState)
   registerIpc(store)
 

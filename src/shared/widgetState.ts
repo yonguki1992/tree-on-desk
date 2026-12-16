@@ -14,7 +14,7 @@ export const DEFAULT_WIDGET_STATE: WidgetState = {
 
 type Check = (value: unknown) => boolean
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
+export const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 const isBoolean: Check = (value) => typeof value === 'boolean'
 const isId: Check = (value) => typeof value === 'string' && value.length > 0
@@ -67,14 +67,20 @@ export function assertStatePatch(patch: unknown): asserts patch is Partial<Widge
   }
 }
 
-/** 저장 파일을 읽는다. 없거나 잘못된 필드만 기본값으로 두고, 목록은 유효한 항목을 살린다. */
+/** 저장 파일을 읽는다. 없거나 잘못된 필드만 기본값으로 두고, 목록과 프리셋 안의 장식은 유효한 항목을 살린다. */
 export function restoreWidgetState(saved: unknown): WidgetState {
   const state = structuredClone(DEFAULT_WIDGET_STATE)
   if (!isRecord(saved)) return state
   const candidate: Record<string, unknown> = { ...saved }
   if (Array.isArray(saved.ornaments)) candidate.ornaments = saved.ornaments.filter(isPlacedOrnament)
   if (Array.isArray(saved.customPresets)) {
-    candidate.customPresets = saved.customPresets.filter(isTreePreset)
+    candidate.customPresets = saved.customPresets
+      .map((preset: unknown) =>
+        isRecord(preset) && Array.isArray(preset.ornaments)
+          ? { ...preset, ornaments: preset.ornaments.filter(isPlacedOrnament) }
+          : preset
+      )
+      .filter(isTreePreset)
   }
   for (const key of Object.keys(CHECKS) as (keyof WidgetState)[]) {
     if (CHECKS[key](candidate[key])) Object.assign(state, { [key]: candidate[key] })

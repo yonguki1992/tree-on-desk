@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { test } from 'node:test'
 import { DEFAULT_WIDGET_STATE } from '../shared/widgetState.ts'
-import { createWidgetStore } from './store.ts'
+import { createWidgetStore, setAsideBrokenFile } from './store.ts'
 
 const star = { instanceId: 'i-1', ornamentId: 'star_gold', x: 0, y: 1 }
 const preset = { id: 'p-1', name: '기본', ornaments: [star] }
@@ -82,6 +85,46 @@ test('손상된 필드만 기본값으로 두고 유효한 값과 항목은 살�
     theme: 'vector',
     ornaments: [star]
   })
+})
+
+test('프리셋 안의 잘못된 장식만 버리고 다시 저장한 뒤에도 프리셋을 유지한다', () => {
+  const storage = fakeStorage({
+    customPresets: [
+      { ...preset, ornaments: [star, { ...star, instanceId: 'i-2', x: 9 }, null] },
+      { ...preset, id: '' },
+      { id: 'p-2', name: '장식 없음' },
+      null
+    ]
+  })
+  const store = createWidgetStore(storage, () => {})
+  assert.deepEqual(store.get().customPresets, [preset])
+  store.update({ theme: 'vector' })
+  assert.deepEqual(createWidgetStore(storage, () => {}).get().customPresets, [preset])
+})
+
+test('읽을 수 없는 저장 파일만 원본 그대로 옮겨 둔다', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'tree-store-'))
+  const path = join(dir, 'config.json')
+  try {
+    setAsideBrokenFile(path)
+    assert.deepEqual(readdirSync(dir), [])
+
+    writeFileSync(path, '{"theme":"vector"}')
+    setAsideBrokenFile(path)
+    assert.deepEqual(readdirSync(dir), ['config.json'])
+
+    for (const broken of ['{"theme": "vec', '', '[]']) {
+      writeFileSync(path, broken)
+      setAsideBrokenFile(path)
+      const [name, ...rest] = readdirSync(dir)
+      assert.deepEqual(rest, [])
+      assert.match(name!, /^config\.json\.broken-\d+$/)
+      assert.equal(readFileSync(join(dir, name!), 'utf8'), broken)
+      rmSync(join(dir, name!))
+    }
+  } finally {
+    rmSync(dir, { recursive: true })
+  }
 })
 
 test('저장에 실패하면 이전 상태를 유지하고 알리지 않는다', () => {
