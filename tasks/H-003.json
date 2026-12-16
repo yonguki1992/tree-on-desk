@@ -12,7 +12,8 @@
     "harness.py update가 관리하는 공통 파일",
     "docs/PROJECT.md 하네스 검증 명령",
     "docs/TODO.md 카드 링크",
-    "tasks/H-003.json"
+    "tasks/H-003.json",
+    "docs/reviews/INDEX.md 안내 문장"
   ],
   "acceptance": [
     "원본 status가 0.2.0 b2d65d3과 일치한다.",
@@ -27,7 +28,8 @@
     "원본 tests/smoke.py / macOS / 성공",
     "AGENTS.md·CLAUDE.md·docs/TODO.md·docs/PROJECT.md·docs/workflow 3개 문서의 상대 링크 확인 / 성공",
     "0.2.0에서 scripts/check-task-records.mjs와 테스트가 제거되어 docs/PROJECT.md의 실행 안내도 삭제했다. branch-guard 스크립트와 .claude/settings.json은 바뀌지 않았다.",
-    "T001 브랜치와 겹치는 변경 파일은 docs/PROJECT.md 하나이며, T001 작업 트리에 git apply --check로 이 변경이 충돌 없이 적용됨을 확인했다(적용은 하지 않음)."
+    "T001 브랜치와 겹치는 변경 파일은 docs/PROJECT.md 하나이며, T001 작업 트리에 git apply --check로 이 변경이 충돌 없이 적용됨을 확인했다(적용은 하지 않음).",
+    "Codex 독립 검토(PR #4, 88eadef): 병합을 막을 문제 없음, P3 1건. docs/reviews/INDEX.md 첫 문장이 새 PR 등록 지시로 읽힌다는 지적을 받아 보관 안내로 바꿨다. 기존 링크는 보존했다."
   ],
-  "handoff": "base=develop 8b2b76f. PR: https://github.com/yonguki1992/tree-on-desk/pull/4. 다음 행동: 독립 리뷰 여부와 병합을 사용자가 판단한다. 병합 후 진행 중인 브랜치는 develop을 가져와야 새 규칙이 적용된다. 0.2.0 시작 파일에서 docs/reviews/INDEX.md가 빠졌지만 프로젝트 기록이므로 파일은 그대로 두었다."
+  "handoff": "base=develop 8b2b76f. PR: https://github.com/yonguki1992/tree-on-desk/pull/4. 다음 행동: 병합을 사용자가 판단한다. 병합 후 진행 중인 브랜치는 develop을 가져와야 새 규칙이 적용된다. docs/reviews/INDEX.md는 기존 PR 기록으로 보존하고 새 PR은 등록하지 않는다."
 }
