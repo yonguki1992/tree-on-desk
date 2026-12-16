@@ -1,7 +1,7 @@
 {
   "id": "T002",
   "title": "위젯 상태 저장과 창 간 동기화",
-  "status": "in_progress",
+  "status": "review",
   "owner": "claude",
   "branch": "feat/T002-widget-state",
   "dependsOn": [
@@ -34,5 +34,5 @@
     "npm run dev / macOS / 성공 / TreeWindow 표시",
     "미실행: Windows 실기 확인(장비 없음), 실제 다중 모니터 분리 후 위치 복원. 검증에 쓴 Playwright 스크립트는 저장소에 넣지 않았다."
   ],
-  "handoff": "base=develop 468f047. PR 생성 전. 저장된 크기와 항상 위는 T003·T004에서 창에 적용한다. 위치 기록은 T004의 드래그가 Main에서 store.update로 한다. 개인 프리셋 3개 한도와 ornamentId 목록 검증은 T006 범위다."
+  "handoff": "base=develop 468f047. PR: https://github.com/yonguki1992/tree-on-desk/pull/5. 다음 행동: Codex 검토 후 사용자가 병합을 판단한다. 저장된 크기와 항상 위는 T003·T004에서 창에 적용한다. 위치 기록은 T004의 드래그가 Main에서 store.update로 한다. 개인 프리셋 3개 한도와 ornamentId 목록 검증은 T006 범위다."
 }
