@@ -31,7 +31,19 @@
     "개발 모드 실렌더 확인 / Linux, Xvfb, electron-vite dev --rendererOnly + Playwright _electron / 성공 / http://localhost:5173/#/에서 .placeholder-tree 존재, 문구 'Tree on Desk v0.0.0 · linux', window.$RefreshReg$ 설치, 콘솔 오류 0",
     "P2 sandbox: webPreferences.sandbox=true로 변경. 빌드본·개발 모드 모두 getLastWebPreferences().sandbox=true에서 window.api.getVersion() 응답 표시 확인",
     "P2 macOS Dock: darwin에서 app.dock?.hide() 적용. 미실행: macOS 실기 확인(컨테이너 Linux)",
-    "P3: package.json engines.node >=22.12.0, docs/PROJECT.md 동일 기준으로 갱신. typecheck·build·하네스 검사·테스트 22개 재통과"
+    "P3: package.json engines.node >=22.12.0, docs/PROJECT.md 동일 기준으로 갱신. typecheck·build·하네스 검사·테스트 22개 재통과",
+    "macOS 실기 확인(head beb953d) / macOS 15.6.1 arm64, Node v24.22.1, Electron 45.7.0, npm run dev / 성공 / 전체 화면 캡처에서 트리 바깥으로 배경화면이 보이고 제목 막대·테두리 없음. 문구 'Tree on Desk v0.0.0 · darwin' 표시. lsappinfo ApplicationType=UIElement로 Dock 미표시 유형 확인(Dock 자체의 육안 확인은 하지 않음)",
+    "npm ci, npm run build(typecheck 포함) / macOS 15.6.1, Node v24.22.1 / 성공",
+    "npm ci 직후 npm run dev / macOS 15.6.1, Node v24.22.1 / 실패 / 'Error: Electron uninstall'. Electron 45.7.0 패키지에 postinstall이 없고 electron-vite 6의 getElectronPath()는 path.txt가 없으면 내려받지 않고 중단한다. npx install-electron --no 실행 후 같은 명령이 성공했다. 첫 실행 때 자동으로 내려받는다는 앞선 기록과 docs/PROJECT.md 설명은 npm run dev에 맞지 않는다.",
+    "미실행: Windows 실기 확인(장비 없음)",
+    "깨끗한 복사본(beb953d의 추적 파일만)에서 npm ci 후 원본 npm run dev·npm run preview / macOS 15.6.1, Node v24.22.1 / 둘 다 실패 / 'Error: Electron uninstall' 재현",
+    "같은 복사본에 수정안(predev·prepreview에 install-electron --no) 적용, node_modules·out 삭제 후 npm ci부터 재실행 / macOS 15.6.1, Node v24.22.1 / 성공 / dev·preview 모두 280x360 창 표시, ApplicationType=UIElement, 프로세스 그룹에 SIGINT(Ctrl+C 상당)를 보내면 Electron까지 종료. 수정안은 아직 저장소 package.json에 반영하지 않았다.",
+    "깨끗한 설치 실행 실패 수정: package.json에 predev·prepreview(install-electron --no) 추가, docs/PROJECT.md의 바이너리 설치 설명 정정",
+    "수정 후 저장소에서 npm ci → npm run dev(빈 Electron 다운로드 캐시) → npm run build → npm run preview / macOS 15.6.1, Node v24.22.1 / 성공 / 바이너리 자동 설치, 280x360 창 생성, ApplicationType=UIElement, SIGINT로 Electron까지 종료, 빌드 CSP script-src 'self' 유지",
+    "창 표시 시간 / macOS / 첫 dev·preview 확인에서는 실행 6초 뒤에도 창이 화면 표시 상태가 아니었고, 이어 실행한 dev는 약 20초 뒤 표시됐다. 이후 dev 3회·preview 3회 측정에서는 모두 0.9~2.3초에 표시되어 재현되지 않았다. 원인은 확인하지 못했다.",
+    "하네스 기록 검사 통과, node --test 22개 통과 / macOS, Node v24.22.1",
+    "재시험 / macOS 15.6.1, Node v24.22.1 / 성공 / npm ci 직후 첫 dev 3회는 6.1~6.5초, 이어 실행한 preview 3회는 1.2~1.5초에 창 표시. build, 빌드 CSP, SIGINT 종료, 하네스 검사와 테스트 22개 통과",
+    "창 표시 추적 / macOS / 별도 dev 1회에서 창이 화면 표시 상태가 아닌 사례가 다시 나왔다. 이어 dev를 10회, 각 15초씩 추적한 결과 모두 1.2~2.5초에 표시되고 이후 유지됐다. 다른 데스크톱(Space)으로 전환된 영향일 수 있으나 확인하지 못했다."
   ],
-  "handoff": "base=develop 8b2b76f. PR: https://github.com/yonguki1992/tree-on-desk/pull/3. Codex 리뷰 반영 완료, 사용자가 Windows·macOS에서 npm ci && npm run dev로 투명·무테·작업표시줄/Dock 숨김을 육안 확인한 뒤 병합을 판단한다. macOS는 Dock을 숨기고 트레이·메뉴가 T004 전까지 없어 종료는 dev를 실행한 터미널에서 Ctrl+C로 한다. 앱 빌드·타입 검사 CI 연결은 미정(.github는 범위 밖). 다음 작업 T002. 스냅샷: docs/handoffs/2026-12-15-T001-claude.md, docs/handoffs/2026-12-15-T001-claude-02.md"
+  "handoff": "base=develop 8b2b76f. PR: https://github.com/yonguki1992/tree-on-desk/pull/3. 깨끗한 설치 직후 실행 실패를 수정하고 macOS에서 재검증했다. 다음 행동: 사용자가 Windows 실기 확인과 병합을 판단한다. 개발 CSP 완화 유지 여부는 사용자 결정 대기. 창이 실행 직후 화면 표시 상태가 아닌 사례가 간헐적으로 있었고 원인은 미확인이다. 실제 사용에서 보이면 조사한다. macOS 종료는 T004 전까지 dev 터미널의 Ctrl+C로 한다. 앱 빌드·타입 검사 CI 연결은 미정(.github는 범위 밖). 다음 작업 T002. 최신 스냅샷: docs/handoffs/2026-12-16-T001-claude-02.md"
 }

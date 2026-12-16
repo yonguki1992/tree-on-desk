@@ -17,7 +17,7 @@
 
 ## 앱 개발·검증 명령
 
-Node 22.12.0 이상(Electron 45 요구, `package.json` engines)에서 저장소 루트 기준으로 실행한다. Electron 바이너리는 `npm ci`가 아니라 처음 실행할 때 내려받는다.
+Node 22.12.0 이상(Electron 45 요구, `package.json` engines)에서 저장소 루트 기준으로 실행한다. Electron 바이너리는 `npm ci`로 설치되지 않는다. `npm run dev`와 `npm run preview`가 실행 전에 `install-electron`으로 잠금 파일 버전을 내려받으며, 이미 있으면 건너뛴다.
 
 ```sh
 npm ci              # 의존성 설치(lockfile 기준)
