@@ -6,7 +6,28 @@
 
 ## 스택과 모듈 경계
 
-초안의 대상은 Windows와 macOS다. Electron, React, TypeScript를 사용하고 Main이 창과 저장 상태를 관리하며 Renderer가 트리와 편집 화면을 그리는 구조를 제안한다. 앱 구현과 빌드 명령은 첫 제품 카드에서 확정한다.
+대상은 Windows와 macOS다. Electron, React, TypeScript를 `electron-vite`로 빌드한다(T001). Main이 창과 저장 상태를 관리하고 Renderer가 트리와 편집 화면을 그린다.
+
+| 경로 | 책임 |
+| --- | --- |
+| `src/main/index.ts` | 앱 수명주기, TreeWindow 생성(투명·무테·작업표시줄 숨김), IPC 핸들러 |
+| `src/preload/index.ts`, `src/preload/api.d.ts` | contextBridge로 허용된 호출만 `window.api`에 노출하고 그 타입을 정의 |
+| `src/renderer/` | React 단일 번들. 창 종류는 해시 라우트(`#/`, 이후 `#/editor`, `#/onboarding`)로 구분 |
+| `electron.vite.config.ts`, `tsconfig*.json` | 빌드 설정과 Node(main·preload)/Web(renderer) 타입 검사 범위 |
+
+## 앱 개발·검증 명령
+
+Node 22.12.0 이상(Electron 45 요구, `package.json` engines)에서 저장소 루트 기준으로 실행한다. Electron 바이너리는 `npm ci`로 설치되지 않는다. `npm run dev`와 `npm run preview`가 실행 전에 `install-electron`으로 잠금 파일 버전을 내려받으며, 이미 있으면 건너뛴다.
+
+```sh
+npm ci              # 의존성 설치(lockfile 기준)
+npm run dev         # 개발 모드: renderer dev server + Electron TreeWindow 실행
+npm run typecheck   # main·preload·renderer 타입 검사
+npm run build       # 타입 검사 후 out/ 에 main·preload·renderer 번들 생성
+npm run preview     # 빌드 결과로 앱 실행
+```
+
+배포 패키징(`electron-builder`)은 T008에서 추가한다.
 
 ## 하네스 검증과 업데이트
 
