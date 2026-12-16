@@ -1,7 +1,7 @@
 {
   "id": "T001",
   "title": "Electron 앱 골격",
-  "status": "review",
+  "status": "done",
   "owner": "claude",
   "branch": "feat/T001-electron-skeleton",
   "dependsOn": [],
