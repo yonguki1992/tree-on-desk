@@ -1,7 +1,7 @@
 {
   "id": "H-003",
   "title": "공통 하네스 0.2.0 반영",
-  "status": "in_progress",
+  "status": "review",
   "owner": "claude",
   "branch": "feat/H-003-harness-0.2.0",
   "dependsOn": [
@@ -29,5 +29,5 @@
     "0.2.0에서 scripts/check-task-records.mjs와 테스트가 제거되어 docs/PROJECT.md의 실행 안내도 삭제했다. branch-guard 스크립트와 .claude/settings.json은 바뀌지 않았다.",
     "T001 브랜치와 겹치는 변경 파일은 docs/PROJECT.md 하나이며, T001 작업 트리에 git apply --check로 이 변경이 충돌 없이 적용됨을 확인했다(적용은 하지 않음)."
   ],
-  "handoff": "base=develop 8b2b76f. 구현·검증 완료, 커밋과 PR은 아직 없다. 다음 행동: 커밋 후 develop 대상 PR을 열고 review로 바꾼다. 0.2.0 시작 파일에서 docs/reviews/INDEX.md가 빠졌지만 프로젝트 기록이므로 파일은 그대로 두었다."
+  "handoff": "base=develop 8b2b76f. PR: https://github.com/yonguki1992/tree-on-desk/pull/4. 다음 행동: 독립 리뷰 여부와 병합을 사용자가 판단한다. 병합 후 진행 중인 브랜치는 develop을 가져와야 새 규칙이 적용된다. 0.2.0 시작 파일에서 docs/reviews/INDEX.md가 빠졌지만 프로젝트 기록이므로 파일은 그대로 두었다."
 }
