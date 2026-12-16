@@ -1,7 +1,7 @@
 {
   "id": "H-003",
   "title": "공통 하네스 0.2.0 반영",
-  "status": "review",
+  "status": "done",
   "owner": "claude",
   "branch": "feat/H-003-harness-0.2.0",
   "dependsOn": [
