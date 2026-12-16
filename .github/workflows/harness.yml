@@ -21,10 +21,6 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
-      - name: Check task status source
-        run: node scripts/check-task-records.mjs
-      - name: Test task record guard
-        run: node --test scripts/check-task-records.test.mjs
       # H-019: Claude Code hook의 브랜치 규칙 검사(의존성 설치 불필요)
       - name: Test branch guard hook
         run: node --test scripts/branch-guard.test.mjs

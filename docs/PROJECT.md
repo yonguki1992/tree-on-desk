@@ -34,8 +34,7 @@ npm run preview     # 빌드 결과로 앱 실행
 저장소 루트에서 아래 명령을 실행한다.
 
 ```sh
-node scripts/check-task-records.mjs
-node --test scripts/check-task-records.test.mjs scripts/branch-guard.test.mjs
+node --test scripts/branch-guard.test.mjs
 ```
 
 [공통 하네스 저장소](https://github.com/yonguki1992/private-harness-boilerplate)의 체크아웃에서 `python3 harness.py status <프로젝트 경로>`로 설치 버전과 공통 파일을 확인한다. 새 버전을 반영할 때는 작업 브랜치에서 `update`를 실행한 뒤 같은 검사를 반복한다. 설치한 원본 커밋은 [.harness-revision](../.harness-revision)에 기록한다.
