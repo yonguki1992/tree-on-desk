@@ -30,5 +30,5 @@
     "용욱님 최종 채택: 보완한 픽셀 트리와 시안 전체, pinecone 포함 11종의 제작 크기·종횡비, 전구 A/B 교대 점등, resources/tray/ 경로. sm·md·lg 표시 너비는 T003 착수 전에 결정한다.",
     "node --test scripts/branch-guard.test.mjs / Linux Mint 22.3, Node v24.22.1 / 성공 / 12개 통과. 앱 코드 변경이 없어 앱 테스트·빌드는 미실행"
   ],
-  "handoff": "base=develop 3d0a4cb. 목록: docs/design/asset-list.md, 시안: docs/design/samples/. 다음 행동: 사용자가 병합을 판단한다. 병합 후 T003-B가 채택된 시안 6개를 옮기고 전구 8개, 나머지 오너먼트 9종(18개), 트레이 아이콘 4개를 제작한다. T003 착수 전 결정: sm·md·lg 표시 너비(140·280·420px 또는 200·280·360px)."
+  "handoff": "base=develop 3d0a4cb. PR: https://github.com/yonguki1992/tree-on-desk/pull/7. 목록: docs/design/asset-list.md, 시안: docs/design/samples/. 다음 행동: 사용자가 병합을 판단한다. 병합 후 T003-B가 채택된 시안 6개를 옮기고 전구 8개, 나머지 오너먼트 9종(18개), 트레이 아이콘 4개를 제작한다. T003 착수 전 결정: sm·md·lg 표시 너비(140·280·420px 또는 200·280·360px)."
 }
