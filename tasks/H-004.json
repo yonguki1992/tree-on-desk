@@ -1,0 +1,36 @@
+{
+  "id": "H-004",
+  "title": "Herdr + Cloud Co-op 협업 절차 도입",
+  "status": "review",
+  "owner": "claude",
+  "branch": "docs/H-004-coop-harness",
+  "dependsOn": [
+    "H-003"
+  ],
+  "scope": [
+    "AGENTS.md",
+    "docs/workflow/",
+    "docs/templates/REVIEW.md",
+    "scripts/branch-guard.mjs의 핫픽스 안내 문구",
+    "docs/PROJECT.md의 하네스 안내",
+    "docs/TODO.md 카드 링크",
+    "tasks/H-004.json"
+  ],
+  "acceptance": [
+    "AGENTS.md에 용욱님·agy·Claude Code·로컬 Codex·Codex Cloud의 역할을 구분하고, AI 중 Claude Code만 저장소 파일을 고치도록 명시한다.",
+    "COLLABORATION.md에 4단계 절차, 코드 PR과 경량 PR의 검토자, 일반·인라인 댓글 회수, 이견 중재 경로를 적는다.",
+    "PR 댓글 제목 맨 앞의 [Claude]·[Codex] 표기와 검토 대상 커밋 SHA 기록을 규칙으로 둔다.",
+    "done 전환은 용욱님이 직접 한다. AI가 done 처리용 후속 PR을 만들라는 안내가 문서와 branch-guard에 남지 않는다. 핫픽스의 main·develop 양쪽 병합 조건은 유지한다.",
+    "기획 파트너가 저장소를 보지 못한다는 전제를 없애고 Phase 1 합의 메모 형식을 둔다.",
+    ".harness-revision은 바꾸지 않고 프로젝트 전용 확장임을 PROJECT.md에 남긴다."
+  ],
+  "evidence": [
+    "node --test scripts/branch-guard.test.mjs / Linux Mint 22.3, Node v24.22.1 / 성공 / 12개 통과",
+    "sessionStartMessage에 hotfix 브랜치를 넣어 출력 확인 / Linux Mint 22.3, Node v24.22.1 / 성공 / '병합 후 기록 PR도 develop 대상'이던 안내가 사용자 직접 기록으로 바뀜. 브랜치 생성·push 검사 로직은 그대로",
+    "AGENTS.md·CLAUDE.md·docs/TODO.md·docs/PROJECT.md·docs/workflow·docs/templates의 상대 링크와 제목 앵커 확인 / 성공",
+    "done 기록용 PR을 만들라는 안내와 저장소를 보지 못하는 챗봇 전제가 지침 문서·훅·PR 양식에 남지 않았는지 검색 / 성공 / 금지 규칙 문장만 남음",
+    ".harness-revision 변경 없음 확인 / 성공",
+    "미실행: 원본 harness.py status(이 장비에서 원본 체크아웃을 찾지 못함), 앱 테스트·빌드(앱 코드 변경 없음), Codex Cloud 연동과 새 4단계 절차의 실제 운용"
+  ],
+  "handoff": "base=develop a6e5731. 다음 행동: Codex가 PR을 검토하고(scripts/branch-guard.mjs의 안내 문구 한 줄이 포함되어 검토 경로는 용욱님이 정한다) 용욱님이 병합을 판단한다. 병합과 done 기록은 용욱님이 직접 한다. 공통 하네스를 update할 때 전용 규칙이 유지되는지 확인한다."
+}

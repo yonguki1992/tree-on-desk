@@ -2,15 +2,17 @@
 
 ## 역할
 
-- 김용욱: 요구사항·우선순위와 PR 승인·거절·병합·닫기를 결정하고 실행한다. AI는 approve/reject/merge/close와 auto-merge 설정을 하지 않고 검토 의견과 권고만 남긴다.
-- Claude Code: 기본 구현 담당. 사용자 지시로 구현 담당을 바꿀 수 있다.
-- Codex: 설계 정합성·구현 검토·보완·Todo 정리 담당. PR을 검토하면 대상 커밋, 주요 발견 사항과 권고를 PR 댓글로 남기고 용욱님에게 핵심과 댓글 링크를 알린다. 재검토 때는 기존 지적의 반영 여부를 적는다.
-- Gemini: 용욱님과 기획안을 탐색하는 챗봇이며 저장소를 보지 못한다. 채택한 안은 용욱님이 [기획 메모](docs/workflow/PLANNING-BRIEF.md) 형식으로 Codex에 넘긴다.
+- 김용욱: 요구사항·우선순위와 PR 승인·거절·병합·닫기를 결정하고 실행한다. 병합 후 `tasks/<ID>.json`을 done으로 바꾸는 일도 직접 한다. AI는 approve/reject/merge/close, auto-merge 설정, done 처리용 후속 PR 생성을 하지 않고 검토 의견과 권고만 남긴다.
+- Antigravity(agy, Gemini): 저장소를 직접 읽는 기획·오케스트레이터. herdr(hc)로 로컬 Codex와 Claude Code를 조율하고 비주얼 시안을 만든다. PR 댓글은 확인만 하고 쓰지 않는다. Claude Code와 Codex의 의견이 갈리면 herdr로 중재한다. 저장소 파일을 직접 고치지 않으며, 시안은 Claude Code가 저장소에 반영한다.
+- Claude Code: AI 중 유일하게 저장소 파일을 고친다(Single Writer). 구현, 문서·시안 반영, 커밋, push, PR 생성을 맡는다. PR의 일반 댓글과 인라인 리뷰 댓글을 회수해 단순 수정은 반영하고 다시 push한다.
+- Codex: 저장소 파일을 고치지 않고 검토한다. PR 검토 결과는 대상 커밋 SHA와 함께 PR 댓글로 남기고, 재검토 때는 기존 지적의 반영 여부를 적는다.
+  - 로컬 Codex(herdr): 읽기 전용 설계 토론, 문서·에셋 등 경량 PR 검토
+  - Codex Cloud: 코드가 포함된 PR의 원격 샌드박스 테스트와 리뷰
 - 문서에 없는 제품 요구사항을 확정 사실로 만들지 않는다.
 
 ## 브랜치
 
-일반 작업은 최신 `origin/develop`에서 작업 브랜치를 만들어 develop 대상 PR로 제안한다. main/develop에 직접 push하지 않는다. 핫픽스를 포함한 상세 정책은 [협업 운영 절차](docs/workflow/COLLABORATION.md)에 있다.
+일반 작업은 최신 `origin/develop`에서 작업 브랜치를 만들어 develop 대상 PR로 제안한다. AI는 main/develop에 직접 push하지 않는다. 핫픽스를 포함한 상세 정책은 [협업 운영 절차](docs/workflow/COLLABORATION.md)에 있다.
 
 ## 작업 기록
 
@@ -31,5 +33,6 @@
 ## 작업 종료
 
 - 수행한 검증 명령, 결과, 미실행 항목과 이유를 카드 evidence와 PR 본문에 남긴다. 실행하지 않은 것을 성공이라고 쓰지 않는다.
-- PR이 열려 있는 작업은 `review`로 둔다. 구현 완료와 사용자 병합 완료를 구분한다.
+- PR이 열려 있는 작업은 `review`로 둔다. 구현 완료와 사용자 병합 완료를 구분한다. `done`은 용욱님이 병합 후 직접 기록한다.
+- PR 댓글은 제목 맨 앞에 `[Claude]` 또는 `[Codex]`를 붙인다.
 - PR이 인계 기록이다. 작업을 중간에 멈추거나 담당자가 바뀔 때만 `docs/handoffs/YYYY-MM-DD-<TASK-ID>-<agent>.md`에 [인계 양식](docs/templates/HANDOFF.md)으로 스냅샷을 남긴다. 날짜는 Asia/Seoul 기준이고 과거 스냅샷은 덮어쓰지 않는다.

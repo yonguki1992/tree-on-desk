@@ -43,3 +43,5 @@ node --test scripts/branch-guard.test.mjs
 ```
 
 [공통 하네스 저장소](https://github.com/yonguki1992/private-harness-boilerplate)의 체크아웃에서 `python3 harness.py status <프로젝트 경로>`로 설치 버전과 공통 파일을 확인한다. 새 버전을 반영할 때는 작업 브랜치에서 `update`를 실행한 뒤 같은 검사를 반복한다. 설치한 원본 커밋은 [.harness-revision](../.harness-revision)에 기록한다.
+
+이 프로젝트는 공통 하네스 0.2.0 위에 Herdr + Cloud Co-op 전용 규칙을 더했다([H-004](../tasks/H-004.json)). 그래서 `AGENTS.md`, `docs/workflow/`, `docs/templates/REVIEW.md`, `scripts/branch-guard.mjs`가 원본과 다르다. `update` 후에는 이 차이가 남아 있는지 확인한다.
