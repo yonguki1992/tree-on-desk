@@ -1,7 +1,7 @@
 {
   "id": "T003-A",
   "title": "에셋 목록과 두 테마 시안",
-  "status": "review",
+  "status": "done",
   "owner": "claude",
   "branch": "docs/T003-A-asset-design",
   "dependsOn": [],
