@@ -32,5 +32,5 @@
     ".harness-revision 변경 없음 확인 / 성공",
     "미실행: 원본 harness.py status(이 장비에서 원본 체크아웃을 찾지 못함), 앱 테스트·빌드(앱 코드 변경 없음), Codex Cloud 연동과 새 4단계 절차의 실제 운용"
   ],
-  "handoff": "base=develop a6e5731. 다음 행동: Codex가 PR을 검토하고(scripts/branch-guard.mjs의 안내 문구 한 줄이 포함되어 검토 경로는 용욱님이 정한다) 용욱님이 병합을 판단한다. 병합과 done 기록은 용욱님이 직접 한다. 공통 하네스를 update할 때 전용 규칙이 유지되는지 확인한다."
+  "handoff": "base=develop a6e5731. PR: https://github.com/yonguki1992/tree-on-desk/pull/8. 다음 행동: Codex가 PR을 검토하고(scripts/branch-guard.mjs의 안내 문구 한 줄이 포함되어 검토 경로는 용욱님이 정한다) 용욱님이 병합을 판단한다. 병합과 done 기록은 용욱님이 직접 한다. 공통 하네스를 update할 때 전용 규칙이 유지되는지 확인한다."
 }
