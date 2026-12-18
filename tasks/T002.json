@@ -1,7 +1,7 @@
 {
   "id": "T002",
   "title": "위젯 상태 저장과 창 간 동기화",
-  "status": "review",
+  "status": "done",
   "owner": "claude",
   "branch": "feat/T002-widget-state",
   "dependsOn": [
@@ -41,5 +41,5 @@
     "빌드본을 Playwright _electron과 임시 userData로 실행 / Linux Mint 22.3 X11(Cinnamon), Node v24.22.1, Electron 45.7.0, 실제 화면 1920x1080 모니터 1대 / 성공 / 17개 통과. 창 생성·렌더링·API 격리, 두 창 동시 변경 8건 유실 없음과 같은 확정 상태 수신, 잘못된 값과 Renderer의 위치 변경 거부, 구독 해제, 재시작 후 상태 복원, 위치 복원·보정 5건, 깨진 원본 보존과 부분 손상 복구, 두 번째 실행 종료 확인",
     "위 Linux 검증의 한계: 두 번째 창은 스크립트가 같은 번들로 만들었고 위치는 저장 파일에 직접 넣었다. 미실행: 바탕화면과의 투명 합성·작업표시줄 숨김(자동 검증에 포함하지 않음), 다중 모니터와 모니터 분리(모니터 1대), Wayland(X11 세션). Playwright 스크립트는 저장소에 넣지 않았다."
   ],
-  "handoff": "base=develop 468f047. PR: https://github.com/yonguki1992/tree-on-desk/pull/5. 다음 행동: Codex 검토 후 사용자가 병합을 판단한다. 저장된 크기와 항상 위는 T003·T004에서 창에 적용한다. 위치 기록은 T004의 드래그가 Main에서 store.update로 한다. 개인 프리셋 3개 한도와 ornamentId 목록 검증은 T006 범위다. 장식·프리셋 목록은 배열 전체를 교체하므로 여러 창이 같은 목록을 편집하면 나중 저장이 앞선 변경을 덮는다. T005·T006에서 편집 화면을 연결할 때 고려한다."
+  "handoff": "base=develop 468f047. PR: https://github.com/yonguki1992/tree-on-desk/pull/5 (2026-12-19 사용자 병합, merge commit c0fbbee). 미확인: Windows 실기, 실제 다중 모니터와 모니터 분리 후 위치 복원. 후속 작업 참고: 저장된 크기와 항상 위는 T003·T004에서 창에 적용한다. 위치 기록은 T004의 드래그가 Main에서 store.update로 한다. 개인 프리셋 3개 한도와 ornamentId 목록 검증은 T006 범위다. 장식·프리셋 목록은 배열 전체를 교체하므로 여러 창이 같은 목록을 편집하면 나중 저장이 앞선 변경을 덮는다. T005·T006에서 편집 화면을 연결할 때 고려한다."
 }
