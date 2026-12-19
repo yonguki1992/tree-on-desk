@@ -1,18 +1,19 @@
 {
   "id": "T003-B",
   "title": "테마별 에셋 제작과 검수",
-  "status": "todo",
+  "status": "in_progress",
   "owner": "claude",
-  "branch": "",
+  "branch": "feat/T003-B-theme-assets",
   "dependsOn": [
     "T003-A"
   ],
   "scope": [
     "src/renderer/src/assets/pixel/",
     "src/renderer/src/assets/vector/",
-    "트레이 아이콘 리소스",
+    "resources/tray/",
     "docs/design/",
-    "해당 작업 카드 및 인계 기록"
+    "해당 작업 카드 및 인계 기록",
+    "tasks/T003.json의 sm·md·lg 확정 내용"
   ],
   "acceptance": [
     "채택된 시안과 목록에 맞춰 투명 트리·전구·각 장식을 개별 픽셀 PNG와 벡터 SVG로 납품하고 트레이 아이콘 파일도 제공한다.",
@@ -21,6 +22,15 @@
     "장식과 점등 효과가 없는 트리 본체를 pixel/tree.png와 vector/tree.svg로 각각 납품한다. 전구는 같은 기준 영역에 맞춘 별도 PNG·SVG 레이어로 납품한다.",
     "채택한 오너먼트 N종은 ID별 pixel/<id>.png와 vector/<id>.svg로 총 2N개를 인계한다. 각 SVG는 실제 벡터 도형으로 구성하고 에셋 목록에서 개별 원본 경로와 검수 이미지를 구분한다."
   ],
-  "evidence": [],
-  "handoff": "T003-A 목록과 시안 피드백부터 확인한다."
+  "evidence": [
+    "용욱님 결정(agy Phase 1 합의 메모로 전달받음): asset-list.md의 채택 항목 전체와 sm·md·lg 표시 너비 140·280·420px. 시안이 없던 오너먼트 9종의 형태·색, 전구 배치, 트레이 그림은 Claude Code 제작안이다.",
+    "파일 검사(Pillow 10.2.0, xmllint, Electron 45.7.0 디코딩) / Linux Mint 22.3 / 성공 / 두 테마 각 16개가 ID별로 대응하고 누락·여분 없음. PNG는 RGBA, 알파 0·255, 규격 크기 일치. 본체·전구 PNG는 2x2 도트. SVG는 종횡비 일치, 비트맵·외부 참조 없음, 파일 간 id 중복 없음",
+    "본체 검사 / Linux Mint 22.3 / 성공 / 채택 시안 6개와 바이트 단위로 같음. 벡터 본체의 불투명 영역이 (16,18)~(124,162)와 일치",
+    "전구 검사 / Linux Mint 22.3 / 성공 / A 13개·B 13개. 전선을 뺀 A·B 픽셀이 겹치지 않고 전선은 같음. 웜·멀티컬러와 픽셀·벡터의 전구 중심 일치. 본체 실루엣 밖으로 나온 전선·전구 없음",
+    "합성 검사 / Linux Mint 22.3, Electron 45.7.0 / 성공 / 11종 12개 배치를 1·2·3배로 두 테마에 합성. 캔버스 밖 잘림 없음. 배치 중심 오차는 원본 기준 픽셀 최대 0.5px, 벡터 0. docs/design/review/의 이미지 2개를 육안 확인",
+    "트레이 검사 / Linux Mint 22.3 / 성공 / tray.ico에 16·20·24·32·48 프레임 포함, 템플릿 16·32는 검정과 투명도만 사용, tray.png 32x32",
+    "node --test scripts/branch-guard.test.mjs / Linux Mint 22.3, Node v24.22.1 / 성공 / 12개 통과. npm run build / 같은 환경 / 성공(에셋은 아직 번들에서 참조하지 않음). asset-list.md 상대 링크 확인. 앱 코드 변경이 없어 npm test는 미실행",
+    "미실행: 앱 화면 연결(T003 범위), Windows 작업 표시줄·macOS 메뉴 막대의 실제 트레이 표시와 OS 배율 125%·150% 확인(이번 장비는 Linux)"
+  ],
+  "handoff": "base=develop e3450ad. 개별 원본은 src/renderer/src/assets/{pixel,vector}/와 resources/tray/, 검수 이미지는 docs/design/review/, 전체 경로 목록은 docs/design/asset-list.md."
 }

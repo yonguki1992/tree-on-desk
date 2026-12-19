@@ -23,5 +23,5 @@
     "LightLayer가 lightColor에 맞는 두 테마의 전구 A/B 레이어를 표시한다. blinking은 A와 B를 교대로 점등하고, 색상을 바꿔도 lightMode는 유지된다."
   ],
   "evidence": [],
-  "handoff": "같은 배치 샘플을 두 테마와 세 크기에 렌더링해 비교한다. 에셋 규격은 docs/design/asset-list.md를 따른다. 착수 전 결정: sm·md·lg 표시 너비(140·280·420px 또는 200·280·360px). lightColor를 고르는 메뉴는 T004에서 연결한다."
+  "handoff": "같은 배치 샘플을 두 테마와 세 크기에 렌더링해 비교한다. 에셋 규격은 docs/design/asset-list.md를 따른다. sm·md·lg 표시 너비는 140·280·420px로 확정했다(용욱님 결정). 개별 원본 경로와 검수 이미지도 같은 문서에 있다. lightColor를 고르는 메뉴는 T004에서 연결한다."
 }
