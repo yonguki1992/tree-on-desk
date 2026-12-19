@@ -16,7 +16,7 @@
 | `src/main/menuTemplate.ts`, `src/main/trayAndMenu.ts` | 트리 우클릭과 트레이가 함께 쓰는 메뉴 항목, 트레이 아이콘과 앱 메뉴 |
 | `src/main/store.ts` | 위젯 상태의 단일 기준. 변경을 검증해 합치고 `electron-store` 파일에 저장. 읽을 수 없는 파일은 `config.json.broken-<시각>`으로 보존 |
 | `src/main/position.ts` | 창 크기·위치 계산(작업 영역 보정, 드래그, 포인터 기준 크기 변경) |
-| `src/main/ipc.ts` | 상태 조회·변경과 위젯 조작 IPC. 위젯 조작은 위젯 창이 보낸 것만 처리. 확정 상태를 열린 창에 전달 |
+| `src/main/ipc.ts` | 상태 조회·변경과 위젯 조작 IPC. 위젯 조작과 크기 변경은 위젯 창이 보낸 것만 처리. 확정 상태를 열린 창에 전달 |
 | `src/shared/types.ts`, `src/shared/widgetState.ts` | Main·preload·renderer 공용 상태 타입, 기본값·크기 규격·유효성 검사와 이전 저장값 변환 |
 | `src/shared/ornaments.ts` | 오너먼트 11종 목록과 상대 좌표를 캔버스 좌표로 바꾸는 계산 |
 | `src/shared/lights.ts` | 무작위 점멸의 다음 조합과 간격 계산 |
