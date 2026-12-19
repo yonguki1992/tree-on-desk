@@ -4,7 +4,14 @@ import { test } from 'node:test'
 import { CANVAS, ORNAMENTS, ornamentBox, TREE_RECT } from './ornaments.ts'
 
 const assets = new URL('../renderer/src/assets/', import.meta.url)
-const layers = ['tree', 'lights_warm_a', 'lights_warm_b', 'lights_multi_a', 'lights_multi_b']
+const layers = [
+  'tree',
+  'lights_off',
+  'lights_warm_a',
+  'lights_warm_b',
+  'lights_multi_a',
+  'lights_multi_b'
+]
 const place = (ornamentId: string, x: number, y: number, scale?: number) => ({
   instanceId: 'i',
   ornamentId,
@@ -16,7 +23,7 @@ const place = (ornamentId: string, x: number, y: number, scale?: number) => ({
 test('오너먼트 11종과 트리·전구 레이어가 두 테마의 파일과 1:1로 대응한다', () => {
   const names = [...ORNAMENTS.map(({ id }) => id), ...layers].sort()
   assert.equal(ORNAMENTS.length, 11)
-  assert.equal(new Set(names).size, 16)
+  assert.equal(new Set(names).size, 17)
   for (const [theme, ext] of [['pixel', 'png'], ['vector', 'svg']]) {
     const files = readdirSync(new URL(`${theme}/`, assets)).sort()
     assert.deepEqual(files, names.map((name) => `${name}.${ext}`))

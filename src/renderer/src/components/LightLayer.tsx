@@ -27,24 +27,28 @@ function useRandomFrame(active: boolean) {
   return active ? frame : ALL_LIGHTS_ON
 }
 
-export default function LightLayer({ theme, mode, color }: Props): React.JSX.Element | null {
+/** 전선과 꺼진 전구를 항상 깔고, 켜진 전구(A·B)만 그 위에서 켜고 끈다. */
+export default function LightLayer({ theme, mode, color }: Props): React.JSX.Element {
   const frame = useRandomFrame(mode === 'blink_random')
-  if (mode === 'off') return null
-
   const prefix = color === 'multicolor' ? 'lights_multi' : 'lights_warm'
   return (
-    <div className={mode === 'blink_all' ? 'tree-lights lights-blink-all' : 'tree-lights'}>
-      {(['a', 'b'] as const).map((layer) => (
-        <img
-          key={layer}
-          className="tree-layer"
-          src={assetUrl(theme, `${prefix}_${layer}`)}
-          // 숨길 때도 이미지를 남겨 다시 켤 때 디코딩으로 늦지 않게 한다.
-          style={{ visibility: frame[layer] ? 'visible' : 'hidden' }}
-          alt=""
-          draggable={false}
-        />
-      ))}
-    </div>
+    <>
+      <img className="tree-layer" src={assetUrl(theme, 'lights_off')} alt="" draggable={false} />
+      {mode !== 'off' && (
+        <div className={mode === 'blink_all' ? 'tree-lights lights-blink-all' : 'tree-lights'}>
+          {(['a', 'b'] as const).map((layer) => (
+            <img
+              key={layer}
+              className="tree-layer"
+              src={assetUrl(theme, `${prefix}_${layer}`)}
+              // 숨길 때도 이미지를 남겨 다시 켤 때 디코딩으로 늦지 않게 한다.
+              style={{ visibility: frame[layer] ? 'visible' : 'hidden' }}
+              alt=""
+              draggable={false}
+            />
+          ))}
+        </div>
+      )}
+    </>
   )
 }

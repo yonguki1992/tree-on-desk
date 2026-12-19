@@ -1,24 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="140" height="180" viewBox="0 0 140 180">
 <title>웜 전구 A</title>
-<circle cx="65.3" cy="39.9" r="3.9" fill="#ffc94d" fill-opacity=".32"/>
-<circle cx="84.0" cy="47.5" r="3.9" fill="#ffc94d" fill-opacity=".32"/>
-<circle cx="64.9" cy="68.7" r="3.9" fill="#ffc94d" fill-opacity=".32"/>
-<circle cx="86.8" cy="71.0" r="3.9" fill="#ffc94d" fill-opacity=".32"/>
-<circle cx="49.0" cy="84.0" r="3.9" fill="#ffc94d" fill-opacity=".32"/>
-<circle cx="69.2" cy="91.8" r="3.9" fill="#ffc94d" fill-opacity=".32"/>
-<circle cx="93.8" cy="97.0" r="3.9" fill="#ffc94d" fill-opacity=".32"/>
-<circle cx="46.4" cy="118.2" r="3.9" fill="#ffc94d" fill-opacity=".32"/>
-<circle cx="70.7" cy="120.0" r="3.9" fill="#ffc94d" fill-opacity=".32"/>
-<circle cx="98.5" cy="123.0" r="3.9" fill="#ffc94d" fill-opacity=".32"/>
-<path id="lights-warm-a-wire" d="M62 36Q73 45 87 46 M51 60Q62 68 76 67Q88 69 98 70 M45 80Q58 89 73 91Q91 98 108 94 M32 109Q49 120 69 117Q94 124 116 118" fill="none" stroke="#184235" stroke-width="1.05" stroke-linecap="round"/>
-<g><rect x="64.3" y="38.0" width="1.6" height="1.6" rx=".4" fill="#184235"/><circle cx="65.3" cy="39.9" r="2.2" fill="#ffc94d"/><circle cx="64.6" cy="39.2" r=".85" fill="#fff8d8"/></g>
-<g><rect x="83.4" y="45.3" width="1.6" height="1.6" rx=".4" fill="#184235"/><circle cx="84.0" cy="47.5" r="2.2" fill="#ffc94d"/><circle cx="83.3" cy="46.8" r=".85" fill="#fff8d8"/></g>
-<g><rect x="64.5" y="66.0" width="1.6" height="1.6" rx=".4" fill="#184235"/><circle cx="64.9" cy="68.7" r="2.2" fill="#ffc94d"/><circle cx="64.2" cy="68.0" r=".85" fill="#fff8d8"/></g>
-<g><rect x="86.3" y="68.3" width="1.6" height="1.6" rx=".4" fill="#184235"/><circle cx="86.8" cy="71.0" r="2.2" fill="#ffc94d"/><circle cx="86.1" cy="70.3" r=".85" fill="#fff8d8"/></g>
-<g><rect x="47.9" y="82.0" width="1.6" height="1.6" rx=".4" fill="#184235"/><circle cx="49.0" cy="84.0" r="2.2" fill="#ffc94d"/><circle cx="48.3" cy="83.3" r=".85" fill="#fff8d8"/></g>
-<g><rect x="68.0" y="89.9" width="1.6" height="1.6" rx=".4" fill="#184235"/><circle cx="69.2" cy="91.8" r="2.2" fill="#ffc94d"/><circle cx="68.5" cy="91.1" r=".85" fill="#fff8d8"/></g>
-<g><rect x="92.7" y="95.0" width="1.6" height="1.6" rx=".4" fill="#184235"/><circle cx="93.8" cy="97.0" r="2.2" fill="#ffc94d"/><circle cx="93.1" cy="96.3" r=".85" fill="#fff8d8"/></g>
-<g><rect x="46.0" y="115.4" width="1.6" height="1.6" rx=".4" fill="#184235"/><circle cx="46.4" cy="118.2" r="2.2" fill="#ffc94d"/><circle cx="45.7" cy="117.5" r=".85" fill="#fff8d8"/></g>
-<g><rect x="70.2" y="117.1" width="1.6" height="1.6" rx=".4" fill="#184235"/><circle cx="70.7" cy="120.0" r="2.2" fill="#ffc94d"/><circle cx="70.0" cy="119.3" r=".85" fill="#fff8d8"/></g>
-<g><rect x="98.0" y="120.3" width="1.6" height="1.6" rx=".4" fill="#184235"/><circle cx="98.5" cy="123.0" r="2.2" fill="#ffc94d"/><circle cx="97.8" cy="122.3" r=".85" fill="#fff8d8"/></g>
+<circle cx="66.0" cy="40.9" r="3.6" fill="#ffc94d" fill-opacity=".32"/>
+<circle cx="82.4" cy="47.6" r="3.6" fill="#ffc94d" fill-opacity=".32"/>
+<circle cx="65.7" cy="68.7" r="3.6" fill="#ffc94d" fill-opacity=".32"/>
+<circle cx="85.8" cy="71.0" r="3.6" fill="#ffc94d" fill-opacity=".32"/>
+<circle cx="49.7" cy="84.2" r="3.6" fill="#ffc94d" fill-opacity=".32"/>
+<circle cx="69.3" cy="92.1" r="3.6" fill="#ffc94d" fill-opacity=".32"/>
+<circle cx="92.7" cy="97.2" r="3.6" fill="#ffc94d" fill-opacity=".32"/>
+<circle cx="47.6" cy="118.2" r="3.6" fill="#ffc94d" fill-opacity=".32"/>
+<circle cx="70.5" cy="120.0" r="3.6" fill="#ffc94d" fill-opacity=".32"/>
+<circle cx="96.5" cy="122.5" r="3.6" fill="#ffc94d" fill-opacity=".32"/>
+<g><circle cx="66.0" cy="40.9" r="2.2" fill="#ffc94d"/><circle cx="65.3" cy="40.2" r=".85" fill="#fff8d8"/></g>
+<g><circle cx="82.4" cy="47.6" r="2.2" fill="#ffc94d"/><circle cx="81.7" cy="46.9" r=".85" fill="#fff8d8"/></g>
+<g><circle cx="65.7" cy="68.7" r="2.2" fill="#ffc94d"/><circle cx="65.0" cy="68.0" r=".85" fill="#fff8d8"/></g>
+<g><circle cx="85.8" cy="71.0" r="2.2" fill="#ffc94d"/><circle cx="85.1" cy="70.3" r=".85" fill="#fff8d8"/></g>
+<g><circle cx="49.7" cy="84.2" r="2.2" fill="#ffc94d"/><circle cx="49.0" cy="83.5" r=".85" fill="#fff8d8"/></g>
+<g><circle cx="69.3" cy="92.1" r="2.2" fill="#ffc94d"/><circle cx="68.6" cy="91.4" r=".85" fill="#fff8d8"/></g>
+<g><circle cx="92.7" cy="97.2" r="2.2" fill="#ffc94d"/><circle cx="92.0" cy="96.5" r=".85" fill="#fff8d8"/></g>
+<g><circle cx="47.6" cy="118.2" r="2.2" fill="#ffc94d"/><circle cx="46.9" cy="117.5" r=".85" fill="#fff8d8"/></g>
+<g><circle cx="70.5" cy="120.0" r="2.2" fill="#ffc94d"/><circle cx="69.8" cy="119.3" r=".85" fill="#fff8d8"/></g>
+<g><circle cx="96.5" cy="122.5" r="2.2" fill="#ffc94d"/><circle cx="95.8" cy="121.8" r=".85" fill="#fff8d8"/></g>
 </svg>

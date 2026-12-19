@@ -1,26 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="140" height="180" viewBox="0 0 140 180">
 <title>멀티컬러 전구 B</title>
-<circle cx="74.5" cy="45.5" r="3.9" fill="#ffd23f" fill-opacity=".32"/>
-<circle cx="54.9" cy="63.9" r="3.9" fill="#ff7ad1" fill-opacity=".32"/>
-<circle cx="78.2" cy="68.8" r="3.9" fill="#ff4d4d" fill-opacity=".32"/>
-<circle cx="95.2" cy="71.6" r="3.9" fill="#49a6ff" fill-opacity=".32"/>
-<circle cx="58.1" cy="89.7" r="3.9" fill="#8cf04f" fill-opacity=".32"/>
-<circle cx="81.3" cy="96.1" r="3.9" fill="#ffd23f" fill-opacity=".32"/>
-<circle cx="104.3" cy="96.4" r="3.9" fill="#ff7ad1" fill-opacity=".32"/>
-<circle cx="36.4" cy="113.0" r="3.9" fill="#8cf04f" fill-opacity=".32"/>
-<circle cx="58.4" cy="119.1" r="3.9" fill="#ffd23f" fill-opacity=".32"/>
-<circle cx="86.1" cy="121.9" r="3.9" fill="#ff7ad1" fill-opacity=".32"/>
-<circle cx="110.1" cy="120.7" r="3.9" fill="#ff4d4d" fill-opacity=".32"/>
-<path id="lights-multi-b-wire" d="M62 36Q73 45 87 46 M51 60Q62 68 76 67Q88 69 98 70 M45 80Q58 89 73 91Q91 98 108 94 M32 109Q49 120 69 117Q94 124 116 118" fill="none" stroke="#184235" stroke-width="1.05" stroke-linecap="round"/>
-<g><rect x="74.0" y="43.0" width="1.6" height="1.6" rx=".4" fill="#184235"/><circle cx="74.5" cy="45.5" r="2.2" fill="#ffd23f"/><circle cx="73.8" cy="44.8" r=".85" fill="#fff8d8"/></g>
-<g><rect x="53.8" y="61.9" width="1.6" height="1.6" rx=".4" fill="#184235"/><circle cx="54.9" cy="63.9" r="2.2" fill="#ff7ad1"/><circle cx="54.2" cy="63.2" r=".85" fill="#ffe0f4"/></g>
-<g><rect x="77.1" y="66.9" width="1.6" height="1.6" rx=".4" fill="#184235"/><circle cx="78.2" cy="68.8" r="2.2" fill="#ff4d4d"/><circle cx="77.5" cy="68.1" r=".85" fill="#ffd0c8"/></g>
-<g><rect x="94.8" y="69.3" width="1.6" height="1.6" rx=".4" fill="#184235"/><circle cx="95.2" cy="71.6" r="2.2" fill="#49a6ff"/><circle cx="94.5" cy="70.9" r=".85" fill="#d8efff"/></g>
-<g><rect x="57.7" y="86.8" width="1.6" height="1.6" rx=".4" fill="#184235"/><circle cx="58.1" cy="89.7" r="2.2" fill="#8cf04f"/><circle cx="57.4" cy="89.0" r=".85" fill="#efffd2"/></g>
-<g><rect x="80.8" y="93.3" width="1.6" height="1.6" rx=".4" fill="#184235"/><circle cx="81.3" cy="96.1" r="2.2" fill="#ffd23f"/><circle cx="80.6" cy="95.4" r=".85" fill="#fff8d8"/></g>
-<g><rect x="103.8" y="94.3" width="1.6" height="1.6" rx=".4" fill="#184235"/><circle cx="104.3" cy="96.4" r="2.2" fill="#ff7ad1"/><circle cx="103.6" cy="95.7" r=".85" fill="#ffe0f4"/></g>
-<g><rect x="35.3" y="111.0" width="1.6" height="1.6" rx=".4" fill="#184235"/><circle cx="36.4" cy="113.0" r="2.2" fill="#8cf04f"/><circle cx="35.7" cy="112.3" r=".85" fill="#efffd2"/></g>
-<g><rect x="57.2" y="117.2" width="1.6" height="1.6" rx=".4" fill="#184235"/><circle cx="58.4" cy="119.1" r="2.2" fill="#ffd23f"/><circle cx="57.7" cy="118.4" r=".85" fill="#fff8d8"/></g>
-<g><rect x="84.9" y="119.9" width="1.6" height="1.6" rx=".4" fill="#184235"/><circle cx="86.1" cy="121.9" r="2.2" fill="#ff7ad1"/><circle cx="85.4" cy="121.2" r=".85" fill="#ffe0f4"/></g>
-<g><rect x="109.9" y="118.9" width="1.6" height="1.6" rx=".4" fill="#184235"/><circle cx="110.1" cy="120.7" r="2.2" fill="#ff4d4d"/><circle cx="109.4" cy="120.0" r=".85" fill="#ffd0c8"/></g>
+<circle cx="74.1" cy="45.8" r="3.6" fill="#ffd23f" fill-opacity=".32"/>
+<circle cx="56.6" cy="64.1" r="3.6" fill="#ff7ad1" fill-opacity=".32"/>
+<circle cx="78.0" cy="69.1" r="3.6" fill="#ff4d4d" fill-opacity=".32"/>
+<circle cx="93.4" cy="71.7" r="3.6" fill="#49a6ff" fill-opacity=".32"/>
+<circle cx="58.4" cy="89.7" r="3.6" fill="#8cf04f" fill-opacity=".32"/>
+<circle cx="80.8" cy="96.1" r="3.6" fill="#ffd23f" fill-opacity=".32"/>
+<circle cx="102.5" cy="96.6" r="3.6" fill="#ff7ad1" fill-opacity=".32"/>
+<circle cx="38.2" cy="113.2" r="3.6" fill="#8cf04f" fill-opacity=".32"/>
+<circle cx="59.0" cy="119.4" r="3.6" fill="#ffd23f" fill-opacity=".32"/>
+<circle cx="84.8" cy="121.6" r="3.6" fill="#ff7ad1" fill-opacity=".32"/>
+<circle cx="107.4" cy="120.6" r="3.6" fill="#ff4d4d" fill-opacity=".32"/>
+<g><circle cx="74.1" cy="45.8" r="2.2" fill="#ffd23f"/><circle cx="73.4" cy="45.1" r=".85" fill="#fff8d8"/></g>
+<g><circle cx="56.6" cy="64.1" r="2.2" fill="#ff7ad1"/><circle cx="55.9" cy="63.4" r=".85" fill="#ffe0f4"/></g>
+<g><circle cx="78.0" cy="69.1" r="2.2" fill="#ff4d4d"/><circle cx="77.3" cy="68.4" r=".85" fill="#ffd0c8"/></g>
+<g><circle cx="93.4" cy="71.7" r="2.2" fill="#49a6ff"/><circle cx="92.7" cy="71.0" r=".85" fill="#d8efff"/></g>
+<g><circle cx="58.4" cy="89.7" r="2.2" fill="#8cf04f"/><circle cx="57.7" cy="89.0" r=".85" fill="#efffd2"/></g>
+<g><circle cx="80.8" cy="96.1" r="2.2" fill="#ffd23f"/><circle cx="80.1" cy="95.4" r=".85" fill="#fff8d8"/></g>
+<g><circle cx="102.5" cy="96.6" r="2.2" fill="#ff7ad1"/><circle cx="101.8" cy="95.9" r=".85" fill="#ffe0f4"/></g>
+<g><circle cx="38.2" cy="113.2" r="2.2" fill="#8cf04f"/><circle cx="37.5" cy="112.5" r=".85" fill="#efffd2"/></g>
+<g><circle cx="59.0" cy="119.4" r="2.2" fill="#ffd23f"/><circle cx="58.3" cy="118.7" r=".85" fill="#fff8d8"/></g>
+<g><circle cx="84.8" cy="121.6" r="2.2" fill="#ff7ad1"/><circle cx="84.1" cy="120.9" r=".85" fill="#ffe0f4"/></g>
+<g><circle cx="107.4" cy="120.6" r="2.2" fill="#ff4d4d"/><circle cx="106.7" cy="119.9" r=".85" fill="#ffd0c8"/></g>
 </svg>
