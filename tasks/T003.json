@@ -1,7 +1,7 @@
 {
   "id": "T003",
   "title": "공용 트리 캔버스와 에셋 연결",
-  "status": "review",
+  "status": "done",
   "owner": "claude",
   "branch": "feat/T003-tree-canvas",
   "dependsOn": [
