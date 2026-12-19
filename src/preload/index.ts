@@ -16,7 +16,7 @@ const api: WindowApi = {
   tree: {
     setInteractive: (interactive) => ipcRenderer.send('tree:set-interactive', interactive),
     getCursor: () => ipcRenderer.invoke('tree:get-cursor'),
-    setShape: (width, rects) => ipcRenderer.send('tree:set-shape', width, rects),
+    setShape: (key, view, rects) => ipcRenderer.send('tree:set-shape', key, view, rects),
     dragStart: () => ipcRenderer.send('tree:drag-start'),
     dragMove: () => ipcRenderer.send('tree:drag-move'),
     dragEnd: () => ipcRenderer.send('tree:drag-end'),

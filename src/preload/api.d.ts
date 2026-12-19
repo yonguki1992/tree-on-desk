@@ -1,13 +1,16 @@
 import type { Box } from '../shared/ornaments'
-import type { Point, RendererStatePatch, WidgetState } from '../shared/types'
+import type { Point, RendererStatePatch, ViewSize, WidgetState } from '../shared/types'
 
 /** 위젯 창(#/)에서만 동작한다. 다른 창이 부르면 Main이 거부한다. 좌표는 창 왼쪽 위 기준이다. */
 export interface TreeApi {
   /** Windows·macOS: false면 클릭을 뒤 창으로 통과시킨다. */
   setInteractive: (interactive: boolean) => void
   getCursor: () => Promise<Point>
-  /** Linux: 창을 이 모양으로 자른다. 밖은 보이지 않고 클릭이 통과한다. width는 모양을 계산한 창 너비다. */
-  setShape: (width: number, rects: Box[]) => void
+  /**
+   * Linux: 창을 이 모양으로 자른다. 밖은 보이지 않고 클릭이 통과한다.
+   * key(shapeKey)와 view(계산한 표시 영역)가 지금 상태·창과 다르면 Main이 버린다.
+   */
+  setShape: (key: string, view: ViewSize, rects: Box[]) => void
   dragStart: () => void
   dragMove: () => void
   dragEnd: () => void

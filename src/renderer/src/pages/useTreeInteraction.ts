@@ -1,8 +1,8 @@
 import { type RefObject, useEffect, useRef } from 'react'
 import { type AlphaMask, isInRects, isOpaqueAt } from '../../../shared/hitTest'
-import type { Box } from '../../../shared/ornaments'
+import { createShapeSync } from '../../../shared/shapeSync'
 import type { Point, WidgetState } from '../../../shared/types'
-import { DEFAULT_WIDGET_STATE, widgetHeight } from '../../../shared/widgetState'
+import { DEFAULT_WIDGET_STATE, shapeKey } from '../../../shared/widgetState'
 import { createWheelStepper, isSizeModifier, widthShortcut } from '../../../shared/widthInput'
 import { createHitMask, createShape } from '../components/hitMask'
 
@@ -12,6 +12,19 @@ const WHEEL_IDLE_MS = 400
 const { platform, tree, updateState } = window.api
 /** Linux는 창 모양을 잘라 클릭을 통과시키고, 나머지는 포인터 위치를 판정해 투과를 켜고 끈다. */
 const usesShape = platform === 'linux'
+const reportError = (error: unknown): void =>
+  console.error('클릭 영역을 만들지 못했습니다.', error)
+
+const shapeSync = createShapeSync<WidgetState>({
+  getView: () => ({
+    width: window.innerWidth,
+    height: window.innerHeight,
+    scale: window.devicePixelRatio
+  }),
+  compute: ({ theme, ornaments }, view) => createShape(theme, ornaments, view),
+  send: tree.setShape,
+  onError: reportError
+})
 
 /** 트리 위에서만 마우스를 받고 나머지는 뒤 창으로 통과시킨다. 드래그·메뉴·크기 입력도 여기서 Main에 전달한다. */
 export function useTreeInteraction(
@@ -19,35 +32,30 @@ export function useTreeInteraction(
   state: WidgetState | null
 ): void {
   const maskRef = useRef<AlphaMask | null>(null)
-  const shapeRef = useRef<{ width: number; rects: Box[] } | null>(null)
   const refreshRef = useRef<() => void>(() => {})
 
   // 상태를 받을 때마다 배열이 새로 만들어지므로 내용이 바뀔 때만 다시 그린다.
-  const maskKey =
-    state && JSON.stringify([state.theme, state.ornaments, usesShape ? state.width : null])
+  const maskKey = state && JSON.stringify([state.theme, state.ornaments])
   useEffect(() => {
-    if (!maskKey) return
-    const [theme, ornaments, width] = JSON.parse(maskKey) as [
+    if (!maskKey || usesShape) return
+    const [theme, ornaments] = JSON.parse(maskKey) as [
       WidgetState['theme'],
-      WidgetState['ornaments'],
-      number | null
+      WidgetState['ornaments']
     ]
     let current = true
-    const prepare = async (): Promise<void> => {
-      if (width === null) {
-        const mask = await createHitMask(theme, ornaments)
-        if (current) maskRef.current = mask
-      } else {
-        const rects = await createShape(theme, ornaments, { width, height: widgetHeight(width) })
-        if (current) shapeRef.current = { width, rects }
-      }
-      if (current) refreshRef.current()
-    }
-    prepare().catch((error: unknown) => console.error('클릭 영역을 만들지 못했습니다.', error))
+    createHitMask(theme, ornaments).then((mask) => {
+      if (!current) return
+      maskRef.current = mask
+      refreshRef.current()
+    }, reportError)
     return () => {
       current = false
     }
   }, [maskKey])
+
+  useEffect(() => {
+    if (state && usesShape) shapeSync.setSource(shapeKey(state), state)
+  }, [state])
 
   useEffect(() => {
     let interactive = false
@@ -57,8 +65,11 @@ export function useTreeInteraction(
     const wheelSteps = createWheelStepper()
 
     const isOnTree = ({ x, y }: Point): boolean => {
-      // 모양을 만들지 못하면 창 전체가 입력을 받으므로 어디서나 조작할 수 있게 한다.
-      if (usesShape) return !shapeRef.current || isInRects(shapeRef.current.rects, { x, y })
+      if (usesShape) {
+        // 모양이 없으면 창 전체가 입력을 받으므로 어디서나 조작할 수 있게 한다.
+        const rects = shapeSync.rects()
+        return rects === null || isInRects(rects, { x, y })
+      }
       const rect = elementRef.current?.getBoundingClientRect()
       if (!rect || !maskRef.current) return false
       return isOpaqueAt(maskRef.current, (x - rect.x) / rect.width, (y - rect.y) / rect.height)
@@ -75,9 +86,7 @@ export function useTreeInteraction(
     /** 그림이나 창이 바뀌면 포인터가 그대로여도 클릭 영역을 다시 맞춘다. */
     const refresh = (): void => {
       if (usesShape) {
-        // 휠을 굴리는 동안에는 Main이 창 전체를 열어 둔다. 끝나면 마지막 크기의 모양을 적용한다.
-        const shape = shapeRef.current
-        if (shape && wheelTimer === undefined) tree.setShape(shape.width, shape.rects)
+        shapeSync.refresh()
         return
       }
       const before = judged
@@ -91,7 +100,8 @@ export function useTreeInteraction(
       if (wheelTimer === undefined) return
       window.clearTimeout(wheelTimer)
       wheelTimer = undefined
-      refresh()
+      if (usesShape) shapeSync.hold(false)
+      else refresh()
     }
     const endDrag = (): void => {
       if (!dragging) return
@@ -146,6 +156,20 @@ export function useTreeInteraction(
       },
       { signal }
     )
+    // 창 크기가 같아도 배율만 바뀌면 resize가 오지 않을 수 있다.
+    const watchScale = (): void => {
+      window
+        .matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`)
+        .addEventListener(
+          'change',
+          () => {
+            refresh()
+            watchScale()
+          },
+          { once: true, signal }
+        )
+    }
+    watchScale()
     window.addEventListener('resize', refresh, { signal })
     window.addEventListener(
       'contextmenu',
@@ -163,6 +187,7 @@ export function useTreeInteraction(
         event.preventDefault()
         // deltaY는 OS 스크롤 설정에 따라 달라져 한 칸이 항상 120인 wheelDeltaY를 쓴다.
         const steps = wheelSteps((event as WheelEvent & { wheelDeltaY: number }).wheelDeltaY)
+        if (usesShape) shapeSync.hold(true)
         if (steps !== 0) tree.stepWidth(steps, true)
         window.clearTimeout(wheelTimer)
         wheelTimer = window.setTimeout(endWheel, WHEEL_IDLE_MS)
@@ -184,7 +209,7 @@ export function useTreeInteraction(
 
     return () => {
       listeners.abort()
-      window.clearTimeout(wheelTimer)
+      endWheel()
       endDrag()
       if (interactive) tree.setInteractive(false)
     }

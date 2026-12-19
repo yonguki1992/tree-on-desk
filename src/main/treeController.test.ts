@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { BrowserWindow, Rectangle } from 'electron'
 import type { WidgetState } from '../shared/types.ts'
-import { DEFAULT_WIDGET_STATE } from '../shared/widgetState.ts'
+import { DEFAULT_WIDGET_STATE, shapeKey } from '../shared/widgetState.ts'
 import { createWidgetStore, logFailure } from './store.ts'
 import { createTreeController, type TreeController } from './treeController.ts'
 
@@ -15,6 +15,7 @@ function setup(saved: Partial<WidgetState> = {}, platform = 'win32') {
   const shapes: Rectangle[][] = []
   const state = { ...DEFAULT_WIDGET_STATE, position: { x: 100, y: 200 }, ...saved }
   let failing = false
+  let shapeFails = false
   const storage = {
     get store() {
       return { ...state } as Record<string, unknown>
@@ -28,7 +29,10 @@ function setup(saved: Partial<WidgetState> = {}, platform = 'win32') {
   let close = () => {}
   const win = {
     webContents: {},
-    setShape: (rects: Rectangle[]) => shapes.push(rects),
+    setShape: (rects: Rectangle[]) => {
+      if (shapeFails) throw new Error('모양 오류')
+      shapes.push(rects)
+    },
     getBounds: () => bounds,
     setBounds: (next: Rectangle) => (bounds = next),
     isAlwaysOnTop: () => onTop,
@@ -58,6 +62,9 @@ function setup(saved: Partial<WidgetState> = {}, platform = 'win32') {
     shapes,
     bounds: () => bounds,
     onTop: () => onTop,
+    /** 배율 때문에 OS가 요청과 다른 크기로 만든 창 */
+    resizeByOs: (width: number, height: number) => (bounds = { ...bounds, width, height }),
+    failShape: (next: boolean) => (shapeFails = next),
     failSaving: (next: boolean) => (failing = next),
     close: () => close()
   }
@@ -208,34 +215,89 @@ test('Windows·macOS는 투과를 켜고 끄며 창 모양을 바꾸지 않는�
     const { tree, ignored, shapes } = setup({}, platform)
     tree.setInteractive(true)
     tree.setInteractive(false)
-    tree.setShape(280, [{ x: 0, y: 0, width: 1, height: 1 }])
+    const key = shapeKey({ ...DEFAULT_WIDGET_STATE })
+    tree.setShape(key, { width: 280, height: 360 }, [{ x: 0, y: 0, width: 1, height: 1 }])
     tree.update({ width: 420 })
     assert.deepEqual(ignored, [true, false, true])
     assert.deepEqual(shapes, [])
   }
 })
 
+const shapeState = { ...DEFAULT_WIDGET_STATE }
+const view = { width: 280, height: 360 }
+const whole = [{ x: 0, y: 0, ...view }]
+const outline = [{ x: 10, y: 20, width: 30, height: 40 }]
+
 test('Linux는 그림이 바뀌면 창 전체를 열고 새 모양을 받아 적용한다', () => {
   const { tree, ignored, shapes } = setup({}, 'linux')
-  const rects = [{ x: 10, y: 20, width: 30, height: 40 }]
-  assert.deepEqual(shapes, [[{ x: 0, y: 0, width: 280, height: 360 }]])
+  assert.deepEqual(shapes, [whole])
   tree.setInteractive(false)
   assert.deepEqual(ignored, [])
-  tree.setShape(280, rects)
-  assert.deepEqual(shapes.at(-1), rects)
+  tree.setShape(shapeKey(shapeState), view, outline)
+  assert.deepEqual(shapes, [whole, outline])
   tree.update({ lightMode: 'off', locked: true })
   assert.equal(shapes.length, 2)
   tree.update({ theme: 'vector' })
-  assert.deepEqual(shapes.at(-1), [{ x: 0, y: 0, width: 280, height: 360 }])
+  assert.deepEqual(shapes.at(-1), whole)
   tree.update({ width: 420 })
   assert.deepEqual(shapes.at(-1), [{ x: 0, y: 0, width: 420, height: 540 }])
-  // 이전 너비로 계산해 늦게 도착한 모양은 버린다.
-  tree.setShape(280, rects)
-  assert.equal(shapes.length, 4)
+})
+
+test('너비가 같아도 이전 테마·장식으로 계산한 모양은 버린다', () => {
+  const { tree, shapes } = setup({}, 'linux')
+  const old = shapeKey(shapeState)
+  const star = { instanceId: 'a', ornamentId: 'star_gold', x: 0.5, y: 0.5 }
+  for (const patch of [{ theme: 'vector' as const }, { ornaments: [star] }]) {
+    tree.update(patch)
+    const count = shapes.length
+    tree.setShape(old, view, outline)
+    assert.equal(shapes.length, count)
+    assert.deepEqual(shapes.at(-1), whole)
+  }
+  const now = { ...shapeState, theme: 'vector' as const, ornaments: [star] }
+  tree.setShape(shapeKey(now), view, outline)
+  assert.deepEqual(shapes.at(-1), outline)
+})
+
+test('저장 너비가 아니라 실제 창 크기에 맞춘 모양을 받는다', () => {
+  const { tree, shapes, resizeByOs } = setup({ width: 350 }, 'linux')
+  const key = shapeKey({ ...shapeState, width: 350 })
+  // 배율 125%에서 350×450으로 연 창의 실제 크기
+  resizeByOs(352, 456)
+  const edge = [{ x: 351, y: 455, width: 1, height: 1 }]
+  tree.setShape(key, { width: 352, height: 456 }, edge)
+  assert.deepEqual(shapes.at(-1), edge)
+  // 실행 중 배율이 바뀌기 전 크기로 계산한 모양은 버린다.
+  resizeByOs(280, 360)
+  tree.setShape(key, { width: 352, height: 456 }, outline)
+  assert.deepEqual(shapes.at(-1), edge)
+})
+
+test('창 모양을 바꾸지 못해도 크기와 상태를 반영하고 다음 변경에서 다시 적용한다', (t) => {
+  t.mock.method(console, 'error', () => {})
+  const { tree, shapes, changes, bounds, failShape } = setup({}, 'linux')
+  failShape(true)
+  tree.update({ width: 420 })
+  assert.equal(bounds().width, 420)
+  assert.equal(changes.at(-1)?.width, 420)
+  assert.equal(shapes.length, 1)
+  failShape(false)
+  tree.update({ lightMode: 'off' })
+  assert.deepEqual(shapes.at(-1), [{ x: 0, y: 0, width: 420, height: 540 }])
+
+  // 계산한 모양을 적용하지 못한 경우에도 다음 변경에서 그 모양을 다시 적용한다.
+  failShape(true)
+  tree.setShape(shapeKey({ ...shapeState, width: 420 }), { width: 420, height: 540 }, outline)
+  assert.equal(shapes.length, 2)
+  failShape(false)
+  tree.update({ lightMode: 'on' })
+  tree.update({ lightMode: 'off' })
+  assert.deepEqual(shapes.slice(2), [outline])
 })
 
 test('창을 사라지게 하거나 벗어나는 모양은 적용하지 않는다', () => {
   const { tree, shapes } = setup({}, 'linux')
+  const key = shapeKey(shapeState)
   const rect = { x: 0, y: 0, width: 10, height: 10 }
   const bad: unknown[] = [
     null,
@@ -248,6 +310,9 @@ test('창을 사라지게 하거나 벗어나는 모양은 적용하지 않는�
     [{ ...rect, x: 0.5 }],
     [{ ...rect, width: Number.NaN }]
   ]
-  for (const rects of bad) tree.setShape(280, rects)
+  for (const rects of bad) tree.setShape(key, view, rects)
+  for (const wrong of [null, {}, { width: Number.NaN, height: 360 }, { width: 294, height: 378 }]) {
+    tree.setShape(key, wrong, [rect])
+  }
   assert.equal(shapes.length, 1)
 })

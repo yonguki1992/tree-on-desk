@@ -1,9 +1,9 @@
 import type { BrowserWindow, Screen } from 'electron'
 import type { Box } from '../shared/ornaments.ts'
-import type { Point, WidgetState } from '../shared/types.ts'
-import { assertStatePatch, isRecord, stepWidth } from '../shared/widgetState.ts'
+import type { Point, ViewSize, WidgetState } from '../shared/types.ts'
+import { assertStatePatch, isRecord, shapeKey, stepWidth } from '../shared/widgetState.ts'
 import { clampToWorkArea, dragPosition, treeWindowSize, zoomPosition } from './position.ts'
-import type { WidgetStore } from './store.ts'
+import { logFailure, type WidgetStore } from './store.ts'
 
 interface Options {
   store: WidgetStore
@@ -12,8 +12,21 @@ interface Options {
   platform: string
 }
 
-/** 창 안에 있는 정수 사각형인지 확인한다. */
-function isRectWithin(value: unknown, size: { width: number; height: number }): value is Box {
+/** OS 배율의 반올림으로 Main과 Renderer가 본 창 크기가 다를 수 있는 폭 */
+const VIEW_TOLERANCE = 2
+
+/** Renderer가 본 표시 영역이 지금 창과 같은지 확인한다. */
+function isViewOf(value: unknown, bounds: ViewSize): value is ViewSize {
+  if (!isRecord(value)) return false
+  const { width, height } = value as Record<keyof ViewSize, number>
+  return (
+    Math.abs(width - bounds.width) <= VIEW_TOLERANCE &&
+    Math.abs(height - bounds.height) <= VIEW_TOLERANCE
+  )
+}
+
+/** 표시 영역 안에 있는 정수 사각형인지 확인한다. */
+function isRectWithin(value: unknown, view: ViewSize): value is Box {
   if (!isRecord(value)) return false
   const { x, y, width, height } = value as Record<keyof Box, number>
   return (
@@ -22,8 +35,8 @@ function isRectWithin(value: unknown, size: { width: number; height: number }): 
     y >= 0 &&
     width > 0 &&
     height > 0 &&
-    x + width <= size.width &&
-    y + height <= size.height
+    x + width <= view.width &&
+    y + height <= view.height
   )
 }
 
@@ -33,7 +46,7 @@ export type TreeController = ReturnType<typeof createTreeController>
 export function createTreeController({ store, screen, createWindow, platform }: Options) {
   let win: BrowserWindow | null = null
   let drag: { cursor: Point; origin: Point } | null = null
-  let shapeSource = ''
+  let shape: { key: string; rects: Box[]; applied: boolean } | null = null
 
   const windowPosition = (target: BrowserWindow): Point => {
     const { x, y } = target.getBounds()
@@ -52,25 +65,39 @@ export function createTreeController({ store, screen, createWindow, platform }: 
     if (platform !== 'linux') win?.setIgnoreMouseEvents(!interactive, { forward: true })
   }
 
+  /** 창 모양을 바꾸지 못해도 크기 반영과 상태 알림은 이어 간다. 실패한 모양은 다음 변경 때 다시 적용한다. */
+  function applyShape(target: BrowserWindow): void {
+    const next = shape
+    if (!next || next.applied) return
+    logFailure(() => {
+      target.setShape(next.rects)
+      next.applied = true
+    })
+  }
+
   /**
    * Linux는 forward를 지원하지 않아 창 모양을 잘라 클릭을 통과시킨다.
    * 그림이 바뀌면 새 모양을 받을 때까지 창 전체를 쓴다. 이전 모양으로 잘리거나 휠 입력이 끊기지 않게 한다.
    */
-  function resetShape(target: BrowserWindow, state: WidgetState): void {
+  function syncShape(target: BrowserWindow, state: WidgetState): void {
     if (platform !== 'linux') return
-    const source = JSON.stringify([state.width, state.theme, state.ornaments])
-    if (source === shapeSource) return
-    shapeSource = source
-    target.setShape([{ x: 0, y: 0, ...treeWindowSize(state.width) }])
+    const key = shapeKey(state)
+    if (shape?.key !== key) {
+      shape = { key, rects: [{ x: 0, y: 0, ...treeWindowSize(state.width) }], applied: false }
+    }
+    applyShape(target)
   }
 
-  /** 위젯 창이 계산한 모양을 적용한다. 빈 목록은 창을 사라지게 하므로 쓰지 않는다. */
-  function setShape(width: unknown, rects: unknown): void {
-    // 크기를 바꾸기 전에 계산한 모양이 늦게 도착하면 버린다.
-    if (!win || platform !== 'linux' || width !== store.get().width) return
-    if (!Array.isArray(rects) || rects.length === 0) return
-    const size = treeWindowSize(width)
-    if (rects.every((rect) => isRectWithin(rect, size))) win.setShape(rects)
+  /**
+   * 위젯 창이 계산한 모양을 적용한다. 다른 그림이나 다른 창 크기로 계산해 늦게 도착한 모양은 버린다.
+   * 빈 목록은 창을 사라지게 하므로 쓰지 않는다.
+   */
+  function setShape(key: unknown, view: unknown, rects: unknown): void {
+    if (!win || platform !== 'linux' || key !== shapeKey(store.get())) return
+    if (!isViewOf(view, win.getBounds()) || !Array.isArray(rects) || rects.length === 0) return
+    if (!rects.every((rect) => isRectWithin(rect, view))) return
+    shape = { key: shapeKey(store.get()), rects, applied: false }
+    applyShape(win)
   }
 
   /**
@@ -107,9 +134,9 @@ export function createTreeController({ store, screen, createWindow, platform }: 
       win.once('closed', () => {
         win = null
         drag = null
-        shapeSource = ''
+        shape = null
       })
-      resetShape(win, store.get())
+      syncShape(win, store.get())
       setInteractive(false)
     },
     isOpen: () => win !== null,
@@ -140,7 +167,7 @@ export function createTreeController({ store, screen, createWindow, platform }: 
     applyState(state: WidgetState): void {
       if (state.locked) drag = null
       if (!win) return
-      resetShape(win, state)
+      syncShape(win, state)
       const bounds = win.getBounds()
       const size = treeWindowSize(state.width)
       if (bounds.width !== size.width || bounds.height !== size.height) {
