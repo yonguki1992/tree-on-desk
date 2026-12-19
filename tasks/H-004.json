@@ -1,0 +1,45 @@
+{
+  "id": "H-004",
+  "title": "Herdr + Cloud Co-op 협업 절차 도입",
+  "status": "review",
+  "owner": "claude",
+  "branch": "docs/H-004-coop-harness",
+  "dependsOn": [
+    "H-003"
+  ],
+  "scope": [
+    "AGENTS.md",
+    "docs/workflow/",
+    "docs/templates/REVIEW.md",
+    "scripts/branch-guard.mjs의 핫픽스 안내 문구와 scripts/branch-guard.test.mjs의 기대값",
+    "docs/PROJECT.md의 하네스 안내",
+    "docs/TODO.md 카드 링크",
+    "tasks/H-004.json"
+  ],
+  "acceptance": [
+    "AGENTS.md에 용욱님·agy·Claude Code·로컬 Codex·Codex Cloud의 역할을 구분하고, AI 중 Claude Code만 저장소 파일을 고치도록 명시한다.",
+    "COLLABORATION.md에 4단계 절차, 코드 PR과 경량 PR의 검토자, 일반·인라인 댓글 회수, 이견 중재 경로를 적는다.",
+    "PR 댓글 제목 맨 앞의 [Claude]·[Codex] 표기와 검토 대상 커밋 SHA 기록을 규칙으로 둔다.",
+    "done 전환은 용욱님이 직접 한다. AI가 done 처리용 후속 PR을 만들라는 안내가 문서와 branch-guard에 남지 않는다. 핫픽스의 main·develop 양쪽 병합 조건은 유지한다.",
+    "기획 파트너가 저장소를 보지 못한다는 전제를 없애고 Phase 1 합의 메모 형식을 둔다.",
+    ".harness-revision은 바꾸지 않고 프로젝트 전용 확장임을 PROJECT.md에 남긴다.",
+    "PROJECT.md에 공통 하네스와 의도적으로 다른 관리 파일과, 전용 변경을 보존하며 새 버전을 반영하는 절차를 적는다.",
+    "COLLABORATION.md에 검토 지적 반영 후 재검증·재검토·상태 복귀 순서와 독립 검토가 불가능할 때의 예외를 적고, AGENTS.md와 TASKS.md의 상태 설명을 맞춘다."
+  ],
+  "evidence": [
+    "node --test scripts/branch-guard.test.mjs / Linux Mint 22.3, Node v24.22.1 / 성공 / 12개 통과",
+    "sessionStartMessage에 hotfix 브랜치를 넣어 출력 확인 / Linux Mint 22.3, Node v24.22.1 / 성공 / '병합 후 기록 PR도 develop 대상'이던 안내가 사용자 직접 기록으로 바뀜. 브랜치 생성·push 검사 로직은 그대로",
+    "AGENTS.md·CLAUDE.md·docs/TODO.md·docs/PROJECT.md·docs/workflow·docs/templates의 상대 링크와 제목 앵커 확인 / 성공",
+    "done 기록용 PR을 만들라는 안내와 저장소를 보지 못하는 챗봇 전제가 지침 문서·훅·PR 양식에 남지 않았는지 검색 / 성공 / 금지 규칙 문장만 남음",
+    ".harness-revision 변경 없음 확인 / 성공",
+    "PR #8 로컬 Codex 검토(대상 5edfa7c) P2 2건·P3 1건 반영. 아래는 반영 후 다시 확인한 결과",
+    "node --test scripts/branch-guard.test.mjs / Linux Mint 22.3, Node v24.22.1 / 성공 / 12개 통과. 안내를 이전 문구로 되돌린 임시 복사본에서는 핫픽스 안내 테스트가 실패함을 확인",
+    "원본 b2d65d3 임시 복제본에서 harness.py status / Linux Mint 22.3 / 종료 코드 1(의도한 차이) / 다른 관리 파일 7개가 PROJECT.md 표와 일치",
+    "저장소 밖 임시 복제본에서 가상의 새 원본 버전으로 PROJECT.md 갱신 절차 모의 실행 / 성공 / 차이가 있으면 update가 중단되고, 원본 복원 커밋 → update → 복원 커밋 revert 후 새 원본 내용과 전용 변경이 모두 남음. 충돌이 나는 경우는 확인하지 않음",
+    "지침 문서의 상대 링크 확인, git diff --check / 성공",
+    "PR #8 로컬 Codex 재검토(대상 5afa572): 기존 P2 2건·P3 1건 해소, 새 P2 1건. 재검토 생략 범위를 상태 복귀와 검토·검증 결과 기록으로 한정하고 두 SHA 기록과 최종 head CI 확인을 추가",
+    "위 반영 후 node --test scripts/branch-guard.test.mjs / Linux Mint 22.3, Node v24.22.1 / 성공 / 12개 통과. 지침 문서의 상대 링크 확인, git diff --check / 성공",
+    "미실행: 실제 새 버전으로의 harness.py update(원본에 b2d65d3 이후 버전이 없음), 앱 테스트·빌드(앱 코드 변경 없음), Codex Cloud 연동과 새 4단계 절차 전체의 실제 운용"
+  ],
+  "handoff": "base=develop a6e5731. PR: https://github.com/yonguki1992/tree-on-desk/pull/8. 5afa572까지 로컬 Codex가 검토했고 새 P2 1건을 반영한 최신 head는 아직 재검토 전이다. 다음 행동: 로컬 Codex가 새 head를 재검토하고 용욱님이 병합을 판단한다. 병합과 done 기록은 용욱님이 직접 한다."
+}

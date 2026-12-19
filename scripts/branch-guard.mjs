@@ -207,7 +207,7 @@ export function sessionStartMessage(branch, developSha, mainSha = '') {
   lines.push(developSha ? `origin/develop 최신: ${developSha}.` : 'origin/develop을 받지 못했다. 작업 전에 git fetch origin develop을 다시 시도한다.');
   lines.push(mainSha ? `origin/main 최신: ${mainSha}.` : 'origin/main을 받지 못했다. 핫픽스 작업 전에 git fetch origin main을 다시 시도한다.');
   lines.push(branch.startsWith('hotfix/')
-    ? '핫픽스 구현 PR base는 main·develop, 충돌 해결용 통합 PR base는 develop이다. 병합 후 기록 PR도 develop 대상이다. 카드 handoff에서 브랜치 역할과 기준 SHA를 확인한다.'
+    ? '핫픽스 구현 PR base는 main·develop, 충돌 해결용 통합 PR base는 develop이다. 병합 후 done 기록은 사용자가 직접 한다. 카드 handoff에서 브랜치 역할과 기준 SHA를 확인한다.'
     : '일반 작업 PR base는 develop으로 명시한다.');
   return lines.join('\n');
 }
