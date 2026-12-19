@@ -30,6 +30,7 @@ export function registerIpc(
   onTree('tree:set-interactive', (value) => {
     if (typeof value === 'boolean') tree.setInteractive(value)
   })
+  onTree('tree:set-shape', tree.setShape)
   onTree('tree:step-width', (steps, atCursor) => {
     if (Number.isSafeInteger(steps)) tree.stepWidth(steps as number, atCursor === true)
   })

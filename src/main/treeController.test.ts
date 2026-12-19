@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mock, test } from 'node:test'
+import { test } from 'node:test'
 import type { BrowserWindow, Rectangle } from 'electron'
 import type { WidgetState } from '../shared/types.ts'
 import { DEFAULT_WIDGET_STATE } from '../shared/widgetState.ts'
@@ -12,7 +12,7 @@ function setup(saved: Partial<WidgetState> = {}, platform = 'win32') {
   const cursor = { x: 0, y: 0 }
   const changes: WidgetState[] = []
   const ignored: boolean[] = []
-  const sent: unknown[] = []
+  const shapes: Rectangle[][] = []
   const state = { ...DEFAULT_WIDGET_STATE, position: { x: 100, y: 200 }, ...saved }
   let failing = false
   const storage = {
@@ -27,7 +27,8 @@ function setup(saved: Partial<WidgetState> = {}, platform = 'win32') {
   let onTop = state.alwaysOnTop
   let close = () => {}
   const win = {
-    webContents: { send: (_channel: string, point: unknown) => sent.push(point) },
+    webContents: {},
+    setShape: (rects: Rectangle[]) => shapes.push(rects),
     getBounds: () => bounds,
     setBounds: (next: Rectangle) => (bounds = next),
     isAlwaysOnTop: () => onTop,
@@ -54,7 +55,7 @@ function setup(saved: Partial<WidgetState> = {}, platform = 'win32') {
     cursor,
     changes,
     ignored,
-    sent,
+    shapes,
     bounds: () => bounds,
     onTop: () => onTop,
     failSaving: (next: boolean) => (failing = next),
@@ -202,33 +203,51 @@ test('항상 위를 창에 반영하고 잘못된 변경은 거부한다', () =>
   assert.equal(changes.length, 1)
 })
 
-test('Linux에서만 투과 중 창 안의 포인터 이동을 알리고, 입력을 받거나 닫히면 멈춘다', (t) => {
-  mock.timers.enable({ apis: ['setInterval'] })
-  t.after(() => mock.timers.reset())
+test('Windows·macOS는 투과를 켜고 끄며 창 모양을 바꾸지 않는다', () => {
+  for (const platform of ['win32', 'darwin']) {
+    const { tree, ignored, shapes } = setup({}, platform)
+    tree.setInteractive(true)
+    tree.setInteractive(false)
+    tree.setShape(280, [{ x: 0, y: 0, width: 1, height: 1 }])
+    tree.update({ width: 420 })
+    assert.deepEqual(ignored, [true, false, true])
+    assert.deepEqual(shapes, [])
+  }
+})
 
-  const windows = setup()
-  Object.assign(windows.cursor, { x: 150, y: 250 })
-  mock.timers.tick(200)
-  assert.deepEqual(windows.ignored, [true])
-  assert.deepEqual(windows.sent, [])
-
-  const { tree, cursor, sent, ignored, close } = setup({}, 'linux')
-  mock.timers.tick(200)
-  assert.deepEqual(sent, [])
-  Object.assign(cursor, { x: 150, y: 250 })
-  mock.timers.tick(200)
-  assert.deepEqual(sent, [{ x: 50, y: 50 }])
-  tree.setInteractive(true)
-  cursor.x = 160
-  mock.timers.tick(200)
-  assert.equal(sent.length, 1)
+test('Linux는 그림이 바뀌면 창 전체를 열고 새 모양을 받아 적용한다', () => {
+  const { tree, ignored, shapes } = setup({}, 'linux')
+  const rects = [{ x: 10, y: 20, width: 30, height: 40 }]
+  assert.deepEqual(shapes, [[{ x: 0, y: 0, width: 280, height: 360 }]])
   tree.setInteractive(false)
-  mock.timers.tick(50)
-  assert.equal(sent.length, 2)
-  assert.deepEqual(ignored, [true, false, true])
-  close()
-  cursor.x = 170
-  mock.timers.tick(200)
-  assert.equal(sent.length, 2)
-  assert.equal(tree.isOpen(), false)
+  assert.deepEqual(ignored, [])
+  tree.setShape(280, rects)
+  assert.deepEqual(shapes.at(-1), rects)
+  tree.update({ lightMode: 'off', locked: true })
+  assert.equal(shapes.length, 2)
+  tree.update({ theme: 'vector' })
+  assert.deepEqual(shapes.at(-1), [{ x: 0, y: 0, width: 280, height: 360 }])
+  tree.update({ width: 420 })
+  assert.deepEqual(shapes.at(-1), [{ x: 0, y: 0, width: 420, height: 540 }])
+  // 이전 너비로 계산해 늦게 도착한 모양은 버린다.
+  tree.setShape(280, rects)
+  assert.equal(shapes.length, 4)
+})
+
+test('창을 사라지게 하거나 벗어나는 모양은 적용하지 않는다', () => {
+  const { tree, shapes } = setup({}, 'linux')
+  const rect = { x: 0, y: 0, width: 10, height: 10 }
+  const bad: unknown[] = [
+    null,
+    [],
+    [null],
+    [rect, { ...rect, x: -1 }],
+    [{ ...rect, width: 281 }],
+    [{ ...rect, y: 351 }],
+    [{ ...rect, height: 0 }],
+    [{ ...rect, x: 0.5 }],
+    [{ ...rect, width: Number.NaN }]
+  ]
+  for (const rects of bad) tree.setShape(280, rects)
+  assert.equal(shapes.length, 1)
 })

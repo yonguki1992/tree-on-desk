@@ -1,10 +1,9 @@
 import type { BrowserWindow, Screen } from 'electron'
+import type { Box } from '../shared/ornaments.ts'
 import type { Point, WidgetState } from '../shared/types.ts'
-import { assertStatePatch, stepWidth } from '../shared/widgetState.ts'
+import { assertStatePatch, isRecord, stepWidth } from '../shared/widgetState.ts'
 import { clampToWorkArea, dragPosition, treeWindowSize, zoomPosition } from './position.ts'
 import type { WidgetStore } from './store.ts'
-
-const CURSOR_POLL_MS = 50
 
 interface Options {
   store: WidgetStore
@@ -13,13 +12,28 @@ interface Options {
   platform: string
 }
 
+/** 창 안에 있는 정수 사각형인지 확인한다. */
+function isRectWithin(value: unknown, size: { width: number; height: number }): value is Box {
+  if (!isRecord(value)) return false
+  const { x, y, width, height } = value as Record<keyof Box, number>
+  return (
+    [x, y, width, height].every(Number.isInteger) &&
+    x >= 0 &&
+    y >= 0 &&
+    width > 0 &&
+    height > 0 &&
+    x + width <= size.width &&
+    y + height <= size.height
+  )
+}
+
 export type TreeController = ReturnType<typeof createTreeController>
 
 /** 위젯 창의 크기·위치·클릭 투과를 상태와 맞춘다. electron은 주입받아 단위 테스트에서 대체한다. */
 export function createTreeController({ store, screen, createWindow, platform }: Options) {
   let win: BrowserWindow | null = null
   let drag: { cursor: Point; origin: Point } | null = null
-  let poll: ReturnType<typeof setInterval> | undefined
+  let shapeSource = ''
 
   const windowPosition = (target: BrowserWindow): Point => {
     const { x, y } = target.getBounds()
@@ -35,21 +49,28 @@ export function createTreeController({ store, screen, createWindow, platform }: 
   }
 
   function setInteractive(interactive: boolean): void {
-    clearInterval(poll)
-    if (!win) return
-    const target = win
-    target.setIgnoreMouseEvents(!interactive, { forward: true })
-    // Linux는 forward를 지원하지 않아 투과 중 포인터가 트리로 돌아온 것을 창이 알 수 없다.
-    if (interactive || platform !== 'linux') return
-    let last: Point | null = null
-    poll = setInterval(() => {
-      const point = cursorInWindow(target)
-      if (last && last.x === point.x && last.y === point.y) return
-      last = point
-      const { width, height } = target.getBounds()
-      if (point.x < 0 || point.y < 0 || point.x >= width || point.y >= height) return
-      target.webContents.send('tree:cursor', point)
-    }, CURSOR_POLL_MS)
+    if (platform !== 'linux') win?.setIgnoreMouseEvents(!interactive, { forward: true })
+  }
+
+  /**
+   * Linux는 forward를 지원하지 않아 창 모양을 잘라 클릭을 통과시킨다.
+   * 그림이 바뀌면 새 모양을 받을 때까지 창 전체를 쓴다. 이전 모양으로 잘리거나 휠 입력이 끊기지 않게 한다.
+   */
+  function resetShape(target: BrowserWindow, state: WidgetState): void {
+    if (platform !== 'linux') return
+    const source = JSON.stringify([state.width, state.theme, state.ornaments])
+    if (source === shapeSource) return
+    shapeSource = source
+    target.setShape([{ x: 0, y: 0, ...treeWindowSize(state.width) }])
+  }
+
+  /** 위젯 창이 계산한 모양을 적용한다. 빈 목록은 창을 사라지게 하므로 쓰지 않는다. */
+  function setShape(width: unknown, rects: unknown): void {
+    // 크기를 바꾸기 전에 계산한 모양이 늦게 도착하면 버린다.
+    if (!win || platform !== 'linux' || width !== store.get().width) return
+    if (!Array.isArray(rects) || rects.length === 0) return
+    const size = treeWindowSize(width)
+    if (rects.every((rect) => isRectWithin(rect, size))) win.setShape(rects)
   }
 
   /**
@@ -84,16 +105,18 @@ export function createTreeController({ store, screen, createWindow, platform }: 
       if (win) return
       win = createWindow(store.get())
       win.once('closed', () => {
-        clearInterval(poll)
         win = null
         drag = null
+        shapeSource = ''
       })
+      resetShape(win, store.get())
       setInteractive(false)
     },
     isOpen: () => win !== null,
     isSender,
     window: () => win,
     setInteractive,
+    setShape,
     getCursor: (): Point => (win ? cursorInWindow(win) : { x: -1, y: -1 }),
     update: (patch: unknown): WidgetState => update(patch),
     /** Renderer가 보낸 변경. 창 위치는 Main만, 창 크기는 위젯 창만 바꿀 수 있다. */
@@ -117,6 +140,7 @@ export function createTreeController({ store, screen, createWindow, platform }: 
     applyState(state: WidgetState): void {
       if (state.locked) drag = null
       if (!win) return
+      resetShape(win, state)
       const bounds = win.getBounds()
       const size = treeWindowSize(state.width)
       if (bounds.width !== size.width || bounds.height !== size.height) {

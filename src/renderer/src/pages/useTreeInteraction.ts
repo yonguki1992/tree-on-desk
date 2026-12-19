@@ -1,40 +1,49 @@
 import { type RefObject, useEffect, useRef } from 'react'
-import { type HitMask, isOpaqueAt } from '../../../shared/hitTest'
+import { type AlphaMask, isInRects, isOpaqueAt } from '../../../shared/hitTest'
+import type { Box } from '../../../shared/ornaments'
 import type { Point, WidgetState } from '../../../shared/types'
-import { DEFAULT_WIDGET_STATE } from '../../../shared/widgetState'
+import { DEFAULT_WIDGET_STATE, widgetHeight } from '../../../shared/widgetState'
 import { createWheelStepper, isSizeModifier, widthShortcut } from '../../../shared/widthInput'
-import { createHitMask } from '../components/hitMask'
+import { createHitMask, createShape } from '../components/hitMask'
 
 /** 휠 입력이 이 시간 동안 없으면 크기 조절이 끝난 것으로 본다. */
 const WHEEL_IDLE_MS = 400
 
 const { platform, tree, updateState } = window.api
+/** Linux는 창 모양을 잘라 클릭을 통과시키고, 나머지는 포인터 위치를 판정해 투과를 켜고 끈다. */
+const usesShape = platform === 'linux'
 
 /** 트리 위에서만 마우스를 받고 나머지는 뒤 창으로 통과시킨다. 드래그·메뉴·크기 입력도 여기서 Main에 전달한다. */
 export function useTreeInteraction(
   elementRef: RefObject<HTMLElement | null>,
   state: WidgetState | null
 ): void {
-  const maskRef = useRef<HitMask | null>(null)
-  const recheckRef = useRef<() => void>(() => {})
+  const maskRef = useRef<AlphaMask | null>(null)
+  const shapeRef = useRef<{ width: number; rects: Box[] } | null>(null)
+  const refreshRef = useRef<() => void>(() => {})
 
   // 상태를 받을 때마다 배열이 새로 만들어지므로 내용이 바뀔 때만 다시 그린다.
-  const maskKey = state && JSON.stringify([state.theme, state.ornaments])
+  const maskKey =
+    state && JSON.stringify([state.theme, state.ornaments, usesShape ? state.width : null])
   useEffect(() => {
     if (!maskKey) return
-    const [theme, ornaments] = JSON.parse(maskKey) as [
+    const [theme, ornaments, width] = JSON.parse(maskKey) as [
       WidgetState['theme'],
-      WidgetState['ornaments']
+      WidgetState['ornaments'],
+      number | null
     ]
     let current = true
-    createHitMask(theme, ornaments).then(
-      (mask) => {
-        if (!current) return
-        maskRef.current = mask
-        recheckRef.current()
-      },
-      (error: unknown) => console.error('클릭 영역을 만들지 못했습니다.', error)
-    )
+    const prepare = async (): Promise<void> => {
+      if (width === null) {
+        const mask = await createHitMask(theme, ornaments)
+        if (current) maskRef.current = mask
+      } else {
+        const rects = await createShape(theme, ornaments, { width, height: widgetHeight(width) })
+        if (current) shapeRef.current = { width, rects }
+      }
+      if (current) refreshRef.current()
+    }
+    prepare().catch((error: unknown) => console.error('클릭 영역을 만들지 못했습니다.', error))
     return () => {
       current = false
     }
@@ -48,11 +57,14 @@ export function useTreeInteraction(
     const wheelSteps = createWheelStepper()
 
     const isOnTree = ({ x, y }: Point): boolean => {
+      // 모양을 만들지 못하면 창 전체가 입력을 받으므로 어디서나 조작할 수 있게 한다.
+      if (usesShape) return !shapeRef.current || isInRects(shapeRef.current.rects, { x, y })
       const rect = elementRef.current?.getBoundingClientRect()
       if (!rect || !maskRef.current) return false
       return isOpaqueAt(maskRef.current, (x - rect.x) / rect.width, (y - rect.y) / rect.height)
     }
     const judge = (point: Point | null): void => {
+      if (usesShape) return
       judged += 1
       // 끌거나 휠을 굴리는 동안에는 포인터가 잠시 트리를 벗어나도 계속 입력을 받는다.
       const next = dragging || wheelTimer !== undefined || (point !== null && isOnTree(point))
@@ -60,32 +72,37 @@ export function useTreeInteraction(
       interactive = next
       tree.setInteractive(next)
     }
-    /** 포인터는 그대로인데 그림이나 창이 바뀐 경우 다시 판정한다. */
-    const recheck = (): void => {
+    /** 그림이나 창이 바뀌면 포인터가 그대로여도 클릭 영역을 다시 맞춘다. */
+    const refresh = (): void => {
+      if (usesShape) {
+        // 휠을 굴리는 동안에는 Main이 창 전체를 열어 둔다. 끝나면 마지막 크기의 모양을 적용한다.
+        const shape = shapeRef.current
+        if (shape && wheelTimer === undefined) tree.setShape(shape.width, shape.rects)
+        return
+      }
       const before = judged
       void tree.getCursor().then((point) => {
         if (judged === before) judge(point)
       })
     }
-    recheckRef.current = recheck
+    refreshRef.current = refresh
 
     const endWheel = (): void => {
       if (wheelTimer === undefined) return
       window.clearTimeout(wheelTimer)
       wheelTimer = undefined
-      recheck()
+      refresh()
     }
     const endDrag = (): void => {
       if (!dragging) return
       dragging = false
       tree.dragEnd()
-      recheck()
+      refresh()
     }
     const clientPoint = (event: MouseEvent): Point => ({ x: event.clientX, y: event.clientY })
 
     const listeners = new AbortController()
     const { signal } = listeners
-    const unsubscribeCursor = tree.onCursor(judge)
     const root = document.documentElement
 
     root.addEventListener(
@@ -129,7 +146,7 @@ export function useTreeInteraction(
       },
       { signal }
     )
-    window.addEventListener('resize', recheck, { signal })
+    window.addEventListener('resize', refresh, { signal })
     window.addEventListener(
       'contextmenu',
       (event) => {
@@ -163,12 +180,11 @@ export function useTreeInteraction(
       },
       { signal }
     )
-    recheck()
+    refresh()
 
     return () => {
       listeners.abort()
       window.clearTimeout(wheelTimer)
-      unsubscribeCursor()
       endDrag()
       if (interactive) tree.setInteractive(false)
     }
