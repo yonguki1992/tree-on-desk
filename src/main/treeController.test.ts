@@ -3,7 +3,7 @@ import { mock, test } from 'node:test'
 import type { BrowserWindow, Rectangle } from 'electron'
 import type { WidgetState } from '../shared/types.ts'
 import { DEFAULT_WIDGET_STATE } from '../shared/widgetState.ts'
-import { createWidgetStore } from './store.ts'
+import { createWidgetStore, logFailure } from './store.ts'
 import { createTreeController, type TreeController } from './treeController.ts'
 
 const workArea = { x: 0, y: 0, width: 1920, height: 1080 }
@@ -14,6 +14,15 @@ function setup(saved: Partial<WidgetState> = {}, platform = 'win32') {
   const ignored: boolean[] = []
   const sent: unknown[] = []
   const state = { ...DEFAULT_WIDGET_STATE, position: { x: 100, y: 200 }, ...saved }
+  let failing = false
+  const storage = {
+    get store() {
+      return { ...state } as Record<string, unknown>
+    },
+    set store(_value) {
+      if (failing) throw new Error('디스크 오류')
+    }
+  }
   let bounds: Rectangle = { ...state.position!, width: state.width, height: (state.width * 9) / 7 }
   let onTop = state.alwaysOnTop
   let close = () => {}
@@ -27,7 +36,7 @@ function setup(saved: Partial<WidgetState> = {}, platform = 'win32') {
     once: (_event: string, listener: () => void) => (close = listener)
   }
   const tree: TreeController = createTreeController({
-    store: createWidgetStore({ store: { ...state } }, (next) => {
+    store: createWidgetStore(storage, (next) => {
       changes.push(next)
       tree.applyState(next)
     }),
@@ -48,6 +57,7 @@ function setup(saved: Partial<WidgetState> = {}, platform = 'win32') {
     sent,
     bounds: () => bounds,
     onTop: () => onTop,
+    failSaving: (next: boolean) => (failing = next),
     close: () => close()
   }
 }
@@ -130,6 +140,57 @@ test('휠은 포인터가 가리키는 지점을 기준으로 크기를 바꾼�
   assert.equal(width, 280)
   assert.ok(Math.abs((cursor.x - x) / width - 0.75) < 0.02)
   assert.ok(Math.abs((cursor.y - y) / height - 0.75) < 0.02)
+})
+
+test('끄는 중에 크기를 바꿔도 다음 이동에서 창이 튀지 않는다', () => {
+  const { tree, cursor, bounds, changes } = setup({ position: { x: 100, y: 100 } })
+  Object.assign(cursor, { x: 200, y: 200 })
+  tree.dragStart()
+  cursor.x = 220
+  tree.dragMove()
+  tree.stepWidth(10, true)
+  const { x, y } = bounds()
+  cursor.x += 1
+  tree.dragMove()
+  assert.deepEqual(bounds(), { x: x + 1, y, width: 420, height: 540 })
+  tree.dragEnd()
+  assert.deepEqual(changes.at(-1)!.position, { x: x + 1, y })
+})
+
+test('다른 창은 위젯 크기를, 모든 창은 위치를 바꿀 수 없고 나머지 변경은 받는다', () => {
+  const { tree, win, changes, bounds } = setup()
+  const editor = {}
+  assert.throws(() => tree.updateFrom(editor, { width: 560 }), TypeError)
+  assert.throws(() => tree.updateFrom(editor, { theme: 'vector', width: 560 }), TypeError)
+  for (const sender of [editor, win.webContents]) {
+    assert.throws(() => tree.updateFrom(sender, { position: { x: 0, y: 0 } }), TypeError)
+    assert.throws(() => tree.updateFrom(sender, null), TypeError)
+  }
+  assert.equal(changes.length, 0)
+  tree.updateFrom(editor, { ornaments: [], customPresets: [], hasSeenOnboarding: true })
+  tree.updateFrom(win.webContents, { width: 420 })
+  assert.equal(changes.length, 2)
+  assert.equal(bounds().width, 420)
+})
+
+test('저장에 실패하면 창을 확정된 크기와 위치로 유지하고 이후 입력은 정상 동작한다', (t) => {
+  const log = t.mock.method(console, 'error', () => {})
+  const { tree, cursor, changes, bounds, failSaving } = setup()
+  const before = bounds()
+  failSaving(true)
+  logFailure(() => tree.stepWidth(2, true))
+  assert.deepEqual(bounds(), before)
+  tree.dragStart()
+  cursor.x = 50
+  tree.dragMove()
+  assert.equal(bounds().x, 150)
+  logFailure(tree.dragEnd)
+  assert.deepEqual(bounds(), before)
+  assert.equal(log.mock.callCount(), 2)
+  assert.equal(changes.length, 0)
+  failSaving(false)
+  tree.stepWidth(1, false)
+  assert.equal(bounds().width, 294)
 })
 
 test('항상 위를 창에 반영하고 잘못된 변경은 거부한다', () => {

@@ -8,6 +8,8 @@ const WHEEL_NOTCH = 120
 export function createWheelStepper(): (wheelDeltaY: number) => number {
   let pending = 0
   return (wheelDeltaY) => {
+    // 값이 없는 입력이 누적값을 NaN으로 만들면 이후 정상 입력도 쓸 수 없다.
+    if (!Number.isFinite(wheelDeltaY)) return 0
     if (pending * wheelDeltaY < 0) pending = 0
     pending += wheelDeltaY
     const steps = Math.trunc(pending / WHEEL_NOTCH)

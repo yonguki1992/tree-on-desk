@@ -26,6 +26,8 @@ export function createTreeController({ store, screen, createWindow, platform }: 
     return { x, y }
   }
 
+  const isSender = (sender: unknown): boolean => win !== null && sender === win.webContents
+
   function cursorInWindow(target: BrowserWindow): Point {
     const cursor = screen.getCursorScreenPoint()
     const { x, y } = target.getBounds()
@@ -67,7 +69,14 @@ export function createTreeController({ store, screen, createWindow, platform }: 
     } else if (win && patch.locked && drag) {
       next.position = windowPosition(win)
     }
-    return store.update(next)
+    const updated = store.update(next)
+    // 끄는 중에 창 크기가 바뀌면 바뀐 창과 지금 포인터를 새 기준으로 삼아야 다음 이동에서 튀지 않는다.
+    if (win && drag && updated.width !== state.width) startDrag(win)
+    return updated
+  }
+
+  function startDrag(target: BrowserWindow): void {
+    drag = { cursor: screen.getCursorScreenPoint(), origin: windowPosition(target) }
   }
 
   return {
@@ -82,11 +91,20 @@ export function createTreeController({ store, screen, createWindow, platform }: 
       setInteractive(false)
     },
     isOpen: () => win !== null,
-    isSender: (sender: unknown): boolean => win !== null && sender === win.webContents,
+    isSender,
     window: () => win,
     setInteractive,
     getCursor: (): Point => (win ? cursorInWindow(win) : { x: -1, y: -1 }),
     update: (patch: unknown): WidgetState => update(patch),
+    /** Renderer가 보낸 변경. 창 위치는 Main만, 창 크기는 위젯 창만 바꿀 수 있다. */
+    updateFrom(sender: unknown, patch: unknown): WidgetState {
+      assertStatePatch(patch)
+      if ('position' in patch) throw new TypeError('창 위치는 Renderer에서 바꿀 수 없습니다.')
+      if ('width' in patch && !isSender(sender)) {
+        throw new TypeError('위젯 크기는 위젯 창에서만 바꿀 수 있습니다.')
+      }
+      return update(patch)
+    },
     /** atCursor면 포인터가 가리키는 지점을 기준으로 바꿔 연속 휠 입력 중 트리가 포인터를 벗어나지 않게 한다. */
     stepWidth(steps: number, atCursor: boolean): void {
       const { width } = store.get()
@@ -108,7 +126,7 @@ export function createTreeController({ store, screen, createWindow, platform }: 
     },
     dragStart(): void {
       if (!win || store.get().locked) return
-      drag = { cursor: screen.getCursorScreenPoint(), origin: windowPosition(win) }
+      startDrag(win)
     },
     dragMove(): void {
       if (!win || !drag) return
@@ -121,7 +139,14 @@ export function createTreeController({ store, screen, createWindow, platform }: 
       const { origin } = drag
       drag = null
       const position = windowPosition(win)
-      if (position.x !== origin.x || position.y !== origin.y) store.update({ position })
+      if (position.x === origin.x && position.y === origin.y) return
+      try {
+        store.update({ position })
+      } catch (error) {
+        // 저장하지 못한 위치에 창만 남지 않도록 마지막으로 확정된 자리로 되돌린다.
+        win.setBounds({ ...origin, ...treeWindowSize(store.get().width) })
+        throw error
+      }
     }
   }
 }

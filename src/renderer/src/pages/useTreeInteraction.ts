@@ -69,6 +69,12 @@ export function useTreeInteraction(
     }
     recheckRef.current = recheck
 
+    const endWheel = (): void => {
+      if (wheelTimer === undefined) return
+      window.clearTimeout(wheelTimer)
+      wheelTimer = undefined
+      recheck()
+    }
     const endDrag = (): void => {
       if (!dragging) return
       dragging = false
@@ -97,6 +103,8 @@ export function useTreeInteraction(
     root.addEventListener(
       'pointermove',
       (event) => {
+        // 창에 키보드 포커스가 없으면 keyup이 오지 않으므로 Ctrl을 놓았는지 여기서도 확인한다.
+        if (!isSizeModifier(event, platform)) endWheel()
         if (dragging) tree.dragMove()
         else judge(clientPoint(event))
       },
@@ -106,7 +114,21 @@ export function useTreeInteraction(
     root.addEventListener('pointercancel', endDrag, { signal })
     root.addEventListener('lostpointercapture', endDrag, { signal })
     root.addEventListener('mouseleave', () => judge(null), { signal })
-    window.addEventListener('blur', endDrag, { signal })
+    window.addEventListener(
+      'blur',
+      () => {
+        endDrag()
+        endWheel()
+      },
+      { signal }
+    )
+    window.addEventListener(
+      'keyup',
+      (event) => {
+        if (!isSizeModifier(event, platform)) endWheel()
+      },
+      { signal }
+    )
     window.addEventListener('resize', recheck, { signal })
     window.addEventListener(
       'contextmenu',
@@ -126,10 +148,7 @@ export function useTreeInteraction(
         const steps = wheelSteps((event as WheelEvent & { wheelDeltaY: number }).wheelDeltaY)
         if (steps !== 0) tree.stepWidth(steps, true)
         window.clearTimeout(wheelTimer)
-        wheelTimer = window.setTimeout(() => {
-          wheelTimer = undefined
-          recheck()
-        }, WHEEL_IDLE_MS)
+        wheelTimer = window.setTimeout(endWheel, WHEEL_IDLE_MS)
       },
       { signal, passive: false }
     )

@@ -1,6 +1,6 @@
 import { app, BrowserWindow, ipcMain } from 'electron'
 import type { WidgetState } from '../shared/types.ts'
-import type { WidgetStore } from './store.ts'
+import { logFailure, type WidgetStore } from './store.ts'
 import type { TreeController } from './treeController.ts'
 
 /** 확정된 상태를 열린 모든 창에 보낸다. */
@@ -15,13 +15,7 @@ export function registerIpc(
 ): void {
   ipcMain.handle('app:get-version', () => app.getVersion())
   ipcMain.handle('state:get', () => store.get())
-  ipcMain.handle('state:update', (_event, patch: unknown) => {
-    // 창 위치는 Main이 창을 옮길 때만 기록한다(RendererStatePatch).
-    if (typeof patch === 'object' && patch !== null && 'position' in patch) {
-      throw new TypeError('창 위치는 Renderer에서 바꿀 수 없습니다.')
-    }
-    return tree.update(patch)
-  })
+  ipcMain.handle('state:update', (event, patch: unknown) => tree.updateFrom(event.sender, patch))
 
   ipcMain.handle('tree:get-cursor', (event) => {
     if (!tree.isSender(event.sender)) throw new Error('위젯 창만 쓸 수 있습니다.')
@@ -30,7 +24,7 @@ export function registerIpc(
   /** 위젯 창이 보낸 요청만 처리한다. 편집·안내 창이 위젯을 옮기거나 투과시키지 못하게 한다. */
   const onTree = (channel: string, handle: (...values: unknown[]) => void): void => {
     ipcMain.on(channel, (event, ...values: unknown[]) => {
-      if (tree.isSender(event.sender)) handle(...values)
+      if (tree.isSender(event.sender)) logFailure(() => handle(...values))
     })
   }
   onTree('tree:set-interactive', (value) => {

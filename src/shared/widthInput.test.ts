@@ -19,6 +19,14 @@ test('트랙패드의 작은 값은 한 칸이 찰 때까지 모으고 방향이
   assert.ok(step(0) === 0)
 })
 
+test('유한하지 않은 휠 값은 무시하고 이후 입력을 정상 처리한다', () => {
+  const step = createWheelStepper()
+  for (const value of [undefined as unknown as number, Number.NaN, Infinity]) {
+    assert.equal(step(value), 0)
+  }
+  assert.equal(step(120), 1)
+})
+
 test('크기 단축키는 Ctrl과 함께 쓰고 macOS에서는 Cmd도 받는다', () => {
   const press = (key: string, rest = {}) => ({
     key,

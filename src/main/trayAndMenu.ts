@@ -2,6 +2,7 @@ import { join } from 'node:path'
 import { app, Menu, nativeImage, Tray } from 'electron'
 import type { BrowserWindow } from 'electron'
 import type { WidgetState } from '../shared/types.ts'
+import { logFailure } from './store.ts'
 import { menuTemplate, type MenuActions } from './menuTemplate.ts'
 
 const TRAY_ICONS: Partial<Record<NodeJS.Platform, string>> = {
@@ -30,8 +31,8 @@ export function createCommonMenu(getState: () => WidgetState, actions: MenuActio
       menuTemplate(getState(), {
         ...actions,
         update: (patch) => {
-          actions.update(patch)
-          // 이미 고른 크기를 다시 누르면 상태는 그대로인데 OS가 체크만 끄므로 항상 다시 만든다.
+          logFailure(() => actions.update(patch))
+          // 같은 크기를 다시 누르거나 저장에 실패하면 상태는 그대로인데 OS가 체크만 바꾸므로 항상 다시 만든다.
           refreshTray()
         }
       })
