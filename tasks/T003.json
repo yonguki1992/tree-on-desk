@@ -1,7 +1,7 @@
 {
   "id": "T003",
   "title": "공용 트리 캔버스와 에셋 연결",
-  "status": "in_progress",
+  "status": "review",
   "owner": "claude",
   "branch": "feat/T003-tree-canvas",
   "dependsOn": [
@@ -44,7 +44,8 @@
     "lights_off 구조 재검증 / Linux Mint 22.3, Node v24.22.1, Electron 45.7.0 / 성공 / npm test 22개, typecheck·build 통과. 빌드된 앱의 두 테마 × 조명 4종에서 lights_off가 항상 보이고 off에서는 A·B가 없음. 점멸 전환, 색상 변경 시 lightMode 유지, 너비 21단계 배치, 재시작 복원 재확인. 560px 캡처에서 픽셀은 본체 밖 0, 벡터는 후광 등 45픽셀(140px 기준 최대 약 1px)이 걸치나 육안으로 거의 보이지 않음. 검수 이미지 lights.png(OFF/A/B/A+B)·app-sizes.png 갱신",
     "로컬 Codex 검토(대상 47094a7, https://github.com/yonguki1992/tree-on-desk/pull/10#issuecomment-7871649927): P0·P1 없음, P2 1건(극단적 scale에서 좌표가 무한대), P3 1건(전구 레이어 자동 검증 부족). Codex Cloud 샌드박스는 미실행",
     "P2 반영: ornamentBox가 좌표를 유한수로 계산할 수 없으면 null을 돌려주고 저장 데이터는 유지. 회귀 테스트가 수정 전 실패, 수정 후 통과. P3 반영: 트리·전구 레이어의 140x180 크기, SVG 전구 A 10·B 11·OFF 21개의 위치 대응과 A/B에 전선이 없음을 테스트에 추가. PNG 전구의 도트 단위 위치 대응은 자동 테스트에 넣지 않음",
-    "지적 반영 후 재검증 / Linux Mint 22.3, Node v24.22.1, Electron 45.7.0 / 성공 / npm test 25개, typecheck·build 통과. 빌드된 앱에서 scale이 Number.MAX_VALUE인 장식은 그리지 않고 데이터는 유지, 나머지 장식 12개·조명 4종·너비 21단계·재시작 복원 정상"
+    "지적 반영 후 재검증 / Linux Mint 22.3, Node v24.22.1, Electron 45.7.0 / 성공 / npm test 25개, typecheck·build 통과. 빌드된 앱에서 scale이 Number.MAX_VALUE인 장식은 그리지 않고 데이터는 유지, 나머지 장식 12개·조명 4종·너비 21단계·재시작 복원 정상",
+    "로컬 Codex 재검토(대상 b666411, https://github.com/yonguki1992/tree-on-desk/pull/10#issuecomment-7871717867): P2·P3 해결, 새 지적 없음. npm test 25개·branch-guard 12개·build 통과. 앱 실행, Codex Cloud, Windows·macOS 실기는 미실행. b666411의 CI verify 통과"
   ],
-  "handoff": "base=develop a5556c2. 렌더러는 창 너비를 따라 확대되므로 T005 에디터는 TreeCanvas를 원하는 너비의 부모에 넣어 재사용한다. 크기·조명·색상을 고르는 메뉴와 단축키는 T004에서 연결한다. PR: https://github.com/yonguki1992/tree-on-desk/pull/10. 다음 행동: 로컬 Codex가 P2·P3를 반영한 새 head를 재검토한다. 재검토와 CI가 끝나면 review로 되돌리고 용욱님이 병합을 판단한다."
+  "handoff": "base=develop a5556c2. 렌더러는 창 너비를 따라 확대되므로 T005 에디터는 TreeCanvas를 원하는 너비의 부모에 넣어 재사용한다. 크기·조명·색상을 고르는 메뉴와 단축키는 T004에서 연결한다. PR: https://github.com/yonguki1992/tree-on-desk/pull/10. 로컬 Codex가 b666411까지 검토를 마쳤고 남은 지적이 없다. 다음 행동: 용욱님이 병합을 판단한다."
 }
