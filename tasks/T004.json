@@ -23,7 +23,7 @@
     "tasks/T004.json 및 해당 작업 인계 기록"
   ],
   "acceptance": [
-    "Windows와 macOS에서 빈 영역 클릭이 아래 앱에 전달되고 트리 위에서 우클릭이 된다. 포인터가 경계를 반복해서 넘어도 동작한다.",
+    "Windows, macOS, Linux(X11/XWayland)에서 빈 영역 클릭이 아래 앱에 전달되고 트리 위에서 우클릭이 된다. 포인터가 경계를 반복해서 넘어도 동작한다. Windows·macOS 실기 확인은 T008 인수 검증에서 한다.",
     "잠금 해제 시 좌클릭 드래그 델타로 Main이 setPosition을 호출한다. 잠그면 이동만 막고 우클릭을 유지한다. 모니터 이동 후 위치를 복원한다.",
     "트리·트레이가 같은 메뉴를 사용한다. 조명 4종(점등/전체 점멸/무작위 점멸/꺼짐), 테마 2종, 빠른 크기 3종(SM 280 / MD 420 / LG 560px), 항상 위, 잠금의 선택 표시와 효과를 확인하고 종료로 프로세스를 끝낸다.",
     "공통 메뉴에서 조명 색상(웜 / 멀티컬러)을 선택한다. 트리·트레이 메뉴에 현재 lightColor가 같게 표시되고, 선택이 즉시 반영되며 재시작 후 유지된다.",
@@ -43,8 +43,15 @@
     "로컬 Codex 검토(대상 51451c7, https://github.com/yonguki1992/tree-on-desk/pull/11#issuecomment-7872324304): P0·P1 없음, P2 5건, P3 1건. Codex Cloud 샌드박스는 미실행",
     "지적 5건 반영: (P2) Ctrl을 놓거나 창이 포커스를 잃으면 휠 유지 상태를 바로 끝냄, (P2) 드래그 중 크기가 바뀌면 드래그 기준점 갱신, (P2) state:update의 width도 위젯 창만 허용, (P2) 단방향 IPC·메뉴의 저장 실패를 기록하고 창을 확정된 상태로 되돌림, (P3) 유한하지 않은 휠 값 무시",
     "지적 반영 후 재검증 / Linux Mint 22.3, Node v24.22.1, Electron 45.7.0 / 성공 / npm test 44개, typecheck·build 통과. 격리된 Xvfb에서 기존 E2E 55개 재통과, 추가 8개 통과: Ctrl을 놓은 뒤 160ms 이내 투명 영역 클릭 투과(5회), 드래그 중 휠 뒤 1px 이동에 튀지 않음, 저장 폴더를 쓰기 금지로 만들었을 때 크기·위치·메뉴 표시가 확정 상태로 유지되고 앱이 계속 동작하며 복구 후 정상 저장",
-    "미결정(P2, 용욱님 판단 필요): Windows에서 관리자 권한 창이 활성인 동안 forward가 일시적으로 멈춰 투과 중인 위젯이 포인터 복귀를 감지하지 못할 수 있음(Electron 공식 문서). 합의 메모가 Windows는 forward, 폴링은 Linux 전용으로 정해 코드는 바꾸지 않음. 선택지는 Linux 폴링을 Windows에도 폴백으로 적용하거나 지원 제한으로 받아들이는 것",
-    "투명 판정 기준: 140x180 마스크에서 alpha 128 이상을 불투명으로 본다(반투명 가장자리는 절반 기준). 합의 메모에 수치가 없어 Claude Code가 정함"
+    "용욱님 결정(agy가 전달): Windows는 forward: true를 유지하고 폴링을 추가하지 않는다. 관리자 권한 창이 활성인 동안 투과 중인 위젯이 포인터 복귀를 일시적으로 감지하지 못하는 것은 지원 제한으로 받아들인다(Codex P2 종결)",
+    "투명 판정 기준: Windows·macOS는 140x180 마스크의 alpha 128 이상. Linux 창 모양은 표시 크기의 alpha 0 초과와 둘레 1px",
+    "용욱님 결정(agy가 전달): Windows·macOS 실기 검증을 T008 인수 검증으로 이관한다",
+    "용욱님 결정(agy가 전달): Linux를 배포 대상으로 올린다(X11/XWayland, 네이티브 Wayland 제외). 50ms 폴링을 없애고 setShape로 창 모양을 잘라 클릭을 통과시킨다",
+    "setShape 구현 중 확인: 모양은 그리기도 자르므로 정확한 윤곽만 쓰면 확대·배율 반올림으로 가장자리 1px과 벡터 전구 후광이 잘렸다. 둘레 1px 여유와 모두 켜진 전구 윤곽을 넣어 해결했다. 전구 윤곽은 조명 모드·색상과 무관하게 고정이라 깜빡여도 클릭 영역이 바뀌지 않는다",
+    "setShape 화질 / Xvfb, Electron 45.7.0 / 성공 / 장식 12개 배치로 창 캡처의 보이는 픽셀이 모양 안에 있는지 비교. 배율 100%는 두 테마 × 너비 21단계, 150%는 5단계에서 잘린 픽셀 0. 125%는 벡터 350·490px에서 5픽셀 잘림, 나머지 0. 픽셀·벡터 560px 캡처 육안 확인",
+    "setShape 전환 후 재검증 / Linux Mint 22.3, Node v24.22.1, 격리된 Xvfb + metacity / 성공 / npm test 48개, typecheck·build, E2E 69개 통과. 투과·드래그·잠금·메뉴·저장 실패 회귀, 다른 창의 모양 변경 거부, 점멸·조명 변경 중 모양 불변, 실사용 속도(초당 25~65칸) 확대·축소 16회 왕복에서 누락 없음, 빠른 왕복 드래그. 개발 모드 4개 별도 통과",
+    "알려진 한계: 초당 200칸 이상의 휠 입력에서는 왕복 중 몇 칸이 빠질 수 있다. 같은 시험에서 폴링 방식(44a3c6f)도 빠졌다. 화면 구석에서 확대하면 창이 작업 영역 안으로 옮겨져 포인터가 트리를 벗어날 수 있다",
+    "Wayland 환경 변수만 설정한 시험에서 앱 코드로 X11을 지정하면 이미 늦고, 실행 인자 --ozone-platform=x11로는 X11로 실행됨을 확인. 실제 Wayland 세션(XWayland)은 미실행. 패키지 실행 인자는 T008에 기록"
   ],
-  "handoff": "base=develop 774e961. Windows·macOS는 setIgnoreMouseEvents의 forward로, Linux는 Main이 50ms마다 포인터 위치를 확인해 트리 재진입을 판정한다. 크기 변경은 같은 저장에 position을 함께 담는다. 이미지는 file://에서 캔버스를 읽을 수 있도록 data: URL로 번들에 넣는다. 오꾸(#/editor)는 T005, 사용법(#/onboarding)은 T007에서 PlaceholderPage를 바꾼다. 배포본에 resources/tray/를 포함하는 설정은 T008이다. PR: https://github.com/yonguki1992/tree-on-desk/pull/11. 다음 행동: 로컬 Codex가 새 head를 재검토하고, 용욱님이 evidence의 Windows 포인터 복귀 폴백을 정한다. 재검토와 CI가 끝나면 review로 되돌린다."
+  "handoff": "base=develop 774e961. 투과 방식: Windows·macOS는 setIgnoreMouseEvents(forward), Linux는 setShape. Linux에서 너비·테마·장식이 바뀌면 Main이 창 전체 모양으로 되돌리고 위젯 창이 새 모양을 계산해 보낸다. 크기 변경은 같은 저장에 position을 함께 담는다. 이미지는 file://에서 캔버스를 읽을 수 있도록 data: URL로 번들에 넣는다. 오꾸(#/editor)는 T005, 사용법(#/onboarding)은 T007에서 PlaceholderPage를 바꾼다. 배포본의 resources/tray/ 포함, Linux 실행 인자, Windows·macOS 실기는 T008이다. PR: https://github.com/yonguki1992/tree-on-desk/pull/11. 다음 행동: 로컬 Codex가 새 head를 재검토한다. 재검토와 CI가 끝나면 review로 되돌린다."
 }
