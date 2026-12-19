@@ -10,17 +10,22 @@
 
 | 경로 | 책임 |
 | --- | --- |
-| `src/main/index.ts` | 앱 수명주기와 단일 실행, TreeWindow 생성(투명·무테·작업표시줄 숨김), 저장 위치·너비 복원과 크기 변경 |
+| `src/main/index.ts` | 앱 수명주기와 단일 실행. 저장소·위젯 창·메뉴·IPC를 연결 |
+| `src/main/windows.ts` | 위젯·오꾸(`#/editor`)·사용법(`#/onboarding`) 창 생성. 오꾸와 사용법은 하나씩만 연다 |
+| `src/main/treeController.ts` | 위젯 창의 크기·드래그·위치 저장·클릭 투과. Linux는 투과 중 포인터 위치를 주기적으로 확인 |
+| `src/main/menuTemplate.ts`, `src/main/trayAndMenu.ts` | 트리 우클릭과 트레이가 함께 쓰는 메뉴 항목, 트레이 아이콘과 앱 메뉴 |
 | `src/main/store.ts` | 위젯 상태의 단일 기준. 변경을 검증해 합치고 `electron-store` 파일에 저장. 읽을 수 없는 파일은 `config.json.broken-<시각>`으로 보존 |
-| `src/main/position.ts` | 창 위치를 모니터 작업 영역 안으로 보정 |
-| `src/main/ipc.ts` | 상태 조회·변경 IPC 핸들러, 확정 상태를 열린 창에 전달 |
+| `src/main/position.ts` | 창 크기·위치 계산(작업 영역 보정, 드래그, 포인터 기준 크기 변경) |
+| `src/main/ipc.ts` | 상태 조회·변경과 위젯 조작 IPC. 위젯 조작은 위젯 창이 보낸 것만 처리. 확정 상태를 열린 창에 전달 |
 | `src/shared/types.ts`, `src/shared/widgetState.ts` | Main·preload·renderer 공용 상태 타입, 기본값·크기 규격·유효성 검사와 이전 저장값 변환 |
 | `src/shared/ornaments.ts` | 오너먼트 11종 목록과 상대 좌표를 캔버스 좌표로 바꾸는 계산 |
 | `src/shared/lights.ts` | 무작위 점멸의 다음 조합과 간격 계산 |
+| `src/shared/hitTest.ts`, `src/shared/widthInput.ts` | 불투명 영역 판정, 휠·단축키를 크기 단계로 바꾸는 계산 |
 | `src/preload/index.ts`, `src/preload/api.d.ts` | contextBridge로 허용된 호출만 `window.api`에 노출하고 그 타입을 정의 |
-| `src/renderer/` | React 단일 번들. 창 종류는 해시 라우트(`#/`, 이후 `#/editor`, `#/onboarding`)로 구분 |
-| `src/renderer/src/pages/WidgetPage.tsx` | 위젯 화면. 상태를 구독해 TreeCanvas에 전달 |
-| `src/renderer/src/components/` | props만으로 그리는 공용 트리(`TreeCanvas`), 조명(`LightLayer`), 테마별 에셋 주소 |
+| `src/renderer/` | React 단일 번들. 창 종류는 해시 라우트(`#/`, `#/editor`, `#/onboarding`)로 구분 |
+| `src/renderer/src/pages/WidgetPage.tsx`, `useTreeInteraction.ts` | 위젯 화면. 상태를 구독해 TreeCanvas에 전달하고, 트리 위의 드래그·우클릭·크기 입력을 Main에 전달 |
+| `src/renderer/src/pages/PlaceholderPage.tsx` | 오꾸(T005)·사용법(T007) 창의 자리표시자 |
+| `src/renderer/src/components/` | props만으로 그리는 공용 트리(`TreeCanvas`), 조명(`LightLayer`), 본체·장식의 클릭 영역(`hitMask`), 테마별 에셋 주소 |
 | `electron.vite.config.ts`, `tsconfig*.json` | 빌드 설정과 Node(main·preload)/Web(renderer) 타입 검사 범위 |
 
 ## 앱 개발·검증 명령
@@ -31,7 +36,7 @@ Node 22.12.0 이상(Electron 45 요구, `package.json` engines)에서 저장소 
 npm ci              # 의존성 설치(lockfile 기준)
 npm run dev         # 개발 모드: renderer dev server + Electron TreeWindow 실행
 npm run typecheck   # main·preload·renderer 타입 검사
-npm test            # 상태 저장·창 위치·장식 좌표·조명 단위 테스트(node:test)
+npm test            # 상태 저장·위젯 창·메뉴·장식 좌표·입력 단위 테스트(node:test)
 npm run build       # 타입 검사 후 out/ 에 main·preload·renderer 번들 생성
 npm run preview     # 빌드 결과로 앱 실행
 ```
