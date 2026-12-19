@@ -1,7 +1,7 @@
 {
   "id": "H-004",
   "title": "Herdr + Cloud Co-op 협업 절차 도입",
-  "status": "review",
+  "status": "done",
   "owner": "claude",
   "branch": "docs/H-004-coop-harness",
   "dependsOn": [
