@@ -1,27 +1,39 @@
 {
   "id": "T003",
   "title": "공용 트리 캔버스와 에셋 연결",
-  "status": "todo",
+  "status": "in_progress",
   "owner": "claude",
-  "branch": "",
+  "branch": "feat/T003-tree-canvas",
   "dependsOn": [
     "T002",
     "T003-B"
   ],
   "scope": [
-    "src/shared/ornaments.ts",
-    "src/shared/types.ts, src/shared/widgetState.ts의 lightColor 계약과 src/main/store.test.ts 검증",
+    "src/shared/ornaments.ts, src/shared/lights.ts와 단위 테스트",
+    "src/shared/types.ts, src/shared/widgetState.ts의 lightColor·LightMode 4종·width 계약, 이전 저장값 변환과 src/main/store.test.ts 검증",
+    "src/main/index.ts의 width 기반 창 생성·크기 변경·작업 영역 보정",
     "src/renderer/src/components/",
-    "src/renderer/src/pages/WidgetPage.tsx",
-    "tasks/T003.json 및 해당 작업 인계 기록"
+    "src/renderer/src/pages/WidgetPage.tsx, src/renderer/src/App.tsx, src/renderer/src/global.css",
+    "tsconfig.web.json의 shared 테스트 제외",
+    "docs/design/asset-list.md, docs/design/review/app-sizes.png, docs/PROJECT.md",
+    "tasks/T003.json, tasks/T004.json 및 해당 작업 인계 기록"
   ],
   "acceptance": [
-    "트리·전구와 팔레트의 각 오너먼트를 두 테마에서 렌더링한다. 공통 ID마다 픽셀 PNG와 벡터 SVG가 대응한다.",
-    "TreeCanvas가 같은 트리 기준 사각형으로 0~1 좌표를 해석한다. sm/md/lg 및 테마 전환 전후 같은 배치의 상대 위치를 비교한다.",
-    "LightLayer에서 on은 계속 점등, blinking은 깜빡임, off는 소등된다.",
-    "WidgetState에 lightColor('warm' | 'multicolor', 기본 'warm')를 추가한다. 필드가 없는 기존 저장 파일은 다른 값을 잃지 않고 'warm'으로 열리고, 잘못된 값의 변경은 거부하며, 선택한 색상은 재시작 후 복원된다.",
-    "LightLayer가 lightColor에 맞는 두 테마의 전구 A/B 레이어를 표시한다. blinking은 A와 B를 교대로 점등하고, 색상을 바꿔도 lightMode는 유지된다."
+    "트리·전구와 오너먼트 11종을 픽셀/벡터 두 테마에서 렌더링하며 공통 ID마다 PNG·SVG가 1:1 대응한다.",
+    "TreeCanvas가 같은 트리 기준 사각형(16,18,108,144)으로 0~1 좌표를 해석한다. 280/420/560px과 중간 14px 단계, 테마 전환 전후에 같은 배치의 상대 위치가 일치한다.",
+    "LightLayer에서 on(A+B 상시), blink_all(A+B 동시 점멸), blink_random(A/B/A+B/꺼짐 무작위 점멸), off(소등)가 동작하고 lightColor('warm' | 'multicolor')를 바꿔도 lightMode가 유지된다.",
+    "WidgetState에 lightColor(기본 'warm'), LightMode 4종, width(280~560, 14px 단위, 기본 280)를 반영한다. 레거시 저장 파일(lightColor 누락, lightMode 'blinking', size 'sm'|'md'|'lg')을 데이터 유실 없이 복구하고, 잘못된 변경은 거부하며, 재시작 후 복원한다.",
+    "Main 창이 저장된 width(7:9)로 열리고 width 변경 시 크기 갱신과 workArea 보정이 동작한다.",
+    "npm test, npm run typecheck, npm run build를 통과하고 두 테마·크기별 배치 비교 결과를 evidence와 PR 본문에 남긴다."
   ],
-  "evidence": [],
-  "handoff": "같은 배치 샘플을 두 테마와 세 크기에 렌더링해 비교한다. 에셋 규격은 docs/design/asset-list.md를 따른다. sm·md·lg 표시 너비는 140·280·420px로 확정했다(용욱님 결정). 개별 원본 경로와 검수 이미지도 같은 문서에 있다. lightColor를 고르는 메뉴는 T004에서 연결한다."
+  "evidence": [
+    "용욱님 결정(agy Phase 1 합의 메모로 전달받음, 로컬 Codex 의견 반영): 조명 4종은 기존 A/B 레이어만 사용, 너비 280~560px·14px 간격·기본 280px, sm/md/lg=280/420/560px. 무작위 점멸 간격 300~900ms는 Claude Code 제작 세부다.",
+    "npm test / Linux Mint 22.3, Node v24.22.1 / 성공 / 22개 통과. 11종과 트리·전구 레이어의 파일 1:1 대응, 제작 크기와 PNG·SVG 종횡비, 좌표 계산, 레거시 변환, 너비 21단계, 잘못된 값 거부 포함",
+    "npm run build(typecheck 포함) / 같은 환경 / 성공",
+    "빌드된 앱 실행(DevTools 프로토콜, 별도 저장 폴더) / Linux Mint 22.3 X11, Electron 45.7.0, 배율 100% / 성공 / 두 테마 × 너비 21단계에서 창 크기가 7:9로 일치하고 장식 12개가 모두 로드됨. 배치 중심 오차는 140px 기준 픽셀 최대 0.5, 벡터 0.01 미만. 280·294·420·560px 캡처를 육안 확인(docs/design/review/app-sizes.png)",
+    "조명 실행 확인 / 같은 환경 / 성공 / on은 A+B 유지, blink_all은 약 500ms마다 동시 전환, blink_random은 네 조합이 불규칙하게 나타남, off는 레이어 없음. 각 모드에서 색상을 바꿔도 lightMode 유지",
+    "저장·창 실행 확인 / 같은 환경 / 성공 / 레거시 파일(vector·blinking·md, lightColor 없음)이 blink_random·warm·420px로 열리고 목록에 없는 장식 ID는 데이터만 유지. 너비 300은 거부. 재시작 후 434px·multicolor·blink_all 복원. 화면 오른쪽 아래 280px 창을 560px로 키우면 작업 영역 안으로 이동",
+    "미실행: Windows·macOS 실기, OS 배율 125%·150%, 다중 모니터에서의 크기 변경(이번 장비는 Linux, 모니터 1대, 배율 100%)"
+  ],
+  "handoff": "base=develop a5556c2. 렌더러는 창 너비를 따라 확대되므로 T005 에디터는 TreeCanvas를 원하는 너비의 부모에 넣어 재사용한다. 크기·조명·색상을 고르는 메뉴와 단축키는 T004에서 연결한다."
 }
