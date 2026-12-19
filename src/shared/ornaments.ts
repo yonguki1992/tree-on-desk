@@ -40,11 +40,16 @@ export interface Box {
 /**
  * 장식 이미지가 차지할 140×180 캔버스 좌표. 이미지 중심을 상대 좌표에 놓는다.
  * 픽셀은 도트가 어긋나지 않게 정수로 맞추므로 중심이 최대 0.5 어긋난다.
- * 목록에 없는 ID는 그릴 수 없으므로 null을 돌려준다.
+ * 목록에 없는 ID나 배율이 지나치게 커 좌표가 유한수가 아닌 장식은 그릴 수 없으므로 null을 돌려준다.
  */
 export function ornamentBox(placed: PlacedOrnament, theme: ThemeType): Box | null {
   const ornament = ORNAMENTS.find(({ id }) => id === placed.ornamentId)
   if (!ornament) return null
+  const box = computeBox(ornament, placed, theme)
+  return Object.values(box).every(Number.isFinite) ? box : null
+}
+
+function computeBox(ornament: Ornament, placed: PlacedOrnament, theme: ThemeType): Box {
   const scale = placed.scale ?? 1
   const cx = TREE_RECT.x + placed.x * TREE_RECT.width
   const cy = TREE_RECT.y + placed.y * TREE_RECT.height

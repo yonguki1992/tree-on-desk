@@ -25,7 +25,7 @@ export default function TreeCanvas({
       <LightLayer theme={theme} mode={lightMode} color={lightColor} />
       {ornaments.map((placed) => {
         const box = ornamentBox(placed, theme)
-        // 이 버전이 모르는 장식은 저장된 데이터만 남기고 그리지 않는다.
+        // 모르는 장식이나 좌표를 계산할 수 없는 장식은 저장된 데이터만 남기고 그리지 않는다.
         if (!box) return null
         return (
           <img

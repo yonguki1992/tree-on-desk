@@ -41,6 +41,30 @@ test('제작 크기가 PNG 크기·SVG 종횡비와 같다', () => {
   }
 })
 
+test('트리·전구 레이어는 두 테마 모두 캔버스 크기(140×180)다', () => {
+  for (const name of layers) {
+    const png = readFileSync(new URL(`pixel/${name}.png`, assets))
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [140, 180], name)
+    assert.match(readFileSync(new URL(`vector/${name}.svg`, assets), 'utf8'), /viewBox="0 0 140 180"/)
+  }
+})
+
+test('켜진 전구 A·B는 꺼진 전구와 같은 자리를 나눠 갖고 전선을 포함하지 않는다', () => {
+  const read = (name: string) => readFileSync(new URL(`vector/lights_${name}.svg`, assets), 'utf8')
+  // 전구 몸통은 반지름 2.2인 원이다. 후광과 하이라이트는 반지름이 다르다.
+  const bulbs = (svg: string) =>
+    [...svg.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="2\.2"/g)].map(([, x, y]) => `${x},${y}`)
+  const off = bulbs(read('off'))
+  assert.equal(new Set(off).size, 21)
+  assert.match(read('off'), /<path/)
+  for (const color of ['warm', 'multi']) {
+    const [a, b] = [read(`${color}_a`), read(`${color}_b`)]
+    assert.deepEqual([bulbs(a).length, bulbs(b).length], [10, 11], color)
+    assert.deepEqual([...bulbs(a), ...bulbs(b)].sort(), [...off].sort(), color)
+    assert.doesNotMatch(a + b, /<path/, color)
+  }
+})
+
 test('모든 장식의 중심이 두 테마에서 같은 상대 좌표에 놓이고 캔버스를 벗어나지 않는다', () => {
   for (const { id } of ORNAMENTS) {
     for (const [x, y] of [[0, 0], [1, 1], [0.5, 0.02], [0.36, 0.33], [0.83, 0.67]] as const) {
@@ -76,5 +100,15 @@ test('픽셀은 정수 좌표와 최소 1px을 지키고 벡터는 배율을 그
 test('목록에 없는 ID는 그리지 않는다', () => {
   for (const id of ['future_ornament', 'tree', 'constructor', '__proto__']) {
     assert.equal(ornamentBox(place(id, 0.5, 0.5), 'pixel'), null)
+  }
+})
+
+test('좌표를 유한수로 계산할 수 없는 배율은 그리지 않는다', () => {
+  for (const theme of ['pixel', 'vector'] as const) {
+    assert.equal(ornamentBox(place('star_gold', 0.5, 0.5, Number.MAX_VALUE), theme), null)
+    for (const scale of [Number.MIN_VALUE, 1, 1e6]) {
+      const box = ornamentBox(place('star_gold', 0.5, 0.5, scale), theme)!
+      assert.ok(Object.values(box).every(Number.isFinite), `${theme} ${scale}`)
+    }
   }
 })
