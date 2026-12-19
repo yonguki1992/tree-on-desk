@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="11" height="17" viewBox="0 0 110 170">
+<title>지팡이 사탕</title>
+<defs><clipPath id="candy-cane-shape"><path d="M0 55A55 55 0 0 1 110 55V152A18 18 0 0 1 74 152V55A19 19 0 0 0 36 55V62A18 18 0 0 1 0 62Z"/></clipPath></defs>
+<g clip-path="url(#candy-cane-shape)">
+<path fill="#fff6ec" d="M0 0H110V170H0Z"/>
+<g fill="#de363a"><path d="M-20 20L130 -75V-51L-20 44Z"/><path d="M-20 68L130 -27V-3L-20 92Z"/><path d="M-20 116L130 21V45L-20 140Z"/><path d="M-20 164L130 69V93L-20 188Z"/><path d="M-20 212L130 117V141L-20 236Z"/><path d="M-20 260L130 165V189L-20 284Z"/></g>
+<path fill="#6b1524" fill-opacity=".22" d="M99 170V55A44 44 0 0 0 55 11V0H110V170ZM26 80V55A29 29 0 0 1 36 36V80Z"/>
+</g>
+</svg>
