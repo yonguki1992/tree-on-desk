@@ -12,6 +12,16 @@ const api: WindowApi = {
     const handler = (_event: Electron.IpcRendererEvent, state: WidgetState): void => listener(state)
     ipcRenderer.on('state:changed', handler)
     return () => ipcRenderer.off('state:changed', handler)
+  },
+  tree: {
+    setInteractive: (interactive) => ipcRenderer.send('tree:set-interactive', interactive),
+    getCursor: () => ipcRenderer.invoke('tree:get-cursor'),
+    setShape: (key, view, rects) => ipcRenderer.send('tree:set-shape', key, view, rects),
+    dragStart: () => ipcRenderer.send('tree:drag-start'),
+    dragMove: () => ipcRenderer.send('tree:drag-move'),
+    dragEnd: () => ipcRenderer.send('tree:drag-end'),
+    showMenu: () => ipcRenderer.send('tree:show-menu'),
+    stepWidth: (steps, atCursor) => ipcRenderer.send('tree:step-width', steps, atCursor)
   }
 }
 

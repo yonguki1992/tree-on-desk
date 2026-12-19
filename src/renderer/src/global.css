@@ -39,3 +39,13 @@ body,
     opacity: 0;
   }
 }
+
+.placeholder {
+  display: grid;
+  height: 100%;
+  place-content: center;
+  justify-items: center;
+  font-family: system-ui, sans-serif;
+  color: #fff;
+  background: rgb(0 0 0 / 60%);
+}

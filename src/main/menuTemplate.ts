@@ -1,0 +1,87 @@
+import type { MenuItemConstructorOptions } from 'electron'
+import type { RendererStatePatch, WidgetSize, WidgetState } from '../shared/types.ts'
+import { WIDGET_SIZE_PRESETS } from '../shared/widgetState.ts'
+
+export interface MenuActions {
+  update: (patch: RendererStatePatch) => void
+  openEditor: () => void
+  openOnboarding: () => void
+  quit: () => void
+}
+
+const LIGHT_MODES = [
+  ['on', '점등'],
+  ['blink_all', '전체 점멸'],
+  ['blink_random', '무작위 점멸'],
+  ['off', '꺼짐']
+] as const
+const LIGHT_COLORS = [
+  ['warm', '웜'],
+  ['multicolor', '멀티컬러']
+] as const
+const THEMES = [
+  ['pixel', '픽셀'],
+  ['vector', '벡터']
+] as const
+const SIZES: [WidgetSize, string][] = [
+  ['sm', '작게 (SM)'],
+  ['md', '보통 (MD)'],
+  ['lg', '크게 (LG)']
+]
+
+/** 트리 우클릭과 트레이가 함께 쓰는 메뉴 */
+export function menuTemplate(
+  state: WidgetState,
+  actions: MenuActions
+): MenuItemConstructorOptions[] {
+  const choices = <Key extends 'lightMode' | 'lightColor' | 'theme'>(
+    key: Key,
+    options: readonly (readonly [WidgetState[Key], string])[]
+  ): MenuItemConstructorOptions[] =>
+    options.map(([value, label]) => ({
+      label,
+      type: 'radio',
+      checked: state[key] === value,
+      click: () => actions.update({ [key]: value })
+    }))
+
+  return [
+    { label: '조명', submenu: choices('lightMode', LIGHT_MODES) },
+    { label: '조명 색상', submenu: choices('lightColor', LIGHT_COLORS) },
+    { label: '테마', submenu: choices('theme', THEMES) },
+    {
+      label: '크기',
+      submenu: [
+        { label: `현재 너비 ${state.width}px`, enabled: false },
+        // radio는 고른 항목이 없으면 첫 항목을 자동으로 선택해 중간 너비에서 표시가 틀린다.
+        ...SIZES.map(([size, label]): MenuItemConstructorOptions => {
+          const width = WIDGET_SIZE_PRESETS[size]
+          return {
+            label: `${label} ${width}px`,
+            type: 'checkbox',
+            checked: state.width === width,
+            click: () => actions.update({ width })
+          }
+        })
+      ]
+    },
+    { type: 'separator' },
+    {
+      label: '항상 위',
+      type: 'checkbox',
+      checked: state.alwaysOnTop,
+      click: () => actions.update({ alwaysOnTop: !state.alwaysOnTop })
+    },
+    {
+      label: '위치 잠금',
+      type: 'checkbox',
+      checked: state.locked,
+      click: () => actions.update({ locked: !state.locked })
+    },
+    { type: 'separator' },
+    { label: '오꾸', click: actions.openEditor },
+    { label: '사용법 다시 보기', click: actions.openOnboarding },
+    { type: 'separator' },
+    { label: '종료', click: actions.quit }
+  ]
+}
