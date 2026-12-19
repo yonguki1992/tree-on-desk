@@ -33,6 +33,6 @@
 ## 작업 종료
 
 - 수행한 검증 명령, 결과, 미실행 항목과 이유를 카드 evidence와 PR 본문에 남긴다. 실행하지 않은 것을 성공이라고 쓰지 않는다.
-- PR이 열려 있는 작업은 `review`로 둔다. 구현 완료와 사용자 병합 완료를 구분한다. `done`은 용욱님이 병합 후 직접 기록한다.
+- 구현·검증을 마치고 PR에서 검토나 사용자 판단을 기다리는 작업은 `review`로 둔다. 지적을 반영하는 동안은 PR이 열려 있어도 `in_progress`로 되돌린다. 복귀 시점은 [협업 운영 절차](docs/workflow/COLLABORATION.md)의 Phase 4를 따른다. 구현 완료와 사용자 병합 완료를 구분한다. `done`은 용욱님이 병합 후 직접 기록한다.
 - PR 댓글은 제목 맨 앞에 `[Claude]` 또는 `[Codex]`를 붙인다.
 - PR이 인계 기록이다. 작업을 중간에 멈추거나 담당자가 바뀔 때만 `docs/handoffs/YYYY-MM-DD-<TASK-ID>-<agent>.md`에 [인계 양식](docs/templates/HANDOFF.md)으로 스냅샷을 남긴다. 날짜는 Asia/Seoul 기준이고 과거 스냅샷은 덮어쓰지 않는다.

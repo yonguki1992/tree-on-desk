@@ -42,6 +42,31 @@ npm run preview     # 빌드 결과로 앱 실행
 node --test scripts/branch-guard.test.mjs
 ```
 
-[공통 하네스 저장소](https://github.com/yonguki1992/private-harness-boilerplate)의 체크아웃에서 `python3 harness.py status <프로젝트 경로>`로 설치 버전과 공통 파일을 확인한다. 새 버전을 반영할 때는 작업 브랜치에서 `update`를 실행한 뒤 같은 검사를 반복한다. 설치한 원본 커밋은 [.harness-revision](../.harness-revision)에 기록한다.
+설치한 [공통 하네스](https://github.com/yonguki1992/private-harness-boilerplate) 원본 커밋은 [.harness-revision](../.harness-revision)에 기록한다. 이 값은 `harness.py`만 바꾸고 손으로 고치지 않는다.
 
-이 프로젝트는 공통 하네스 0.2.0 위에 Herdr + Cloud Co-op 전용 규칙을 더했다([H-004](../tasks/H-004.json)). 그래서 `AGENTS.md`, `docs/workflow/`, `docs/templates/REVIEW.md`, `scripts/branch-guard.mjs`가 원본과 다르다. `update` 후에는 이 차이가 남아 있는지 확인한다.
+### 원본과 다른 파일
+
+이 프로젝트는 공통 하네스 0.2.0(`b2d65d3`) 위에 Herdr + Cloud Co-op 전용 규칙을 더했다([H-004](../tasks/H-004.json)). 관리 파일 중 아래 7개의 차이는 의도한 것이다.
+
+| 관리 파일 | 전용 변경 |
+| --- | --- |
+| `AGENTS.md` | AI별 역할, 단일 작성자, done 직접 기록, 댓글 표기 |
+| `docs/workflow/COLLABORATION.md` | 4단계 절차, 검토자 구분, 재검증 흐름, PR 댓글 규칙 |
+| `docs/workflow/TASKS.md` | done 전환 권한 |
+| `docs/workflow/QUALITY.md` | 검토 SHA와 검토 환경별 기록 기준 |
+| `docs/templates/REVIEW.md` | `[Codex]` 제목 |
+| `scripts/branch-guard.mjs` | 핫픽스 done 기록 안내 문구 |
+| `scripts/branch-guard.test.mjs` | 위 문구의 기대값 검사 |
+
+공통 하네스 체크아웃에서 `python3 harness.py status <프로젝트 경로>`를 실행하면 이 7개가 `Modified managed files`로 나오고 종료 코드는 1이다. 목록이 표와 같으면 정상이다. 표에 없는 파일이 나오면 원인을 먼저 확인한다. 전용 변경을 더하거나 없애면 표도 고친다.
+
+### 새 버전 반영
+
+관리 파일이 원본과 다르면 `update`는 `Review local changes before updating.`으로 중단한다. 검사를 우회하지 않고 작업 브랜치에서 다음 순서로 진행한다.
+
+1. 작업 트리가 깨끗한지 확인하고 `status` 목록을 표와 대조한다. 전용 변경은 현재 커밋에 보존된다.
+2. 다른 파일을 `.harness-revision` 커밋의 `core/` 내용으로 되돌려 이 변경만 커밋한다. 파일마다 공통 하네스 체크아웃에서 `git show <설치 커밋>:core/<파일>`로 원본을 얻는다.
+3. `python3 harness.py update <프로젝트 경로>`를 실행하고 결과를 커밋한다. 이때 `.harness-revision`도 갱신된다.
+4. 2번 커밋을 `git revert`해 전용 변경을 새 원본 위에 다시 적용한다. 충돌하면 원본의 새 내용과 전용 규칙을 모두 살려 합친다.
+5. 충돌이 없었어도 새 원본과 전용 규칙이 모순되지 않는지 읽어 확인한다. 하네스 검증 명령을 실행하고 `status` 목록을 표와 다시 대조한다.
+6. 검증 결과를 카드에 남기고 PR을 만든다. 2~4번의 중간 커밋만 따로 push하지 않는다.
