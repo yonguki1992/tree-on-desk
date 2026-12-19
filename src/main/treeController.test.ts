@@ -1,0 +1,173 @@
+import assert from 'node:assert/strict'
+import { mock, test } from 'node:test'
+import type { BrowserWindow, Rectangle } from 'electron'
+import type { WidgetState } from '../shared/types.ts'
+import { DEFAULT_WIDGET_STATE } from '../shared/widgetState.ts'
+import { createWidgetStore } from './store.ts'
+import { createTreeController, type TreeController } from './treeController.ts'
+
+const workArea = { x: 0, y: 0, width: 1920, height: 1080 }
+
+function setup(saved: Partial<WidgetState> = {}, platform = 'win32') {
+  const cursor = { x: 0, y: 0 }
+  const changes: WidgetState[] = []
+  const ignored: boolean[] = []
+  const sent: unknown[] = []
+  const state = { ...DEFAULT_WIDGET_STATE, position: { x: 100, y: 200 }, ...saved }
+  let bounds: Rectangle = { ...state.position!, width: state.width, height: (state.width * 9) / 7 }
+  let onTop = state.alwaysOnTop
+  let close = () => {}
+  const win = {
+    webContents: { send: (_channel: string, point: unknown) => sent.push(point) },
+    getBounds: () => bounds,
+    setBounds: (next: Rectangle) => (bounds = next),
+    isAlwaysOnTop: () => onTop,
+    setAlwaysOnTop: (next: boolean) => (onTop = next),
+    setIgnoreMouseEvents: (ignore: boolean) => ignored.push(ignore),
+    once: (_event: string, listener: () => void) => (close = listener)
+  }
+  const tree: TreeController = createTreeController({
+    store: createWidgetStore({ store: { ...state } }, (next) => {
+      changes.push(next)
+      tree.applyState(next)
+    }),
+    screen: {
+      getCursorScreenPoint: () => ({ ...cursor }),
+      getDisplayMatching: () => ({ workArea }) as Electron.Display
+    },
+    createWindow: () => win as unknown as BrowserWindow,
+    platform
+  })
+  tree.open()
+  return {
+    tree,
+    win,
+    cursor,
+    changes,
+    ignored,
+    sent,
+    bounds: () => bounds,
+    onTop: () => onTop,
+    close: () => close()
+  }
+}
+
+test('드래그한 만큼 창을 옮기고 끝날 때 한 번만 저장한다', () => {
+  const { tree, cursor, changes, bounds } = setup()
+  Object.assign(cursor, { x: 150, y: 250 })
+  tree.dragStart()
+  for (const [x, y] of [[160, 260], [400, 300], [-500, 310]] as const) {
+    Object.assign(cursor, { x, y })
+    tree.dragMove()
+  }
+  assert.deepEqual(bounds(), { x: -550, y: 260, width: 280, height: 360 })
+  assert.equal(changes.length, 0)
+  tree.dragEnd()
+  tree.dragEnd()
+  assert.equal(changes.length, 1)
+  assert.deepEqual(changes[0]!.position, { x: -550, y: 260 })
+  Object.assign(cursor, { x: 0, y: 0 })
+  tree.dragMove()
+  assert.equal(bounds().x, -550)
+})
+
+test('움직이지 않은 클릭은 저장하지 않는다', () => {
+  const { tree, changes } = setup()
+  tree.dragStart()
+  tree.dragMove()
+  tree.dragEnd()
+  assert.equal(changes.length, 0)
+})
+
+test('잠그면 드래그를 시작하지 않고, 끄는 중에 잠그면 그 자리에서 멈춰 저장한다', () => {
+  const locked = setup({ locked: true })
+  locked.tree.dragStart()
+  locked.cursor.x = 50
+  locked.tree.dragMove()
+  assert.equal(locked.bounds().x, 100)
+
+  const { tree, cursor, changes, bounds } = setup()
+  tree.dragStart()
+  cursor.x = 30
+  tree.dragMove()
+  tree.update({ locked: true })
+  cursor.x = 300
+  tree.dragMove()
+  tree.dragEnd()
+  assert.equal(bounds().x, 130)
+  assert.equal(changes.length, 1)
+  assert.deepEqual(changes[0]!.position, { x: 130, y: 200 })
+})
+
+test('커진 창을 작업 영역 안으로 옮기고 크기와 위치를 한 번에 저장한다', () => {
+  const { tree, changes, bounds } = setup({ position: { x: 1640, y: 720 } })
+  tree.update({ width: 560 })
+  assert.deepEqual(bounds(), { x: 1360, y: 360, width: 560, height: 720 })
+  assert.equal(changes.length, 1)
+  assert.deepEqual(changes[0]!.position, { x: 1360, y: 360 })
+})
+
+test('연속 단계 입력을 빠뜨리지 않고 최소·최대에서는 저장하지 않는다', () => {
+  const { tree, changes, bounds } = setup()
+  tree.stepWidth(-1, false)
+  assert.equal(changes.length, 0)
+  for (let i = 0; i < 7; i++) tree.stepWidth(1, false)
+  tree.stepWidth(3, false)
+  assert.equal(changes.at(-1)!.width, 420)
+  assert.equal(bounds().height, 540)
+  tree.stepWidth(100, false)
+  const count = changes.length
+  assert.equal(changes.at(-1)!.width, 560)
+  tree.stepWidth(1, false)
+  assert.equal(changes.length, count)
+})
+
+test('휠은 포인터가 가리키는 지점을 기준으로 크기를 바꾼다', () => {
+  const { tree, cursor, bounds } = setup({ position: { x: 600, y: 300 }, width: 560 })
+  Object.assign(cursor, { x: 600 + 420, y: 300 + 540 })
+  for (let i = 0; i < 20; i++) tree.stepWidth(-1, true)
+  const { x, y, width, height } = bounds()
+  assert.equal(width, 280)
+  assert.ok(Math.abs((cursor.x - x) / width - 0.75) < 0.02)
+  assert.ok(Math.abs((cursor.y - y) / height - 0.75) < 0.02)
+})
+
+test('항상 위를 창에 반영하고 잘못된 변경은 거부한다', () => {
+  const { tree, changes, onTop } = setup()
+  tree.update({ alwaysOnTop: true })
+  assert.equal(onTop(), true)
+  assert.throws(() => tree.update({ width: 300 }), TypeError)
+  assert.throws(() => tree.update(null), TypeError)
+  assert.equal(changes.length, 1)
+})
+
+test('Linux에서만 투과 중 창 안의 포인터 이동을 알리고, 입력을 받거나 닫히면 멈춘다', (t) => {
+  mock.timers.enable({ apis: ['setInterval'] })
+  t.after(() => mock.timers.reset())
+
+  const windows = setup()
+  Object.assign(windows.cursor, { x: 150, y: 250 })
+  mock.timers.tick(200)
+  assert.deepEqual(windows.ignored, [true])
+  assert.deepEqual(windows.sent, [])
+
+  const { tree, cursor, sent, ignored, close } = setup({}, 'linux')
+  mock.timers.tick(200)
+  assert.deepEqual(sent, [])
+  Object.assign(cursor, { x: 150, y: 250 })
+  mock.timers.tick(200)
+  assert.deepEqual(sent, [{ x: 50, y: 50 }])
+  tree.setInteractive(true)
+  cursor.x = 160
+  mock.timers.tick(200)
+  assert.equal(sent.length, 1)
+  tree.setInteractive(false)
+  mock.timers.tick(50)
+  assert.equal(sent.length, 2)
+  assert.deepEqual(ignored, [true, false, true])
+  close()
+  cursor.x = 170
+  mock.timers.tick(200)
+  assert.equal(sent.length, 2)
+  assert.equal(tree.isOpen(), false)
+})

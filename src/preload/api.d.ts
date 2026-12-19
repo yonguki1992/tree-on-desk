@@ -1,4 +1,19 @@
-import type { RendererStatePatch, WidgetState } from '../shared/types'
+import type { Point, RendererStatePatch, WidgetState } from '../shared/types'
+
+/** 위젯 창(#/)에서만 동작한다. 다른 창이 부르면 Main이 거부한다. 좌표는 창 왼쪽 위 기준이다. */
+export interface TreeApi {
+  /** false면 클릭을 뒤 창으로 통과시킨다. */
+  setInteractive: (interactive: boolean) => void
+  getCursor: () => Promise<Point>
+  /** 클릭 투과 중 포인터 이동을 받지 못하는 Linux에서 Main이 대신 알려 준다. */
+  onCursor: (listener: (point: Point) => void) => () => void
+  dragStart: () => void
+  dragMove: () => void
+  dragEnd: () => void
+  showMenu: () => void
+  /** 현재 너비에서 14px 단계만큼 바꾼다. atCursor면 포인터 위치를 기준으로 커지고 작아진다. */
+  stepWidth: (steps: number, atCursor: boolean) => void
+}
 
 export interface WindowApi {
   platform: string
@@ -8,6 +23,7 @@ export interface WindowApi {
   updateState: (patch: RendererStatePatch) => Promise<WidgetState>
   /** 확정된 상태를 받는다. 돌려준 함수를 부르면 구독을 끝낸다. */
   onStateChanged: (listener: (state: WidgetState) => void) => () => void
+  tree: TreeApi
 }
 
 declare global {

@@ -8,6 +8,10 @@ export const WIDGET_SIZE_PRESETS: Record<WidgetSize, number> = { sm: 280, md: 42
 
 export const widgetHeight = (width: number): number => (width * 9) / 7
 
+/** 14px 단계만큼 바꾼 너비. 최소·최대에서 멈춘다. */
+export const stepWidth = (width: number, steps: number): number =>
+  Math.min(MAX_WIDGET_WIDTH, Math.max(MIN_WIDGET_WIDTH, width + steps * WIDGET_WIDTH_STEP))
+
 export const DEFAULT_WIDGET_STATE: WidgetState = {
   theme: 'pixel',
   lightMode: 'on',

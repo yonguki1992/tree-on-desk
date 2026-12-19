@@ -1,0 +1,56 @@
+import { join } from 'node:path'
+import { app, Menu, nativeImage, Tray } from 'electron'
+import type { BrowserWindow } from 'electron'
+import type { WidgetState } from '../shared/types.ts'
+import { menuTemplate, type MenuActions } from './menuTemplate.ts'
+
+const TRAY_ICONS: Partial<Record<NodeJS.Platform, string>> = {
+  win32: 'tray.ico',
+  darwin: 'trayTemplate.png'
+}
+
+function trayIcon(): Electron.NativeImage {
+  const file = TRAY_ICONS[process.platform] ?? 'tray.png'
+  const icon = nativeImage.createFromPath(join(app.getAppPath(), 'resources/tray', file))
+  if (process.platform === 'darwin') icon.setTemplateImage(true)
+  return icon
+}
+
+export interface CommonMenu {
+  popup: (window: BrowserWindow) => void
+  /** 트레이 메뉴의 선택 표시를 현재 상태로 다시 만든다. */
+  refreshTray: () => void
+}
+
+/** 트레이 아이콘을 만들고 트리와 같은 메뉴를 연결한다. */
+export function createCommonMenu(getState: () => WidgetState, actions: MenuActions): CommonMenu {
+  const tray = new Tray(trayIcon())
+  const build = (): Menu =>
+    Menu.buildFromTemplate(
+      menuTemplate(getState(), {
+        ...actions,
+        update: (patch) => {
+          actions.update(patch)
+          // 이미 고른 크기를 다시 누르면 상태는 그대로인데 OS가 체크만 끄므로 항상 다시 만든다.
+          refreshTray()
+        }
+      })
+    )
+  const refreshTray = (): void => tray.setContextMenu(build())
+
+  tray.setToolTip('Tree on Desk')
+  refreshTray()
+  return { popup: (window) => build().popup({ window }), refreshTray }
+}
+
+/**
+ * Electron 기본 메뉴는 Ctrl+±를 화면 확대에 써서 크기 단축키와 겹친다.
+ * macOS는 복사·붙여넣기 단축키가 메뉴에 달려 있어 필요한 항목만 남긴다.
+ */
+export function setApplicationMenu(): void {
+  Menu.setApplicationMenu(
+    process.platform === 'darwin'
+      ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }])
+      : null
+  )
+}
