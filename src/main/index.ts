@@ -2,24 +2,39 @@ import { join } from 'node:path'
 import { app, BrowserWindow, screen } from 'electron'
 import ElectronStore from 'electron-store'
 import type { WidgetState } from '../shared/types.ts'
+import { widgetHeight } from '../shared/widgetState.ts'
 import { broadcastState, registerIpc } from './ipc.ts'
 import { clampToWorkArea } from './position.ts'
 import { createWidgetStore, setAsideBrokenFile } from './store.ts'
 
-// 위젯 본체 기본 크기. 저장된 크기 프리셋(sm/md/lg)은 T003에서 트리 렌더링과 함께 연결한다.
-const TREE_WINDOW_SIZE = { width: 280, height: 360 }
+const windowSize = (width: number): { width: number; height: number } => ({
+  width,
+  height: widgetHeight(width)
+})
 
 /** 저장된 위치와 가장 가까운 모니터의 작업 영역 안으로 맞춘다. 저장한 적이 없으면 OS 기본 위치로 연다. */
-function restorePosition(saved: WidgetState['position']): { x: number; y: number } | undefined {
-  if (!saved) return undefined
-  const bounds = { x: Math.round(saved.x), y: Math.round(saved.y), ...TREE_WINDOW_SIZE }
+function restorePosition({
+  position,
+  width
+}: WidgetState): { x: number; y: number } | undefined {
+  if (!position) return undefined
+  const bounds = { x: Math.round(position.x), y: Math.round(position.y), ...windowSize(width) }
   return clampToWorkArea(bounds, screen.getDisplayMatching(bounds).workArea)
 }
 
-function createTreeWindow(position: WidgetState['position']): BrowserWindow {
+/** 창 크기를 상태에 맞춘다. 커진 창이 화면 밖으로 나가면 바꾸기 전에 있던 모니터 안으로 옮긴다. */
+function resizeTreeWindow(win: BrowserWindow, width: number): void {
+  const before = win.getBounds()
+  const size = windowSize(width)
+  if (before.width === size.width && before.height === size.height) return
+  const { workArea } = screen.getDisplayMatching(before)
+  win.setBounds({ ...clampToWorkArea({ ...before, ...size }, workArea), ...size })
+}
+
+function createTreeWindow(state: WidgetState): BrowserWindow {
   const win = new BrowserWindow({
-    ...TREE_WINDOW_SIZE,
-    ...restorePosition(position),
+    ...windowSize(state.width),
+    ...restorePosition(state),
     transparent: true,
     frame: false,
     skipTaskbar: true,
@@ -50,15 +65,23 @@ function createTreeWindow(position: WidgetState['position']): BrowserWindow {
 function start(): void {
   setAsideBrokenFile(join(app.getPath('userData'), 'config.json'))
   const storage = new ElectronStore<Record<string, unknown>>({ name: 'config' })
-  const store = createWidgetStore(storage, broadcastState)
+  let treeWindow: BrowserWindow | null = null
+  const store = createWidgetStore(storage, (state) => {
+    if (treeWindow) resizeTreeWindow(treeWindow, state.width)
+    broadcastState(state)
+  })
+  const openTreeWindow = (): void => {
+    treeWindow = createTreeWindow(store.get())
+    treeWindow.once('closed', () => (treeWindow = null))
+  }
   registerIpc(store)
 
   void app.whenReady().then(() => {
     // macOS는 skipTaskbar만으로 Dock 아이콘이 숨겨지지 않는다.
     if (process.platform === 'darwin') app.dock?.hide()
-    createTreeWindow(store.get().position)
+    openTreeWindow()
     app.on('activate', () => {
-      if (BrowserWindow.getAllWindows().length === 0) createTreeWindow(store.get().position)
+      if (BrowserWindow.getAllWindows().length === 0) openTreeWindow()
     })
   })
 

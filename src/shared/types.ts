@@ -1,6 +1,9 @@
 // 기획서 §4.4의 상태 계약. Main·preload·renderer가 함께 쓴다.
 export type ThemeType = 'pixel' | 'vector'
-export type LightMode = 'on' | 'blinking' | 'off'
+/** on 점등, blink_all 전체 점멸, blink_random 무작위 점멸, off 꺼짐 */
+export type LightMode = 'on' | 'blink_all' | 'blink_random' | 'off'
+export type LightColor = 'warm' | 'multicolor'
+/** 빠른 크기 선택 이름. 상태에는 너비(px)로 저장한다. */
 export type WidgetSize = 'sm' | 'md' | 'lg'
 
 export interface PlacedOrnament {
@@ -25,7 +28,9 @@ export interface TreePreset {
 export interface WidgetState {
   theme: ThemeType
   lightMode: LightMode
-  size: WidgetSize
+  lightColor: LightColor
+  /** 창 너비(px). 280~560, 14px 간격. 높이는 7:9 비율로 정한다. */
+  width: number
   alwaysOnTop: boolean
   locked: boolean
   hasSeenOnboarding: boolean

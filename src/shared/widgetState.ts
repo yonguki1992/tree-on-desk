@@ -1,9 +1,18 @@
-import type { PlacedOrnament, TreePreset, WidgetState } from './types.ts'
+import type { PlacedOrnament, TreePreset, WidgetSize, WidgetState } from './types.ts'
+
+export const MIN_WIDGET_WIDTH = 280
+export const MAX_WIDGET_WIDTH = 560
+/** 7의 배수라 7:9 비율의 높이도 항상 정수(18px 간격)다. */
+export const WIDGET_WIDTH_STEP = 14
+export const WIDGET_SIZE_PRESETS: Record<WidgetSize, number> = { sm: 280, md: 420, lg: 560 }
+
+export const widgetHeight = (width: number): number => (width * 9) / 7
 
 export const DEFAULT_WIDGET_STATE: WidgetState = {
   theme: 'pixel',
   lightMode: 'on',
-  size: 'md',
+  lightColor: 'warm',
+  width: WIDGET_SIZE_PRESETS.sm,
   alwaysOnTop: false,
   locked: false,
   hasSeenOnboarding: false,
@@ -19,6 +28,11 @@ export const isRecord = (value: unknown): value is Record<string, unknown> =>
 const isBoolean: Check = (value) => typeof value === 'boolean'
 const isId: Check = (value) => typeof value === 'string' && value.length > 0
 const isRatio: Check = (value) => typeof value === 'number' && value >= 0 && value <= 1
+const isWidgetWidth: Check = (value) =>
+  typeof value === 'number' &&
+  value >= MIN_WIDGET_WIDTH &&
+  value <= MAX_WIDGET_WIDTH &&
+  value % WIDGET_WIDTH_STEP === 0
 const oneOf =
   (...allowed: string[]): Check =>
   (value) =>
@@ -47,8 +61,9 @@ export function isTreePreset(value: unknown): value is TreePreset {
 
 const CHECKS: Record<keyof WidgetState, Check> = {
   theme: oneOf('pixel', 'vector'),
-  lightMode: oneOf('on', 'blinking', 'off'),
-  size: oneOf('sm', 'md', 'lg'),
+  lightMode: oneOf('on', 'blink_all', 'blink_random', 'off'),
+  lightColor: oneOf('warm', 'multicolor'),
+  width: isWidgetWidth,
   alwaysOnTop: isBoolean,
   locked: isBoolean,
   hasSeenOnboarding: isBoolean,
@@ -67,11 +82,21 @@ export function assertStatePatch(patch: unknown): asserts patch is Partial<Widge
   }
 }
 
+/** 이전 버전이 저장한 조명·크기 값을 현재 계약으로 옮긴다. */
+function migrateLegacy(saved: Record<string, unknown>): Record<string, unknown> {
+  const next = { ...saved }
+  if (saved.lightMode === 'blinking') next.lightMode = 'blink_random'
+  if (!isWidgetWidth(saved.width) && oneOf('sm', 'md', 'lg')(saved.size)) {
+    next.width = WIDGET_SIZE_PRESETS[saved.size as WidgetSize]
+  }
+  return next
+}
+
 /** 저장 파일을 읽는다. 없거나 잘못된 필드만 기본값으로 두고, 목록과 프리셋 안의 장식은 유효한 항목을 살린다. */
 export function restoreWidgetState(saved: unknown): WidgetState {
   const state = structuredClone(DEFAULT_WIDGET_STATE)
   if (!isRecord(saved)) return state
-  const candidate: Record<string, unknown> = { ...saved }
+  const candidate = migrateLegacy(saved)
   if (Array.isArray(saved.ornaments)) candidate.ornaments = saved.ornaments.filter(isPlacedOrnament)
   if (Array.isArray(saved.customPresets)) {
     candidate.customPresets = saved.customPresets

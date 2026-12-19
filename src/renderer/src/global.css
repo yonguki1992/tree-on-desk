@@ -8,29 +8,34 @@ body,
   user-select: none;
 }
 
-.widget {
-  display: flex;
+/* 부모 너비에 맞춰 140×180 논리 좌표계를 확대한다. */
+.tree-canvas {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 7 / 9;
+}
+
+.tree-canvas img {
+  position: absolute;
+}
+
+.tree-canvas[data-theme='pixel'] img {
+  image-rendering: pixelated;
+}
+
+.tree-canvas .tree-layer {
+  inset: 0;
+  width: 100%;
   height: 100%;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  font-family: system-ui, sans-serif;
 }
 
-/* 실제 트리 에셋은 T003에서 연결한다. */
-.placeholder-tree {
-  width: 0;
-  height: 0;
-  border-left: 110px solid transparent;
-  border-right: 110px solid transparent;
-  border-bottom: 280px solid #2f7d4f;
+/* 500ms 켜짐, 500ms 꺼짐 */
+.lights-blink-all {
+  animation: blink-all 1s steps(1) infinite;
 }
 
-.caption {
-  margin: 8px 0;
-  padding: 2px 8px;
-  border-radius: 8px;
-  font-size: 11px;
-  color: #fff;
-  background: rgb(0 0 0 / 45%);
+@keyframes blink-all {
+  50% {
+    opacity: 0;
+  }
 }

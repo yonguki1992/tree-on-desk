@@ -3,7 +3,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'n
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { DEFAULT_WIDGET_STATE } from '../shared/widgetState.ts'
+import { DEFAULT_WIDGET_STATE, WIDGET_SIZE_PRESETS, widgetHeight } from '../shared/widgetState.ts'
 import { createWidgetStore, setAsideBrokenFile } from './store.ts'
 
 const star = { instanceId: 'i-1', ornamentId: 'star_gold', x: 0, y: 1 }
@@ -32,8 +32,9 @@ test('모든 필드를 연속으로 바꿔도 유실 없이 다시 열 때 복�
   const store = createWidgetStore(storage, (state) => seen.push(state))
   const expected = {
     theme: 'vector',
-    lightMode: 'blinking',
-    size: 'lg',
+    lightMode: 'blink_all',
+    lightColor: 'multicolor',
+    width: 434,
     alwaysOnTop: true,
     locked: true,
     hasSeenOnboarding: true,
@@ -59,7 +60,15 @@ test('잘못된 변경은 전체를 거부하고 상태·저장·알림을 건�
     { locked: 'yes' },
     { unknown: 1 },
     { theme: undefined },
-    { theme: 'vector', size: 'xl' },
+    { theme: 'vector', width: 574 },
+    { width: 266 },
+    { width: 281 },
+    { width: 287 },
+    { width: '280' },
+    { width: Number.NaN },
+    { size: 'md' },
+    { lightMode: 'blinking' },
+    { lightColor: 'neon' },
     { position: { x: Number.NaN, y: 0 } },
     { ornaments: [{ ...star, x: 1.01 }] },
     { ornaments: [{ ...star, y: -0.01 }] },
@@ -76,6 +85,8 @@ test('손상된 필드만 기본값으로 두고 유효한 값과 항목은 살�
   const storage = fakeStorage({
     theme: 'vector',
     size: 'huge',
+    lightColor: 'neon',
+    width: 300,
     ornaments: [star, { ...star, x: 9 }],
     customPresets: 'broken',
     legacy: true
@@ -85,6 +96,54 @@ test('손상된 필드만 기본값으로 두고 유효한 값과 항목은 살�
     theme: 'vector',
     ornaments: [star]
   })
+})
+
+test('이전 버전의 저장 파일을 다른 값 유실 없이 현재 계약으로 옮긴다', () => {
+  const legacy = {
+    theme: 'vector',
+    lightMode: 'blinking',
+    alwaysOnTop: true,
+    locked: true,
+    hasSeenOnboarding: true,
+    position: { x: 10, y: 20 },
+    ornaments: [star],
+    customPresets: [preset]
+  }
+  for (const [size, width] of [['sm', 280], ['md', 420], ['lg', 560]] as const) {
+    const storage = fakeStorage({ ...legacy, size })
+    const store = createWidgetStore(storage, () => {})
+    const expected = { ...legacy, lightMode: 'blink_random', lightColor: 'warm', width }
+    assert.deepEqual(store.get(), expected)
+    store.update({ lightColor: 'multicolor' })
+    assert.deepEqual(storage.store, { ...expected, lightColor: 'multicolor' })
+  }
+})
+
+test('유효한 width가 레거시 size보다 우선하고 잘못된 width는 size로 복구한다', () => {
+  const widthOf = (saved: unknown) => createWidgetStore(fakeStorage(saved), () => {}).get().width
+  assert.equal(widthOf({ width: 294, size: 'lg' }), 294)
+  assert.equal(widthOf({ width: 300, size: 'lg' }), 560)
+  assert.equal(widthOf({ width: 300, size: 'toString' }), 280)
+})
+
+test('색상을 바꿔도 조명 모드를 유지한다', () => {
+  const store = createWidgetStore(fakeStorage(), () => {})
+  for (const lightMode of ['on', 'blink_all', 'blink_random', 'off']) {
+    store.update({ lightMode })
+    for (const lightColor of ['multicolor', 'warm']) {
+      assert.equal(store.update({ lightColor }).lightMode, lightMode)
+    }
+  }
+})
+
+test('모든 너비 단계를 허용하고 높이는 18px씩 커지는 정수다', () => {
+  const store = createWidgetStore(fakeStorage(), () => {})
+  for (let step = 0; step <= 20; step++) {
+    const width = 280 + step * 14
+    assert.equal(store.update({ width }).width, width)
+    assert.equal(widgetHeight(width), 360 + step * 18)
+  }
+  assert.deepEqual(WIDGET_SIZE_PRESETS, { sm: 280, md: 420, lg: 560 })
 })
 
 test('프리셋 안의 잘못된 장식만 버리고 다시 저장한 뒤에도 프리셋을 유지한다', () => {
