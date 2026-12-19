@@ -37,7 +37,9 @@
     "원본 b2d65d3 임시 복제본에서 harness.py status / Linux Mint 22.3 / 종료 코드 1(의도한 차이) / 다른 관리 파일 7개가 PROJECT.md 표와 일치",
     "저장소 밖 임시 복제본에서 가상의 새 원본 버전으로 PROJECT.md 갱신 절차 모의 실행 / 성공 / 차이가 있으면 update가 중단되고, 원본 복원 커밋 → update → 복원 커밋 revert 후 새 원본 내용과 전용 변경이 모두 남음. 충돌이 나는 경우는 확인하지 않음",
     "지침 문서의 상대 링크 확인, git diff --check / 성공",
+    "PR #8 로컬 Codex 재검토(대상 5afa572): 기존 P2 2건·P3 1건 해소, 새 P2 1건. 재검토 생략 범위를 상태 복귀와 검토·검증 결과 기록으로 한정하고 두 SHA 기록과 최종 head CI 확인을 추가",
+    "위 반영 후 node --test scripts/branch-guard.test.mjs / Linux Mint 22.3, Node v24.22.1 / 성공 / 12개 통과. 지침 문서의 상대 링크 확인, git diff --check / 성공",
     "미실행: 실제 새 버전으로의 harness.py update(원본에 b2d65d3 이후 버전이 없음), 앱 테스트·빌드(앱 코드 변경 없음), Codex Cloud 연동과 새 4단계 절차 전체의 실제 운용"
   ],
-  "handoff": "base=develop a6e5731. PR: https://github.com/yonguki1992/tree-on-desk/pull/8. 5edfa7c까지 로컬 Codex가 검토했고 그 지적을 반영한 최신 head는 아직 재검토 전이다. 다음 행동: 로컬 Codex가 새 head를 재검토하고 용욱님이 병합을 판단한다. 병합과 done 기록은 용욱님이 직접 한다."
+  "handoff": "base=develop a6e5731. PR: https://github.com/yonguki1992/tree-on-desk/pull/8. 5afa572까지 로컬 Codex가 검토했고 새 P2 1건을 반영한 최신 head는 아직 재검토 전이다. 다음 행동: 로컬 Codex가 새 head를 재검토하고 용욱님이 병합을 판단한다. 병합과 done 기록은 용욱님이 직접 한다."
 }
