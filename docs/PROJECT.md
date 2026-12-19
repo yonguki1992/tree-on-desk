@@ -20,7 +20,7 @@
 | `src/shared/types.ts`, `src/shared/widgetState.ts` | Main·preload·renderer 공용 상태 타입, 기본값·크기 규격·유효성 검사와 이전 저장값 변환 |
 | `src/shared/ornaments.ts` | 오너먼트 11종 목록과 상대 좌표를 캔버스 좌표로 바꾸는 계산 |
 | `src/shared/lights.ts` | 무작위 점멸의 다음 조합과 간격 계산 |
-| `src/shared/hitTest.ts`, `src/shared/widthInput.ts` | 불투명 영역 판정과 창 모양 사각형, 휠·단축키를 크기 단계로 바꾸는 계산 |
+| `src/shared/hitTest.ts`, `src/shared/widthInput.ts` | 불투명 영역 판정과 창 모양 사각형, 창 모양의 재계산 시점(`shapeSync`), 휠·단축키를 크기 단계로 바꾸는 계산 |
 | `src/preload/index.ts`, `src/preload/api.d.ts` | contextBridge로 허용된 호출만 `window.api`에 노출하고 그 타입을 정의 |
 | `src/renderer/` | React 단일 번들. 창 종류는 해시 라우트(`#/`, `#/editor`, `#/onboarding`)로 구분 |
 | `src/renderer/src/pages/WidgetPage.tsx`, `useTreeInteraction.ts` | 위젯 화면. 상태를 구독해 TreeCanvas에 전달하고, 트리 위의 드래그·우클릭·크기 입력을 Main에 전달 |
