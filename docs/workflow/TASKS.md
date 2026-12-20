@@ -1,10 +1,32 @@
-# 작업 기록
+# 작업 카드 규칙
 
-1. 배정 시 [카드 양식](../templates/TASK.json)을 tasks/<ID>.json으로 복사한다. 파일명과 id를 일치시키고 owner 한 명, 실제 변경 범위, 관찰 가능한 완료 조건을 적는다.
-2. dependsOn에는 실제 선행 카드 ID를 넣는다. branch에는 실제 작업 브랜치를 기록한다. 미착수 카드는 빈 문자열을 쓸 수 있다.
-3. 현재 상태는 카드의 status에서 읽는다. todo는 착수 전, in_progress는 진행 중, blocked는 진행 불가, review는 사용자 검토 대기, done은 완료 조건과 사용자 완료 판단을 확인한 상태다. PR을 사용하는 작업은 필요한 병합까지 확인한다.
-4. evidence에 수행한 검증과 결과를 남긴다. blocked이면 handoff에 차단 사유와 재개 조건을 적는다.
-5. [TODO](../TODO.md)에는 작업 순서와 카드 링크를 기록하고 우선순위가 바뀔 때 갱신한다. 상태 전환은 카드에서만 갱신한다.
-6. 작업 종료 시 docs/handoffs/YYYY-MM-DD-<ID>-<agent>.md를 한국 날짜 기준으로 작성하고 카드의 handoff에 경로를 남긴다. 같은 날 같은 작업의 후속 기록은 -02처럼 구분한다. 스냅샷에는 기준 브랜치·커밋, 변경 범위, 검증, 열린 문제, 다음 행동, 해당하는 경우 PR 링크를 적는다.
+## 위치와 형식
 
-핫픽스는 사용자가 지정한 시점에 HF<숫자 3자리> 카드로 등록한다. branch에는 원본 핫픽스 브랜치를, handoff에는 배포 버전·사유·기준 SHA·두 대상 PR·대체 PR과 통합 브랜치(해당 시)를 기록한다. [두 대상의 완료 조건](COLLABORATION.md)을 확인한다. 인수인계에는 [공통 양식](../templates/HANDOFF.md)을 사용한다.
+- 루트 `tasks/<ID>.json`에 작업 하나당 파일 하나를 둔다. 예: `tasks/T001.json`.
+- [카드 양식](../templates/TASK.json)을 복사한다. UTF-8, 2칸 들여쓰기, strict JSON을 쓴다.
+- 아래 10개 필드만 쓴다. 중첩 카드나 추가 필드를 만들지 않는다.
+
+| 필드 | 타입 | 내용 |
+| --- | --- | --- |
+| id | string | 파일명과 같은 작업 ID |
+| title | string | 작업 제목 |
+| status | string | todo / in_progress / blocked / review / done |
+| owner | string | yonguki1992 / codex / claude 중 한 명. 미배정 todo만 빈 문자열 |
+| branch | string | 실제 작업 브랜치. 미착수 todo는 빈 문자열 |
+| dependsOn | string[] | 선행 작업 ID. 존재하는 카드만, 순환 금지 |
+| scope | string[] | 변경 범위·경로 |
+| acceptance | string[] | 완료 조건 |
+| evidence | string[] | 실제 검증 결과·미실행 이유·근거 |
+| handoff | string | 다음 행동·차단 사유·PR 링크·기준 SHA·관련 결정 |
+
+핫픽스 ID는 `HF<숫자3자리>`(예 `HF001`)이고 필드는 같다. 상세는 [협업 운영 절차](COLLABORATION.md)의 핫픽스 규칙을 따른다.
+
+## 상태
+
+`todo → in_progress → review → done`
+
+- `blocked`: 선행 결정·환경·작업이 막고 있다. 원인과 해제 조건을 handoff에 적는다.
+- `review`: 구현·검증을 마치고 사용자 판단을 기다린다. 수정이 필요하면 `in_progress`로 되돌린다.
+- `done`: 용욱님만 전환한다. 필요한 PR을 병합한 뒤 카드를 직접 고치고 알린다. AI는 done으로 바꾸거나 이를 위한 후속 PR을 만들지 않는다.
+
+그 밖의 상태는 Claude Code가 고친다. 상태가 바뀌면 해당 카드만 고친다. Todo나 과거 기록과 상태를 맞추는 작업을 따로 만들지 않는다. 카드끼리 모순되거나 PR 사실과 다르면 해당 카드를 확인해 바로잡는다.

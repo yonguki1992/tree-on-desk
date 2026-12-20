@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="13" height="14" viewBox="0 0 130 140">
+<title>종</title>
+<defs><clipPath id="bell-shape"><path d="M65 18C42 18 30 36 29 62C28 84 22 96 6 107Q0 112 0 117Q0 121 6 121H124Q130 121 130 117Q130 112 124 107C108 96 102 84 101 62C100 36 88 18 65 18Z"/></clipPath></defs>
+<circle cx="65" cy="13" r="10" fill="none" stroke="#c9973f" stroke-width="6"/>
+<circle cx="65" cy="125" r="15" fill="#b97a2c"/>
+<circle cx="62" cy="123" r="10" fill="#d99a3a"/>
+<g clip-path="url(#bell-shape)">
+<path fill="#f3ba49" d="M0 0H130V130H0Z"/>
+<path fill="#e39a35" d="M76 10C92 44 80 84 104 125H140V10Z"/>
+<path fill="#d08a2c" d="M0 106H130V125H0Z"/>
+<path fill="#f7c85a" d="M0 106H88Q94 114 98 125H0Z"/>
+</g>
+<path d="M44 80Q44 48 55 35" fill="none" stroke="#ffe9a8" stroke-width="9" stroke-linecap="round"/>
+</svg>

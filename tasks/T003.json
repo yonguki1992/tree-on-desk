@@ -1,0 +1,51 @@
+{
+  "id": "T003",
+  "title": "공용 트리 캔버스와 에셋 연결",
+  "status": "done",
+  "owner": "claude",
+  "branch": "feat/T003-tree-canvas",
+  "dependsOn": [
+    "T002",
+    "T003-B"
+  ],
+  "scope": [
+    "src/shared/ornaments.ts, src/shared/lights.ts와 단위 테스트",
+    "src/shared/types.ts, src/shared/widgetState.ts의 lightColor·LightMode 4종·width 계약, 이전 저장값 변환과 src/main/store.test.ts 검증",
+    "src/main/index.ts의 width 기반 창 생성·크기 변경·작업 영역 보정",
+    "src/renderer/src/components/",
+    "src/renderer/src/pages/WidgetPage.tsx, src/renderer/src/App.tsx, src/renderer/src/global.css",
+    "전구 배치 v5: src/renderer/src/assets/{pixel,vector}/에 lights_off 추가, lights_{warm,multi}_{a,b} 8개 교체",
+    "tsconfig.web.json의 shared 테스트 제외",
+    "docs/design/asset-list.md, docs/design/review/app-sizes.png, docs/design/review/lights.png, docs/PROJECT.md",
+    "tasks/T003.json, tasks/T004.json 및 해당 작업 인계 기록"
+  ],
+  "acceptance": [
+    "트리·전구와 오너먼트 11종을 픽셀/벡터 두 테마에서 렌더링하며 공통 ID마다 PNG·SVG가 1:1 대응한다.",
+    "TreeCanvas가 같은 트리 기준 사각형(16,18,108,144)으로 0~1 좌표를 해석한다. 280/420/560px과 중간 14px 단계, 테마 전환 전후에 같은 배치의 상대 위치가 일치한다.",
+    "LightLayer가 모든 lightMode에서 전선과 꺼진 전구(lights_off)를 항상 깔고, 그 위에서 on(A+B 상시), blink_all(A+B 동시 점멸), blink_random(A/B/A+B/꺼짐 무작위 점멸)을 표시한다. off는 lights_off만 표시한다. lightColor('warm' | 'multicolor')를 바꿔도 lightMode가 유지된다.",
+    "WidgetState에 lightColor(기본 'warm'), LightMode 4종, width(280~560, 14px 단위, 기본 280)를 반영한다. 레거시 저장 파일(lightColor 누락, lightMode 'blinking', size 'sm'|'md'|'lg')을 데이터 유실 없이 복구하고, 잘못된 변경은 거부하며, 재시작 후 복원한다.",
+    "Main 창이 저장된 width(7:9)로 열리고 width 변경 시 크기 갱신과 workArea 보정이 동작한다.",
+    "npm test, npm run typecheck, npm run build를 통과하고 두 테마·크기별 배치 비교 결과를 evidence와 PR 본문에 남긴다."
+  ],
+  "evidence": [
+    "용욱님 결정(agy Phase 1 합의 메모로 전달받음, 로컬 Codex 의견 반영): 조명 4종은 기존 A/B 레이어만 사용(이후 lights_off 베이스 추가로 변경, 아래 결정 참고), 너비 280~560px·14px 간격·기본 280px, sm/md/lg=280/420/560px. 무작위 점멸 간격 300~900ms는 Claude Code 제작 세부다.",
+    "npm test / Linux Mint 22.3, Node v24.22.1 / 성공 / 22개 통과. 11종과 트리·전구 레이어의 파일 1:1 대응, 제작 크기와 PNG·SVG 종횡비, 좌표 계산, 레거시 변환, 너비 21단계, 잘못된 값 거부 포함",
+    "npm run build(typecheck 포함) / 같은 환경 / 성공",
+    "빌드된 앱 실행(DevTools 프로토콜, 별도 저장 폴더) / Linux Mint 22.3 X11, Electron 45.7.0, 배율 100% / 성공 / 두 테마 × 너비 21단계에서 창 크기가 7:9로 일치하고 장식 12개가 모두 로드됨. 배치 중심 오차는 140px 기준 픽셀 최대 0.5, 벡터 0.01 미만. 280·294·420·560px 캡처를 육안 확인(docs/design/review/app-sizes.png)",
+    "조명 실행 확인 / 같은 환경 / 성공 / on은 A+B 유지, blink_all은 약 500ms마다 동시 전환, blink_random은 네 조합이 불규칙하게 나타남, off는 레이어 없음. 각 모드에서 색상을 바꿔도 lightMode 유지",
+    "저장·창 실행 확인 / 같은 환경 / 성공 / 레거시 파일(vector·blinking·md, lightColor 없음)이 blink_random·warm·420px로 열리고 목록에 없는 장식 ID는 데이터만 유지. 너비 300은 거부. 재시작 후 434px·multicolor·blink_all 복원. 화면 오른쪽 아래 280px 창을 560px로 키우면 작업 영역 안으로 이동",
+    "미실행: Windows·macOS 실기, OS 배율 125%·150%, 다중 모니터에서의 크기 변경(이번 장비는 Linux, 모니터 1대, 배율 100%)",
+    "용욱님 결정(agy가 전달): 전구 배치 v5 시안(비대칭 사선 4줄, 21개: A 10·B 11)을 채택해 PR #10에 포함. 시안 파일 8개를 바이트 단위로 같게 반영",
+    "전구 v5 파일 검사(Pillow, xmllint) / Linux Mint 22.3 / 성공 / PNG 140x180, 알파 0·255, 2x2 도트, 본체 실루엣 밖 픽셀 0. A 10개·B 11개가 겹치지 않고 웜·멀티컬러 위치 같음. SVG는 비트맵·외부 참조·id 중복 없음",
+    "전구 v5 교체 후 재검증 / Linux Mint 22.3, Node v24.22.1, Electron 45.7.0 / 성공 / npm test 22개 통과, typecheck·build 성공. 빌드된 앱에서 두 테마 × 너비 21단계 배치, 조명 4종 전환, 색상 변경 시 lightMode 유지, 재시작 복원을 다시 확인. docs/design/review/app-sizes.png 갱신, lights.png 추가",
+    "첫 v5 파일(098a1a6)에서 발견한 문제: 점등 시 B의 전선이 A 전구 일부를 가림, 픽셀 전구 중심이 벡터보다 1~3px 치우침, 벡터 후광과 전선 끝이 본체 밖으로 나옴. 아래 교체로 해결",
+    "용욱님 결정(agy가 전달): lights_off 베이스 레이어를 추가해 off와 점멸 소등 순간에도 전선과 어두운 전구를 남긴다. 수정된 시안 파일 10개를 바이트 단위로 같게 반영",
+    "lights_off 구조 파일 검사(Pillow, xmllint) / Linux Mint 22.3 / 성공 / 켜진 전구 A 10개·B 11개가 lights_off의 꺼진 전구와 같은 자리이고 서로 겹치지 않음. A·B에 전선 없음. 픽셀은 본체 밖 0, 벡터와 중심 차이 최대 1px(140px 기준)",
+    "lights_off 구조 재검증 / Linux Mint 22.3, Node v24.22.1, Electron 45.7.0 / 성공 / npm test 22개, typecheck·build 통과. 빌드된 앱의 두 테마 × 조명 4종에서 lights_off가 항상 보이고 off에서는 A·B가 없음. 점멸 전환, 색상 변경 시 lightMode 유지, 너비 21단계 배치, 재시작 복원 재확인. 560px 캡처에서 픽셀은 본체 밖 0, 벡터는 후광 등 45픽셀(140px 기준 최대 약 1px)이 걸치나 육안으로 거의 보이지 않음. 검수 이미지 lights.png(OFF/A/B/A+B)·app-sizes.png 갱신",
+    "로컬 Codex 검토(대상 47094a7, https://github.com/yonguki1992/tree-on-desk/pull/10#issuecomment-7871649927): P0·P1 없음, P2 1건(극단적 scale에서 좌표가 무한대), P3 1건(전구 레이어 자동 검증 부족). Codex Cloud 샌드박스는 미실행",
+    "P2 반영: ornamentBox가 좌표를 유한수로 계산할 수 없으면 null을 돌려주고 저장 데이터는 유지. 회귀 테스트가 수정 전 실패, 수정 후 통과. P3 반영: 트리·전구 레이어의 140x180 크기, SVG 전구 A 10·B 11·OFF 21개의 위치 대응과 A/B에 전선이 없음을 테스트에 추가. PNG 전구의 도트 단위 위치 대응은 자동 테스트에 넣지 않음",
+    "지적 반영 후 재검증 / Linux Mint 22.3, Node v24.22.1, Electron 45.7.0 / 성공 / npm test 25개, typecheck·build 통과. 빌드된 앱에서 scale이 Number.MAX_VALUE인 장식은 그리지 않고 데이터는 유지, 나머지 장식 12개·조명 4종·너비 21단계·재시작 복원 정상",
+    "로컬 Codex 재검토(대상 b666411, https://github.com/yonguki1992/tree-on-desk/pull/10#issuecomment-7871717867): P2·P3 해결, 새 지적 없음. npm test 25개·branch-guard 12개·build 통과. 앱 실행, Codex Cloud, Windows·macOS 실기는 미실행. b666411의 CI verify 통과"
+  ],
+  "handoff": "base=develop a5556c2. 렌더러는 창 너비를 따라 확대되므로 T005 에디터는 TreeCanvas를 원하는 너비의 부모에 넣어 재사용한다. 크기·조명·색상을 고르는 메뉴와 단축키는 T004에서 연결한다. PR: https://github.com/yonguki1992/tree-on-desk/pull/10. 로컬 Codex가 b666411까지 검토를 마쳤고 남은 지적이 없다. 다음 행동: 용욱님이 병합을 판단한다."
+}

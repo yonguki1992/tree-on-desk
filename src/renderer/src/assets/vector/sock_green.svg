@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="13" height="16" viewBox="0 0 130 160">
+<title>초록 양말</title>
+<defs><clipPath id="sock-green-shape"><path d="M16 30H82V84Q84 92 98 94Q130 98 130 126Q130 160 100 160H40Q14 160 14 132Z"/></clipPath></defs>
+<g clip-path="url(#sock-green-shape)">
+<path fill="#62c843" d="M0 0H130V160H0Z"/>
+<path fill="#429e34" d="M66 30H90V84Q86 92 98 94L130 100V160H24Q84 154 88 118Q66 108 66 84Z"/>
+<circle cx="128" cy="130" r="32" fill="#fff6ec"/>
+<path fill="#e6d3ca" d="M98 160Q122 152 124 112L140 110V160Z"/>
+<circle cx="12" cy="150" r="28" fill="#fff6ec"/>
+</g>
+<path d="M28 58V100" fill="none" stroke="#d0f5b0" stroke-width="8" stroke-linecap="round"/>
+<rect x="0" y="0" width="94" height="42" rx="12" fill="#fff6ec"/>
+<path fill="#e6d3ca" d="M70 0H82A12 12 0 0 1 94 12V30A12 12 0 0 1 82 42H62Q72 24 70 0Z"/>
+</svg>

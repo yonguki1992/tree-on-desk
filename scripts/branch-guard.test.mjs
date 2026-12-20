@@ -112,6 +112,8 @@ test('session guidance distinguishes hotfix targets and reports missing bases', 
     assert.match(message, /origin\/develop 최신: dev123/);
     assert.match(message, /핫픽스 구현 PR base는 main·develop/);
     assert.match(message, /통합 PR base는 develop/);
+    assert.match(message, /병합 후 done 기록은 사용자가 직접 한다/);
+    assert.doesNotMatch(message, /기록 PR/);
     assert.doesNotMatch(message, /일반 작업 PR base는 develop으로 명시/);
   }
   assert.match(sessionStartMessage('docs/H-028-x', 'dev123', 'main456'), /일반 작업 PR base는 develop/);

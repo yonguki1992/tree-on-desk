@@ -1,0 +1,51 @@
+{
+  "id": "T008",
+  "title": "배포 패키징과 Windows·macOS·Linux 인수 검증",
+  "status": "done",
+  "owner": "claude",
+  "branch": "feat/T008-packaging",
+  "dependsOn": [
+    "T006",
+    "T007"
+  ],
+  "scope": [
+    "electron-builder.yml, scripts/after-pack-linux.mjs와 테스트, scripts/make-app-icons.py, build/ 앱 아이콘",
+    "package.json(버전 0.1.0, electron-builder, package:* 스크립트), package-lock.json",
+    "src/main/index.ts(저장 위치 고정), src/main/trayAndMenu.ts(배포본 트레이 경로)",
+    "resources/tray/를 extraResources로 포함",
+    ".github/workflows/release.yml",
+    "README.md, docs/PROJECT.md",
+    "tasks/T008.json 및 해당 작업 인계 기록"
+  ],
+  "acceptance": [
+    "electron-builder로 Windows 포터블 실행 파일, macOS용 실행 가능한 배포본, Linux(X11/XWayland) 배포본을 만들고 산출물 형식과 재현 명령을 기록한다. 네이티브 Wayland는 제외한다.",
+    "각 OS에서 패키지로 첫 실행 → 가이드 닫기 → 빈 공간 클릭·이동·잠금 → 두 메뉴 → 트리 꾸미기 적용·프리셋 공유 → 종료·복원을 검증한다.",
+    "OS·배율·패키지 형식·실행 결과를 구분한다. 실기 미확인 환경은 해당 검증을 열어 둔다.",
+    "각 OS의 배포본에서 두 테마로 전환해 트리·전구·전체 장식 팔레트와 트레이 아이콘이 누락 없이 로드되는지 확인한다.",
+    "Linux 배포본은 Wayland 세션에서도 X11(XWayland)로 실행된다. 앱 코드로는 늦으므로 실행 인자 --ozone-platform=x11을 배포본 실행 경로에 넣고, X11 세션과 실제 Wayland 세션에서 투과·이동·위치 복원을 확인한다.",
+    "T004에서 이관한 Windows·macOS 실기를 확인한다: 빈 영역 클릭 투과와 트리 재진입, 우클릭, 트레이 표시와 메뉴, Ctrl/Cmd 크기 단축키, macOS Ctrl+클릭, 트랙패드, 배율이 다른 모니터 사이 이동과 위치 복원.",
+    "T007에서 이관한 사용법 창의 다중 모니터 실기를 배포본으로 확인한다(용욱님 결정): 배율이 서로 다른 실제 모니터 2대에서 사용법 창이 주 모니터 작업 영역만 빈틈없이 덮는지, 창이 열린 동안 주 모니터를 바꾸거나 모니터 연결을 해제해도 새 주 모니터 작업 영역에 다시 맞는지."
+  ],
+  "evidence": [
+    "용욱님 결정(agy Phase 1 합의 메모로 전달): 버전 0.1.0, Windows portable exe(x64), macOS zip·dmg(arm64·x64, ad-hoc 서명), Linux AppImage(x64), AppImage 직접 실행에도 --ozone-platform=x11을 넣는 afterPack 런처, 트레이 아이콘 extraResources, 앱 아이콘 생성, 저장 경로 호환, workflow_dispatch·v* 태그 Release 워크플로와 태그·버전 검사, 초안 Release",
+    "합의 메모에 없던 구현 세부: appId io.github.yonguki1992.tree-on-desk, productName 'Tree on Desk', 산출물 이름 tree-on-desk-<버전>-<os>-<arch>.<ext>, 앱 아이콘은 픽셀 테마 트리·전구·첫 추천 프리셋 합성, 트레이 아이콘을 읽지 못하면 콘솔에 기록, electron-winstaller(Squirrel.Windows용) 설치 스크립트는 승인하지 않음",
+    "npm run typecheck, npm test(130개), npm run build, node --test scripts/branch-guard.test.mjs(12개), node --test scripts/after-pack-linux.test.mjs(3개, 신규) / Linux Mint 22.3, Node v24.22.1, npm 11 / 성공",
+    "npm run package:linux / 같은 환경, electron-builder 26.18.0, Electron 45.7.0 / 성공 / dist/tree-on-desk-0.1.0-linux-x86_64.AppImage(약 122MiB). 압축을 풀어 AppRun이 런처 tree-on-desk를 실행하고 런처가 tree-on-desk.bin에 --ozone-platform=x11을 붙이는 것, resources/tray의 아이콘 4개, app.asar에 out/·package.json·런타임 의존성만 있는 것, 패키지 package.json에 productName이 없는 것을 확인",
+    "AppImage 인수 E2E / 격리된 Xvfb 1920x1080(배율 100%) + metacity, 격리된 DBus 세션과 HOME, StatusNotifierWatcher를 직접 띄워 트레이 등록, 실제 마우스·키보드(XTEST)·클립보드 / 성공 / 35개 통과. 실행 인자(실제 바이너리에 --ozone-platform=x11 한 번), 저장 위치 tree-on-desk, 첫 실행 사용법 창과 ESC 닫기 기록, 트레이 아이콘 픽셀(32x32)과 트레이 메뉴 항목, 빈 영역 클릭 투과와 트리 본체 클릭, 끌어 이동·위치 저장, 우클릭 메뉴·트레이 메뉴로 잠금 전환, 두 테마에서 트리·전구·장식 16개와 팔레트 16개 로드, 전구 색·점멸 전환, 트리 꾸미기 끌어 놓기·적용, 공유 버튼 복사와 JSON 불러오기·적용, 추천 프리셋 적용, 트레이·우클릭 메뉴로 종료, 재실행 후 위치·잠금·테마·조명·크기·배치 복원과 사용법 미표시, 단일 실행, WAYLAND_DISPLAY·XDG_SESSION_TYPE=wayland 환경에서도 X11 창으로 실행, 사용자가 넘긴 --ozone-platform 중복 없음",
+    "AppImage 배율 E2E / 같은 환경, --force-device-scale-factor=1.5 / 성공 / 4개 통과. 빈 영역 투과, 트리 클릭, 이동·위치 저장, 재실행 후 위치 복원",
+    "앞선 E2E 실행의 실패 8건은 시험 스크립트 문제(뒤에 깐 창이 위젯 위로 올라감, 편집 창 좌표 보정 위치)여서 스크립트를 고친 뒤 통과. 시험 스크립트는 저장소에 넣지 않음",
+    "미실행: Windows·macOS 실기와 배포본 생성(장비 없음, Release 워크플로를 실행하지 않음), 실제 Wayland 세션(로컬에 Wayland 컴포지터가 없어 환경변수로만 흉내냄), 실제 X11 데스크톱의 트레이 패널 표시, 배율이 다른 실제 모니터 2대와 모니터 연결 변경(사용법 창 포함), 트랙패드, macOS Ctrl+클릭, Ctrl/Cmd 크기 단축키 실기, 화면 낭독기, lint(저장소에 스크립트와 설정이 없음)",
+    "로컬 Codex 검토(e75bb027009b5e9ca7cfb561aa937faa91313a08): https://github.com/yonguki1992/tree-on-desk/pull/18#issuecomment-7893773292. P0·P1 없음, P2 1건과 P3 2건, 수정 후 재검토 권고. 위 기록은 e75bb02까지의 결과이고 아래는 반영 후의 결과다",
+    "3건 반영: P2 런처가 공백으로 나눈 --ozone-platform 값을 등호 형태로 바꾸고, 값이 없으면 종료 코드 2로 안내하며, -- 뒤 앱 인자는 건드리지 않음. P3 release.yml의 액션 4개를 커밋 SHA로 고정(checkout v5.1.0, setup-node v5.0.0, upload-artifact v4.6.2, download-artifact v4.3.0). P3 README에 macOS 13 이상과 zip 실행 방법, 직접 받은 배포본에만 경고를 넘기라는 안내 추가",
+    "반영 후 npm run typecheck, npm test(130개), node --test scripts/branch-guard.test.mjs scripts/after-pack-linux.test.mjs(18개, 런처 6개) / Linux Mint 22.3, Node v24.22.1 / 성공",
+    "반영 후 npm run package:linux로 AppImage 재생성 / 성공. 런처 인자 E2E(같은 격리 Xvfb 환경) 4개 통과: --ozone-platform x11, -ozone-platform x11, --ozone-platform=x11로 실행되고 실제 바이너리에는 --ozone-platform=x11 한 번만 전달, 값 없는 --ozone-platform은 종료 코드 2와 안내. 같은 시험을 e75bb02의 AppImage에 돌리면 3개 실패(Chromium FATAL Invalid ozone platform, 종료 코드 -5)",
+    "반영 후 AppImage 인수 E2E 35개, 배율 150% E2E 4개 다시 통과",
+    "반영 후에도 미실행 항목은 위와 같다",
+    "로컬 Codex 재검토(265ccdfc7705187f67812b12d7f5c004199e1a03): https://github.com/yonguki1992/tree-on-desk/pull/18#issuecomment-7893908205. 이전 P2의 정상 입력과 P3 2건 해결 확인, 값이 빠진 --ozone-platform 뒤에 다른 옵션이나 --가 오면 그것을 값으로 가져가 시작에 실패하는 P2 1건",
+    "P2 반영: 공백으로 나눈 --ozone-platform의 다음 인자가 비었거나 -로 시작하면 값이 빠진 것으로 보고 종료 코드 2와 안내. 런처 테스트의 값 누락 사례에 --disable-gpu, -v, --, -- x11이 이어지는 경우 추가",
+    "반영 후 node --test scripts/after-pack-linux.test.mjs scripts/branch-guard.test.mjs(18개), npm run typecheck, npm test(130개) / 성공",
+    "반영 후 AppImage 재생성과 런처 인자 E2E 8개 통과(정상 3개, 값 누락 5개: --ozone-platform 단독, --ozone-platform --disable-gpu, -ozone-platform --no-sandbox, --ozone-platform --, --ozone-platform -- x11). 같은 시험을 265ccdf의 AppImage에 돌리면 새 4개가 실패(Chromium FATAL Invalid ozone platform, 종료 코드 -5). AppImage 인수 E2E 35개 다시 통과",
+    "로컬 Codex 최종 재검토(814ddc97fb06ca8504c714f0a9d58b295a1d5973): https://github.com/yonguki1992/tree-on-desk/pull/18#issuecomment-7893998580. 남은 P2 해결, P3 2건 해결 유지, 신규 지적 없음, 검토 완료·사용자 판단 대기"
+  ],
+  "handoff": "base=develop 8d3e10b. PR: https://github.com/yonguki1992/tree-on-desk/pull/18. 구현과 Linux AppImage 로컬 검증까지 마쳤다. 완료 조건 중 Windows·macOS 실기, 실제 Wayland 세션, 배율이 다른 실제 모니터 2대, 트랙패드는 열려 있다. Release 워크플로는 PR에서 돌지 않으며 병합 뒤 수동 실행이나 v0.1.0 태그로 처음 확인한다. macOS는 ad-hoc 서명이라 Gatekeeper 경고가 나고 Windows는 SmartScreen 경고가 난다. Windows에서 관리자 권한 창이 활성인 동안 클릭 투과 복귀가 일시적으로 멈추는 것은 받아들인 제한이다(T004). 로컬 Codex가 814ddc9를 최종 재검토해 지적이 모두 해결됐다(신규 지적 없음). 다음 행동: 용욱님이 PR #18 병합 여부를 판단한다."
+}
