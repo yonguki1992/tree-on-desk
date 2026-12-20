@@ -51,6 +51,43 @@ test('저장 중에 편집한 초안은 응답이 와도 남고 미적용으로 
   }
 })
 
+test('저장 중에 이전 배치로 다시 편집하면 결과를 알 때까지 미적용으로 본다', () => {
+  const pending = run(edit(A), submit, edit(layout(0.1)))
+  assert.deepEqual([currentLayout(pending), isDirty(pending), draftNotice(pending)], [O, true, 'dirty'])
+  // 실패하면 저장된 배치가 그대로라 적용할 것이 없다.
+  assert.equal(isDirty(draftReducer(pending, failed)), false)
+})
+
+test('저장 중 편집은 응답·알림의 순서와 편집 시점에 상관없이 남는다', () => {
+  for (const order of [[saved(A), applied], [applied, saved(A)]]) {
+    for (const target of [O, B]) {
+      for (let at = 0; at <= order.length; at += 1) {
+        const events = [...order.slice(0, at), edit(structuredClone(target)), ...order.slice(at)]
+        let state = run(edit(A), submit)
+        events.forEach((event, index) => {
+          state = draftReducer(state, event)
+          if (index < at) return
+          assert.deepEqual([currentLayout(state), isDirty(state)], [target, true], `${at}-${index}`)
+        })
+        assert.deepEqual([state.saved, state.submitted, draftNotice(state)], [A, null, 'dirty'])
+      }
+    }
+  }
+})
+
+test('제출 전 배치를 담은 알림은 저장 완료로 보지 않는다', () => {
+  // 테마 변경처럼 배치가 그대로인 알림이 저장 처리보다 먼저 올 수 있다.
+  const state = run(edit(A), submit, edit(layout(0.1)), saved(O), applied)
+  assert.deepEqual([currentLayout(state), isDirty(state)], [O, true])
+  const done = draftReducer(state, saved(A))
+  assert.deepEqual([currentLayout(done), done.submitted, isDirty(done)], [O, null, true])
+})
+
+test('저장이 끝난 뒤 온 외부 배치는 후속 편집을 덮지 않고 저장된 배치로만 기록한다', () => {
+  const state = run(edit(A), submit, edit(layout(0.1)), saved(A), saved(B), applied)
+  assert.deepEqual([currentLayout(state), state.saved, isDirty(state)], [O, B, true])
+})
+
 test('저장 중에 이전 배치로 되돌려 편집해도 그 편집을 잃지 않는다', () => {
   const state = run(edit(A), submit, edit(layout(0.1)), saved(A), applied)
   assert.deepEqual([currentLayout(state), draftNotice(state)], [O, 'dirty'])
