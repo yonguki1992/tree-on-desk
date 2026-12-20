@@ -1,7 +1,7 @@
 {
   "id": "T006",
   "title": "추천·개인 프리셋과 JSON 공유",
-  "status": "in_progress",
+  "status": "review",
   "owner": "claude",
   "branch": "feat/T006-presets-share",
   "dependsOn": [
@@ -37,5 +37,5 @@
     "합의 메모에 없던 구현 세부: 프리셋 이름은 30자까지, 이름이 비면 저장 버튼 비활성, 삭제 전 한 번 더 확인, 붙여넣기 버튼은 바로 불러옴, 입력란에서 ESC를 누르면 입력란에서만 나옴, 이 앱에 없는 장식은 복사할 때 제외, 저장 파일의 개인 프리셋이 3개를 넘으면 앞의 3개만 복원",
     "미실행: lint(저장소에 스크립트와 설정이 없음), Windows·macOS 실기(클립보드, 한글 입력기), 실제 한글 입력기(조합 상태는 DevTools로 만들어 확인), 클립보드 실패 안내(실패를 만들지 못함), OS 배율 125%·150%"
   ],
-  "handoff": "base=develop d980233. 프리셋과 공유 JSON은 EditorPage의 edit()으로 초안에 들어가고 적용 흐름은 T005와 같다. 개인 프리셋 저장은 ornaments를 바꾸지 않으므로 T005의 선택적 P3(외부 배치 동시 저장) 조건은 생기지 않는다."
+  "handoff": "base=develop d980233. 프리셋과 공유 JSON은 EditorPage의 edit()으로 초안에 들어가고 적용 흐름은 T005와 같다. 개인 프리셋 저장은 ornaments를 바꾸지 않으므로 T005의 선택적 P3(외부 배치 동시 저장) 조건은 생기지 않는다. PR: https://github.com/yonguki1992/tree-on-desk/pull/13. 독립 검토 전이다. 다음 행동: 로컬 Codex가 PR을 검토한다(용욱님 결정으로 이번에도 Codex Cloud를 쓰지 않음, agy 전달)."
 }
