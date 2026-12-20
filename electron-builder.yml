@@ -1,0 +1,45 @@
+# 배포 패키징(T008). 산출물은 dist/에 만든다. 재현 명령은 README.md와 docs/PROJECT.md를 본다.
+appId: io.github.yonguki1992.tree-on-desk
+# 저장 위치는 productName과 관계없이 tree-on-desk로 고정한다(src/main/index.ts).
+productName: Tree on Desk
+executableName: tree-on-desk
+artifactName: ${name}-${version}-${os}-${arch}.${ext}
+directories:
+  output: dist
+  buildResources: build
+files:
+  - out/**
+  - package.json
+asar: true
+extraResources:
+  - from: resources/tray
+    to: tray
+afterPack: scripts/after-pack-linux.mjs
+publish: null
+
+win:
+  target:
+    - target: portable
+      arch: [x64]
+  icon: build/icon.ico
+
+mac:
+  target:
+    - target: zip
+      arch: [arm64, x64]
+    - target: dmg
+      arch: [arm64, x64]
+  category: public.app-category.utilities
+  icon: build/icon.icns
+  # 인증서가 없어 ad-hoc 서명만 한다. Apple Silicon은 서명이 없는 앱을 실행하지 않는다.
+  identity: '-'
+  hardenedRuntime: false
+  notarize: false
+
+linux:
+  target:
+    - target: AppImage
+      arch: [x64]
+  category: Utility
+  icon: build/icon.png
+  synopsis: 데스크톱 크리스마스 트리 위젯

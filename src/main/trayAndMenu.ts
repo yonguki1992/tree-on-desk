@@ -10,9 +10,12 @@ const TRAY_ICONS: Partial<Record<NodeJS.Platform, string>> = {
   darwin: 'trayTemplate.png'
 }
 
+/** 배포본은 extraResources로 app.asar 밖(resources/tray)에 두고, 개발 중에는 저장소의 resources/tray를 쓴다. */
 function trayIcon(): Electron.NativeImage {
   const file = TRAY_ICONS[process.platform] ?? 'tray.png'
-  const icon = nativeImage.createFromPath(join(app.getAppPath(), 'resources/tray', file))
+  const base = app.isPackaged ? process.resourcesPath : join(app.getAppPath(), 'resources')
+  const icon = nativeImage.createFromPath(join(base, 'tray', file))
+  if (icon.isEmpty()) console.error('트레이 아이콘을 읽지 못했습니다.', join(base, 'tray', file))
   if (process.platform === 'darwin') icon.setTemplateImage(true)
   return icon
 }
