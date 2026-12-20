@@ -1,5 +1,5 @@
 import { type PointerEvent, type RefObject, useEffect, useRef, useState } from 'react'
-import { isInsideTree, moveBy, toTreePoint } from '../../../shared/ornamentEdit'
+import { dragTo, grabOffset, isInsideTree, toTreePoint } from '../../../shared/ornamentEdit'
 import type { PlacedOrnament, Point } from '../../../shared/types'
 
 /** 이만큼 움직여야 끌기로 본다. 클릭만으로 위치나 겹침 순서가 바뀌지 않게 한다. */
@@ -9,6 +9,8 @@ interface Grab {
   pointerId: number
   from: Point
   placed: PlacedOrnament
+  /** 잡은 지점에서 장식 중심까지의 상대 거리 */
+  offset: Point
 }
 
 export interface OrnamentDrag {
@@ -47,17 +49,28 @@ export function useOrnamentDrag(
     }
     return true
   }
+  /** 다른 손가락의 취소로 지금 끌기가 끝나지 않게 한다. */
+  const cancelPointer = (event: PointerEvent): void => {
+    if (event.pointerId === grabRef.current?.pointerId) cancel()
+  }
   useEffect(() => {
     window.addEventListener('blur', cancel)
     return () => window.removeEventListener('blur', cancel)
   })
 
   const begin = (event: PointerEvent, placed: PlacedOrnament): void => {
+    const canvas = canvasRef.current?.getBoundingClientRect()
     // macOS의 Ctrl+클릭은 우클릭이다.
     if (event.button !== 0 || (window.api.platform === 'darwin' && event.ctrlKey)) return
-    if (grabRef.current || !rootRef.current) return
+    if (grabRef.current || !rootRef.current || !canvas) return
     rootRef.current.setPointerCapture(event.pointerId)
-    grabRef.current = { pointerId: event.pointerId, from: clientPoint(event), placed }
+    const from = clientPoint(event)
+    grabRef.current = {
+      pointerId: event.pointerId,
+      from,
+      placed,
+      offset: grabOffset(placed, from, canvas)
+    }
   }
   const move = (event: PointerEvent): void => {
     const grab = grabRef.current
@@ -66,7 +79,7 @@ export function useOrnamentDrag(
     const to = clientPoint(event)
     const distance = Math.hypot(to.x - grab.from.x, to.y - grab.from.y)
     if (!dragRef.current && distance < DRAG_THRESHOLD) return
-    const placed = moveBy(grab.placed, grab.from, to, canvas)
+    const placed = dragTo(grab.placed, grab.offset, to, canvas)
     show({ placed, inside: isInsideTree(placed) })
   }
 
@@ -91,8 +104,8 @@ export function useOrnamentDrag(
         cancel()
         if (drop) onDrop(drop)
       },
-      onPointerCancel: cancel,
-      onLostPointerCapture: cancel
+      onPointerCancel: cancelPointer,
+      onLostPointerCapture: cancelPointer
     }
   }
 }

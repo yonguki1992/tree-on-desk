@@ -1,5 +1,5 @@
 import { type Box, CANVAS, TREE_RECT } from './ornaments.ts'
-import type { PlacedOrnament, Point, ViewSize } from './types.ts'
+import type { PlacedOrnament, Point } from './types.ts'
 
 /** 화면 좌표를 트리 기준 상대 좌표로 바꾼다. canvas는 화면에 표시된 TreeCanvas의 영역이다. */
 export const toTreePoint = (point: Point, canvas: Box): Point => ({
@@ -7,20 +7,33 @@ export const toTreePoint = (point: Point, canvas: Box): Point => ({
   y: (((point.y - canvas.y) / canvas.height) * CANVAS.height - TREE_RECT.y) / TREE_RECT.height
 })
 
+/** 좌표 변환에서 생기는 계산 오차. 화면에서는 구분할 수 없는 크기다. */
+const EDGE_TOLERANCE = 1e-9
+const snapToEdge = (value: number): number => {
+  // 0을 더해 -0을 0으로 바꾼다.
+  const edge = Math.round(value) + 0
+  return (edge === 0 || edge === 1) && Math.abs(value - edge) < EDGE_TOLERANCE ? edge : value
+}
+
+/** 잡은 지점에서 장식 중심까지의 상대 거리. 크기가 바뀌어도 장식의 같은 지점을 가리킨다. */
+export function grabOffset(placed: Point, point: Point, canvas: Box): Point {
+  const grabbed = toTreePoint(point, canvas)
+  return { x: placed.x - grabbed.x, y: placed.y - grabbed.y }
+}
+
 /**
- * 포인터가 from에서 to로 움직인 만큼 장식을 옮긴다. 잡은 지점과 중심의 간격이 유지된다.
- * 이동량만 더하므로 가장자리(0·1)에 있던 장식을 나란히 옮겨도 계산 오차로 밖에 나가지 않는다.
+ * 포인터가 point에 있을 때의 장식. 항상 지금 표시된 canvas로 계산해 끄는 중에 창이 바뀌어도 맞는다.
+ * 경계에 놓은 장식이 계산 오차로 밖이 되지 않게 0과 1로 맞춘다.
  */
-export const moveBy = (
+export function dragTo(
   placed: PlacedOrnament,
-  from: Point,
-  to: Point,
-  canvas: ViewSize
-): PlacedOrnament => ({
-  ...placed,
-  x: placed.x + ((to.x - from.x) / canvas.width) * (CANVAS.width / TREE_RECT.width),
-  y: placed.y + ((to.y - from.y) / canvas.height) * (CANVAS.height / TREE_RECT.height)
-})
+  offset: Point,
+  point: Point,
+  canvas: Box
+): PlacedOrnament {
+  const { x, y } = toTreePoint(point, canvas)
+  return { ...placed, x: snapToEdge(x + offset.x), y: snapToEdge(y + offset.y) }
+}
 
 /** 저장할 수 있는 좌표(0~1)인지 확인한다. 경계는 안쪽이다. */
 export const isInsideTree = ({ x, y }: Point): boolean => x >= 0 && x <= 1 && y >= 0 && y <= 1
