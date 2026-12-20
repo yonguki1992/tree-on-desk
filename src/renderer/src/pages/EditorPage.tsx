@@ -10,6 +10,7 @@ import { placeOnTop, removeOrnament } from '../../../shared/ornamentEdit'
 import type { PlacedOrnament, WidgetState } from '../../../shared/types'
 import OrnamentPalette from '../components/OrnamentPalette'
 import PresetPanel from '../components/PresetPanel'
+import ShareButton from '../components/ShareButton'
 import TreeCanvas from '../components/TreeCanvas'
 import { useOrnamentDrag } from './useOrnamentDrag'
 import { useWidgetState } from './useWidgetState'
@@ -46,6 +47,9 @@ function Editor({ state }: { state: WidgetState }): React.JSX.Element {
   // effect로 늦추면 적용 직후 이전 배치가 한 번 보일 수 있어 그리기 전에 맞춘다.
   if (editing.source !== state.ornaments) dispatch({ type: 'saved', ornaments: state.ornaments })
   const [tab, setTab] = useState<(typeof TABS)[number][0]>('ornaments')
+  const [presetName, setPresetName] = useState('')
+  /** 마지막으로 불러오거나 저장한 프리셋 이름. 이름을 입력하지 않고 공유할 때 쓴다. */
+  const [presetTitle, setPresetTitle] = useState('나의 트리')
   const ornaments = currentLayout(editing)
   const dirty = isDirty(editing)
   const saving = editing.submitted !== null
@@ -115,6 +119,11 @@ function Editor({ state }: { state: WidgetState }): React.JSX.Element {
           />
           <div className="editor-drop-area" />
         </div>
+        <ShareButton
+          name={presetName.trim() || presetTitle}
+          ornaments={ornaments}
+          disabled={drag !== null}
+        />
       </section>
       <aside>
         <div className="editor-tabs" role="tablist">
@@ -135,6 +144,9 @@ function Editor({ state }: { state: WidgetState }): React.JSX.Element {
           hidden={tab !== 'presets'}
           customPresets={state.customPresets}
           ornaments={ornaments}
+          name={presetName}
+          onNameChange={setPresetName}
+          onTitleChange={setPresetTitle}
           onLoad={edit}
         />
       </aside>

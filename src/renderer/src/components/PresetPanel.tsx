@@ -15,8 +15,13 @@ const DELETE_CLICK_GAP_MS = 500
 interface Props {
   hidden: boolean
   customPresets: TreePreset[]
-  /** 지금 미리보기에 있는 배치. 저장과 복사는 이 배치를 쓴다. */
+  /** 지금 미리보기에 있는 배치. 저장은 이 배치를 쓴다. */
   ornaments: PlacedOrnament[]
+  /** 입력 중인 프리셋 이름. 공유 버튼도 쓰므로 편집 화면이 보관한다. */
+  name: string
+  onNameChange: (name: string) => void
+  /** 프리셋을 불러오거나 저장하면 그 이름을 알린다. */
+  onTitleChange: (title: string) => void
   /** 불러온 배치를 확인 없이 초안에 넣는다. */
   onLoad: (ornaments: PlacedOrnament[]) => void
 }
@@ -25,14 +30,14 @@ export default function PresetPanel({
   hidden,
   customPresets,
   ornaments,
+  name,
+  onNameChange,
+  onTitleChange,
   onLoad
 }: Props): React.JSX.Element {
   const busyRef = useRef(false)
   const deleteClickRef = useRef(-Infinity)
   const [busy, setBusy] = useState(false)
-  const [name, setName] = useState('')
-  /** 마지막으로 불러오거나 저장한 프리셋 이름. 이름을 입력하지 않고 복사할 때 쓴다. */
-  const [title, setTitle] = useState('나의 트리')
   /** 저장을 기다리는 동안 다른 프리셋을 불러오거나 이름을 고치면 늦은 저장 결과가 그 값을 덮지 않게 한다. */
   const [touchTitle] = useState(() => createLatest())
   const [touchName] = useState(() => createLatest())
@@ -48,7 +53,7 @@ export default function PresetPanel({
   const load = (preset: TreePreset): void => {
     onLoad(withUniqueIds(preset.ornaments))
     touchTitle()
-    setTitle(preset.name)
+    onTitleChange(preset.name)
   }
   /** 저장·삭제는 한 번에 하나만 요청한다. */
   const request = async (action: () => Promise<Message>, failure: string): Promise<void> => {
@@ -76,8 +81,8 @@ export default function PresetPanel({
       const isNameLatest = touchName()
       await window.api.presets.save(saving, ornaments)
       // 저장한 뒤 한 번 더 눌러도 같은 프리셋이 또 생기지 않게 비운다.
-      if (isNameLatest()) setName('')
-      if (isTitleLatest()) setTitle(saving)
+      if (isNameLatest()) onNameChange('')
+      if (isTitleLatest()) onTitleChange(saving)
       return { text: `'${saving}'을(를) 저장했습니다.`, failed: false }
     }, '프리셋을 저장하지 못했습니다. 다시 시도해 주세요.')
   }
@@ -124,7 +129,7 @@ export default function PresetPanel({
             value={name}
             onChange={(event) => {
               touchName()
-              setName(event.target.value)
+              onNameChange(event.target.value)
             }}
           />
           <button type="submit" disabled={busy || full || name.trim() === ''}>
@@ -157,12 +162,7 @@ export default function PresetPanel({
         )}
         <PanelMessage message={message} />
       </section>
-      <SharePanel
-        hidden={hidden}
-        name={name.trim() || title}
-        ornaments={ornaments}
-        onImport={load}
-      />
+      <SharePanel hidden={hidden} onImport={load} />
     </div>
   )
 }
