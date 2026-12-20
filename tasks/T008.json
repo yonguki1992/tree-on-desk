@@ -1,7 +1,7 @@
 {
   "id": "T008",
   "title": "배포 패키징과 Windows·macOS·Linux 인수 검증",
-  "status": "review",
+  "status": "done",
   "owner": "claude",
   "branch": "feat/T008-packaging",
   "dependsOn": [
