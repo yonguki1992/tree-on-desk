@@ -1,7 +1,7 @@
 {
   "id": "T006-B",
   "title": "프리셋·공유 탭 전환 시 안내 메시지 초기화",
-  "status": "review",
+  "status": "done",
   "owner": "claude",
   "branch": "feat/T006-B-clear-panel-message",
   "dependsOn": [
