@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { PointerEvent } from 'react'
 import { clampSlide, dragOffset, slideAfterSwipe } from '../../../shared/onboarding'
 import { RECOMMENDED_PRESETS } from '../../../shared/presets'
@@ -53,6 +53,8 @@ const SLIDES = [
   }
 ]
 const LAST = SLIDES.length - 1
+const tabId = (slide: number): string => `guide-tab-${slide}`
+const panelId = (slide: number): string => `guide-panel-${slide}`
 
 /** 사용법을 봤다는 기록은 창이 닫힐 때 Main이 저장한다(src/main/index.ts). */
 const finish = (): void => window.close()
@@ -75,10 +77,17 @@ export default function OnboardingPage(): React.JSX.Element {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
+  // 단계 표시나 본문에 초점이 있을 때 카드를 넘기면 초점도 새 단계로 옮긴다. 이전 본문은 inert라 초점을 잃는다.
+  useLayoutEffect(() => {
+    const role = document.activeElement?.getAttribute('role')
+    const target = role === 'tab' ? tabId(index) : role === 'tabpanel' ? panelId(index) : null
+    if (target) document.getElementById(target)?.focus({ preventScroll: true })
+  }, [index])
+
   const startDrag = (event: PointerEvent): void => {
     if (dragRef.current || event.button !== 0) return
     // 화면이 작아 글에 세로 스크롤바가 생기면 스크롤바를 끄는 동작은 넘기기로 보지 않는다.
-    const slide = event.target instanceof Element ? event.target.closest('article') : null
+    const slide = event.target instanceof Element ? event.target.closest('.guide-slide') : null
     if (slide && event.clientX >= slide.getBoundingClientRect().left + slide.clientWidth) return
     dragRef.current = { pointerId: event.pointerId, startX: event.clientX }
     event.currentTarget.setPointerCapture(event.pointerId)
@@ -126,7 +135,15 @@ export default function OnboardingPage(): React.JSX.Element {
             }}
           >
             {SLIDES.map(({ title, lines, picture }, slide) => (
-              <article key={title} inert={slide !== index}>
+              <section
+                key={title}
+                className="guide-slide"
+                role="tabpanel"
+                id={panelId(slide)}
+                aria-labelledby={tabId(slide)}
+                tabIndex={0}
+                inert={slide !== index}
+              >
                 <div className="guide-picture" aria-hidden="true">
                   {picture}
                 </div>
@@ -134,7 +151,7 @@ export default function OnboardingPage(): React.JSX.Element {
                 {lines.map((line) => (
                   <p key={line}>{line}</p>
                 ))}
-              </article>
+              </section>
             ))}
           </div>
         </div>
@@ -145,6 +162,9 @@ export default function OnboardingPage(): React.JSX.Element {
                 key={title}
                 type="button"
                 role="tab"
+                id={tabId(slide)}
+                aria-controls={panelId(slide)}
+                tabIndex={slide === index ? 0 : -1}
                 aria-label={`${slide + 1}번째 사용법: ${title}`}
                 aria-selected={slide === index}
                 onClick={() => setIndex(slide)}

@@ -45,7 +45,12 @@
     "용욱님 결정(agy 전달, 66db9ea 이후): 배율이 서로 다른 실제 모니터 2대 실기(P2 5번)를 T008 배포본 인수 검증으로 이관한다. 확인 범위는 작업 영역 범위, 주 모니터 변경, 연결 해제이며 T008 완료 조건에 추가했다",
     "용욱님 추가 요청(agy 전달): 사용법 카드의 점 3개를 ai-token-tracker GuideSwiper의 ElasticPills와 같은 동작·접근성·모션으로 바꾼다. 색은 이 앱에 맞추고 순수 CSS로 옮김",
     "단계 표시 변경 후 npm run typecheck, npm test(128개), npm run build, node --test scripts/branch-guard.test.mjs(12개) / Linux Mint 22.3, Node v24.22.1 / 성공. 단위 테스트는 늘리지 않음(CSS와 마크업 변경)",
-    "단계 표시 변경 후 빌드된 앱 E2E / 격리된 Xvfb + metacity, Electron 45.7.0 / 성공 / 기존 온보딩 102개 재통과(시험의 점 선택자만 새 마크업에 맞춤), 추가 15개 통과: 크기·간격·색, tab 역할과 선택 상태, 22px를 넘었다 돌아오는 전환, hover, 누름 축소, 키보드 초점 아웃라인, Enter 선택, 동작 줄이기 설정. 캡처 육안 확인 후 docs/design/review/onboarding.png 교체. 트리 꾸미기·프리셋 E2E는 해당 코드가 바뀌지 않아 다시 실행하지 않음"
+    "단계 표시 변경 후 빌드된 앱 E2E / 격리된 Xvfb + metacity, Electron 45.7.0 / 성공 / 기존 온보딩 102개 재통과(시험의 점 선택자만 새 마크업에 맞춤), 추가 15개 통과: 크기·간격·색, tab 역할과 선택 상태, 22px를 넘었다 돌아오는 전환, hover, 누름 축소, 키보드 초점 아웃라인, Enter 선택, 동작 줄이기 설정. 캡처 육안 확인 후 docs/design/review/onboarding.png 교체. 트리 꾸미기·프리셋 E2E는 해당 코드가 바뀌지 않아 다시 실행하지 않음",
+    "로컬 Codex 재검토(e92348c): https://github.com/yonguki1992/tree-on-desk/pull/15#issuecomment-7886245817. T008 이관을 인정해 이전 P2 5번 종결. 신규 P2 2건(탭의 초점·본문 연결, 클릭 영역 축소)과 P3 1건(비선택 점 대비), 수정 후 재검토 권고",
+    "용욱님 결정(agy 전달): 점 간격보다 클릭 영역 24px을 우선한다. 비선택 점은 불투명도 40%, hover는 65%로 올린다. 이에 따라 점 사이 간격은 원본의 8px보다 넓다",
+    "위 3건 반영: 탭과 본문을 id·aria-controls·tabpanel·aria-labelledby로 연결, 선택된 탭만 Tab 순서에 둠, 탭이나 본문에 초점이 있으면 카드를 넘길 때 초점도 새 단계로 이동, 본문에 키보드로 접근. 버튼 최소 너비 24px",
+    "접근성 반영 후 npm run typecheck, npm test(128개), npm run build, node --test scripts/branch-guard.test.mjs(12개) / Linux Mint 22.3, Node v24.22.1 / 성공. 단위 테스트는 늘리지 않음(DOM 초점 동작이라 E2E로 확인)",
+    "접근성 반영 후 빌드된 앱 E2E / 격리된 Xvfb + metacity, Electron 45.7.0 / 성공 / 기존 온보딩 102개 재통과, 단계 표시는 40개로 늘려 통과: 탭 초점→화살표→Enter·Space, 양 끝, 본문 초점과 320x240 키보드 스크롤, 스와이프 뒤 Tab 재진입, 버튼 너비 30·24·24px와 높이 24px, 화면에서 잰 비선택 점 대비 3.35:1. 캡처 육안 확인 후 docs/design/review/onboarding.png 교체. 스크린리더와 실제 터치 화면은 미실행"
   ],
-  "handoff": "base=develop 1ac5dee. PR: https://github.com/yonguki1992/tree-on-desk/pull/15. 마지막으로 검토받은 head는 4e209e2이고 이후의 단계 표시 변경과 T008 이관은 재검토 전이다. 앱을 종료하거나 화면이 고장 나서 닫힌 경우에는 hasSeenOnboarding을 저장하지 않는다. 배율이 다른 실제 모니터 확인은 용욱님 결정으로 T008에서 한다. 다음 행동: 로컬 Codex 재검토 후 review로 되돌린다."
+  "handoff": "base=develop 1ac5dee. PR: https://github.com/yonguki1992/tree-on-desk/pull/15. 마지막으로 검토받은 head는 e92348c이고 이후의 단계 표시 접근성 반영은 재검토 전이다. 앱을 종료하거나 화면이 고장 나서 닫힌 경우에는 hasSeenOnboarding을 저장하지 않는다. 배율이 다른 실제 모니터 확인은 용욱님 결정으로 T008에서 한다. 다음 행동: 로컬 Codex 재검토 후 review로 되돌린다."
 }
