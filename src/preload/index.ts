@@ -13,6 +13,14 @@ const api: WindowApi = {
     ipcRenderer.on('state:changed', handler)
     return () => ipcRenderer.off('state:changed', handler)
   },
+  presets: {
+    save: (name, ornaments) => ipcRenderer.invoke('preset:save', name, ornaments),
+    delete: (id) => ipcRenderer.invoke('preset:delete', id)
+  },
+  clipboard: {
+    readText: () => ipcRenderer.invoke('clipboard:read-text'),
+    writeText: (text) => ipcRenderer.invoke('clipboard:write-text', text)
+  },
   tree: {
     setInteractive: (interactive) => ipcRenderer.send('tree:set-interactive', interactive),
     getCursor: () => ipcRenderer.invoke('tree:get-cursor'),

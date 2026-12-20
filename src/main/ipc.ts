@@ -1,5 +1,6 @@
-import { app, BrowserWindow, ipcMain } from 'electron'
+import { app, BrowserWindow, clipboard, ipcMain } from 'electron'
 import type { WidgetState } from '../shared/types.ts'
+import { deletePreset, savePreset } from './presets.ts'
 import { logFailure, type WidgetStore } from './store.ts'
 import type { TreeController } from './treeController.ts'
 
@@ -16,6 +17,18 @@ export function registerIpc(
   ipcMain.handle('app:get-version', () => app.getVersion())
   ipcMain.handle('state:get', () => store.get())
   ipcMain.handle('state:update', (event, patch: unknown) => tree.updateFrom(event.sender, patch))
+
+  ipcMain.handle('preset:save', (_event, name: unknown, ornaments: unknown) =>
+    savePreset(store, name, ornaments)
+  )
+  ipcMain.handle('preset:delete', (_event, id: unknown) => deletePreset(store, id))
+
+  // Renderer는 clipboard 모듈을 쓸 수 없어 Main이 대신 읽고 쓴다.
+  ipcMain.handle('clipboard:read-text', () => clipboard.readText())
+  ipcMain.handle('clipboard:write-text', (_event, text: unknown) => {
+    if (typeof text !== 'string') throw new TypeError('복사할 내용은 문자열이어야 합니다.')
+    return clipboard.writeText(text)
+  })
 
   ipcMain.handle('tree:get-cursor', (event) => {
     if (!tree.isSender(event.sender)) throw new Error('위젯 창만 쓸 수 있습니다.')

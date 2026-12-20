@@ -1,0 +1,146 @@
+import { type MouseEvent, type SubmitEvent, useRef, useState } from 'react'
+import { withUniqueIds } from '../../../shared/ornamentEdit'
+import { RECOMMENDED_PRESETS } from '../../../shared/presets'
+import type { PlacedOrnament, TreePreset } from '../../../shared/types'
+import { MAX_CUSTOM_PRESETS, MAX_PRESET_NAME_LENGTH } from '../../../shared/widgetState'
+import PanelMessage, { type Message } from './PanelMessage'
+import SharePanel from './SharePanel'
+import './presets.css'
+
+/** 삭제는 되돌릴 수 없으므로 이보다 빠르게 이어 누른 클릭으로는 확인 단계를 넘기지 않는다. */
+const DELETE_CLICK_GAP_MS = 500
+
+interface Props {
+  hidden: boolean
+  customPresets: TreePreset[]
+  /** 지금 미리보기에 있는 배치. 저장과 복사는 이 배치를 쓴다. */
+  ornaments: PlacedOrnament[]
+  /** 불러온 배치를 확인 없이 초안에 넣는다. */
+  onLoad: (ornaments: PlacedOrnament[]) => void
+}
+
+export default function PresetPanel({
+  hidden,
+  customPresets,
+  ornaments,
+  onLoad
+}: Props): React.JSX.Element {
+  const busyRef = useRef(false)
+  const deleteClickRef = useRef(-Infinity)
+  const [busy, setBusy] = useState(false)
+  const [name, setName] = useState('')
+  /** 마지막으로 불러오거나 저장한 프리셋 이름. 이름을 입력하지 않고 복사할 때 쓴다. */
+  const [title, setTitle] = useState('나의 트리')
+  const [deleting, setDeleting] = useState<string | null>(null)
+  const [message, setMessage] = useState<Message | null>(null)
+  const full = customPresets.length >= MAX_CUSTOM_PRESETS
+
+  const load = (preset: TreePreset): void => {
+    onLoad(withUniqueIds(preset.ornaments))
+    setTitle(preset.name)
+  }
+  /** 저장·삭제는 한 번에 하나만 요청한다. */
+  const request = async (action: () => Promise<Message>, failure: string): Promise<void> => {
+    if (busyRef.current) return
+    busyRef.current = true
+    setBusy(true)
+    setMessage(null)
+    try {
+      setMessage(await action())
+    } catch (error) {
+      console.error(failure, error)
+      setMessage({ text: failure, failed: true })
+    } finally {
+      busyRef.current = false
+      setBusy(false)
+    }
+  }
+  const save = (event: SubmitEvent): void => {
+    event.preventDefault()
+    const saving = name.trim()
+    if (saving === '' || full) return
+    void request(async () => {
+      await window.api.presets.save(saving, ornaments)
+      // 저장한 뒤 한 번 더 눌러도 같은 프리셋이 또 생기지 않게 비운다.
+      setName((current) => (current === name ? '' : current))
+      setTitle(saving)
+      return { text: `'${saving}'을(를) 저장했습니다.`, failed: false }
+    }, '프리셋을 저장하지 못했습니다. 다시 시도해 주세요.')
+  }
+  const remove = (event: MouseEvent, preset: TreePreset): void => {
+    const quick = event.timeStamp - deleteClickRef.current < DELETE_CLICK_GAP_MS
+    deleteClickRef.current = event.timeStamp
+    if (quick) return
+    if (deleting !== preset.id) {
+      setDeleting(preset.id)
+      return
+    }
+    setDeleting(null)
+    void request(async () => {
+      await window.api.presets.delete(preset.id)
+      return { text: `'${preset.name}'을(를) 지웠습니다.`, failed: false }
+    }, '프리셋을 지우지 못했습니다. 다시 시도해 주세요.')
+  }
+
+  return (
+    <div className="presets" hidden={hidden}>
+      <section>
+        <h2>추천 프리셋</h2>
+        <ul>
+          {RECOMMENDED_PRESETS.map((preset) => (
+            <li key={preset.id}>
+              <button type="button" onClick={() => load(preset)}>
+                {preset.name}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section>
+        <h2>
+          내 프리셋 {customPresets.length}/{MAX_CUSTOM_PRESETS}
+        </h2>
+        {/* 저장한 뒤 목록이 늘어나도 누르던 버튼 자리에 삭제 버튼이 오지 않게 목록 위에 둔다. */}
+        <form onSubmit={save}>
+          <input
+            type="text"
+            aria-label="프리셋 이름"
+            placeholder="프리셋 이름"
+            maxLength={MAX_PRESET_NAME_LENGTH}
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+          />
+          <button type="submit" disabled={busy || full || name.trim() === ''}>
+            저장
+          </button>
+        </form>
+        <ul>
+          {customPresets.map((preset) => (
+            <li key={preset.id}>
+              <button type="button" title={preset.name} onClick={() => load(preset)}>
+                {preset.name}
+              </button>
+              <button
+                type="button"
+                aria-label={`${preset.name} ${deleting === preset.id ? '삭제 확인' : '삭제'}`}
+                disabled={busy}
+                onClick={(event) => remove(event, preset)}
+                onBlur={() => setDeleting(null)}
+              >
+                {deleting === preset.id ? '삭제 확인' : '삭제'}
+              </button>
+            </li>
+          ))}
+        </ul>
+        {full && (
+          <p>
+            내 프리셋은 {MAX_CUSTOM_PRESETS}개까지 저장할 수 있습니다. 새로 저장하려면 하나를 지워
+            주세요.
+          </p>
+        )}
+        <PanelMessage message={message} />
+      </section>
+      <SharePanel name={name.trim() || title} ornaments={ornaments} onImport={load} />
+    </div>
+  )
+}

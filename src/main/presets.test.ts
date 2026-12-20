@@ -1,0 +1,99 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import type { PlacedOrnament, WidgetState } from '../shared/types.ts'
+import { deletePreset, savePreset } from './presets.ts'
+import { createWidgetStore } from './store.ts'
+
+const star: PlacedOrnament = { instanceId: 'i-1', ornamentId: 'star_gold', x: 0, y: 1 }
+const bell: PlacedOrnament = { instanceId: 'i-2', ornamentId: 'bell', x: 0.5, y: 0.5, scale: 1.5 }
+const saved = (count: number) =>
+  Array.from({ length: count }, (_, index) => ({ id: `p-${index}`, name: `${index}`, ornaments: [star] }))
+
+function setup(initial: Record<string, unknown> = {}) {
+  let text = JSON.stringify(initial)
+  let failing = false
+  const changes: WidgetState[] = []
+  const storage = {
+    get store() {
+      return JSON.parse(text) as Record<string, unknown>
+    },
+    set store(value) {
+      if (failing) throw new Error('디스크 오류')
+      text = JSON.stringify(value)
+    }
+  }
+  return {
+    store: createWidgetStore(storage, (state) => changes.push(state)),
+    changes,
+    reopen: () => createWidgetStore(storage, () => {}).get(),
+    failSaving: (next: boolean) => (failing = next)
+  }
+}
+
+test('개인 프리셋을 이름·배치와 함께 저장하고 다시 열어도 유지하며 위젯 배치는 그대로다', () => {
+  const { store, reopen } = setup({ ornaments: [star] })
+  const { customPresets, ornaments } = savePreset(store, '  우리 트리 ', [bell, star])
+  assert.deepEqual(ornaments, [star])
+  assert.deepEqual(customPresets, [
+    { id: customPresets[0]!.id, name: '우리 트리', ornaments: [bell, star] }
+  ])
+  assert.deepEqual(reopen().customPresets, customPresets)
+})
+
+test('세 번째 저장은 성공하고 네 번째는 거부하며 기존 3개를 유지한다', () => {
+  const { store, changes, reopen } = setup({ customPresets: saved(2) })
+  savePreset(store, '셋째', [star])
+  const before = store.get()
+  assert.equal(before.customPresets.length, 3)
+  assert.throws(() => savePreset(store, '넷째', [bell]), RangeError)
+  assert.throws(() => store.update({ customPresets: saved(4) }), TypeError)
+  assert.equal(store.get(), before)
+  assert.equal(changes.length, 1)
+  assert.deepEqual(reopen().customPresets, before.customPresets)
+  deletePreset(store, 'p-0')
+  savePreset(store, '넷째', [bell])
+  assert.deepEqual(store.get().customPresets.map(({ name }) => name), ['1', '셋째', '넷째'])
+})
+
+test('같은 배치를 저장해도 ID는 매번 새로 만든다', () => {
+  const { store } = setup()
+  for (let count = 0; count < 3; count += 1) savePreset(store, '같은 이름', [star])
+  assert.equal(new Set(store.get().customPresets.map(({ id }) => id)).size, 3)
+})
+
+test('빈 이름·긴 이름·잘못된 배치는 저장하지 않는다', () => {
+  const { store, changes } = setup()
+  for (const name of ['', '  ', '가'.repeat(31), null, 1]) {
+    assert.throws(() => savePreset(store, name, [star]), TypeError)
+  }
+  for (const ornaments of [null, {}, [{}], [{ ...star, x: 2 }], [{ ...star, scale: 0 }]]) {
+    assert.throws(() => savePreset(store, '이름', ornaments), TypeError)
+  }
+  assert.equal(changes.length, 0)
+  savePreset(store, '가'.repeat(30), [])
+  assert.equal(store.get().customPresets.length, 1)
+})
+
+test('지정한 프리셋 하나만 지우고 없는 ID는 무시한다', () => {
+  const { store, changes } = setup({ customPresets: saved(3) })
+  for (const id of ['none', undefined, null]) deletePreset(store, id)
+  assert.equal(changes.length, 0)
+  deletePreset(store, 'p-1')
+  assert.deepEqual(store.get().customPresets.map(({ id }) => id), ['p-0', 'p-2'])
+})
+
+test('파일에 쓰지 못하면 저장·삭제 전 프리셋을 유지한다', () => {
+  const { store, failSaving, changes } = setup({ customPresets: saved(1) })
+  failSaving(true)
+  assert.throws(() => savePreset(store, '이름', [star]), /디스크 오류/)
+  assert.throws(() => deletePreset(store, 'p-0'), /디스크 오류/)
+  assert.deepEqual(store.get().customPresets, saved(1))
+  assert.equal(changes.length, 0)
+})
+
+test('저장 파일의 프리셋이 3개를 넘으면 유효한 앞의 3개를, 이 앱에 없는 장식은 그대로 살린다', () => {
+  const future = { ...star, ornamentId: 'future' }
+  const [first, ...rest] = saved(5)
+  const { store } = setup({ customPresets: [null, { ...first, ornaments: [future] }, ...rest] })
+  assert.deepEqual(store.get().customPresets, [{ ...first, ornaments: [future] }, rest[0], rest[1]])
+})

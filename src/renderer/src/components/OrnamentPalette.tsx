@@ -7,13 +7,14 @@ import { assetUrl } from './assetUrl'
 const ICON_SCALE = 3
 
 interface Props {
+  hidden: boolean
   theme: ThemeType
   onGrab: (event: PointerEvent, ornamentId: string) => void
 }
 
-export default function OrnamentPalette({ theme, onGrab }: Props): React.JSX.Element {
+export default function OrnamentPalette({ hidden, theme, onGrab }: Props): React.JSX.Element {
   return (
-    <ul className="palette" data-theme={theme}>
+    <ul className="palette" data-theme={theme} hidden={hidden}>
       {ORNAMENTS.map(({ id, name, width, height }) => (
         <li key={id} onPointerDown={(event) => onGrab(event, id)}>
           <span>

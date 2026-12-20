@@ -6,6 +6,10 @@ export const MAX_WIDGET_WIDTH = 560
 export const WIDGET_WIDTH_STEP = 14
 export const WIDGET_SIZE_PRESETS: Record<WidgetSize, number> = { sm: 280, md: 420, lg: 560 }
 
+/** 사용자가 저장하는 프리셋의 최대 개수. 추천 프리셋은 세지 않는다. */
+export const MAX_CUSTOM_PRESETS = 3
+export const MAX_PRESET_NAME_LENGTH = 30
+
 export const widgetHeight = (width: number): number => (width * 9) / 7
 
 /** 창 모양을 정하는 상태의 키. Main과 위젯 창이 같은 그림을 두고 이야기하는지 확인할 때 쓴다. */
@@ -78,7 +82,8 @@ const CHECKS: Record<keyof WidgetState, Check> = {
   position: (value) =>
     value === null || (isRecord(value) && Number.isFinite(value.x) && Number.isFinite(value.y)),
   ornaments: (value) => Array.isArray(value) && value.every(isPlacedOrnament),
-  customPresets: (value) => Array.isArray(value) && value.every(isTreePreset)
+  customPresets: (value) =>
+    Array.isArray(value) && value.length <= MAX_CUSTOM_PRESETS && value.every(isTreePreset)
 }
 
 /** 계약에 맞지 않는 변경은 일부만 적용하지 않고 전체를 거부한다. */
@@ -100,7 +105,7 @@ function migrateLegacy(saved: Record<string, unknown>): Record<string, unknown> 
   return next
 }
 
-/** 저장 파일을 읽는다. 없거나 잘못된 필드만 기본값으로 두고, 목록과 프리셋 안의 장식은 유효한 항목을 살린다. */
+/** 저장 파일을 읽는다. 없거나 잘못된 필드만 기본값으로 두고, 목록과 프리셋 안의 장식은 유효한 항목을 살린다. 프리셋이 한도를 넘으면 앞의 것만 남긴다. */
 export function restoreWidgetState(saved: unknown): WidgetState {
   const state = structuredClone(DEFAULT_WIDGET_STATE)
   if (!isRecord(saved)) return state
@@ -114,6 +119,7 @@ export function restoreWidgetState(saved: unknown): WidgetState {
           : preset
       )
       .filter(isTreePreset)
+      .slice(0, MAX_CUSTOM_PRESETS)
   }
   for (const key of Object.keys(CHECKS) as (keyof WidgetState)[]) {
     if (CHECKS[key](candidate[key])) Object.assign(state, { [key]: candidate[key] })
