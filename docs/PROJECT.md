@@ -19,7 +19,7 @@
 | `src/main/ipc.ts` | 상태 조회·변경과 위젯 조작 IPC. 위젯 조작과 크기 변경은 위젯 창이 보낸 것만 처리. 확정 상태를 열린 창에 전달 |
 | `src/shared/types.ts`, `src/shared/widgetState.ts` | Main·preload·renderer 공용 상태 타입, 기본값·크기 규격·유효성 검사와 이전 저장값 변환 |
 | `src/shared/ornaments.ts` | 오너먼트 11종 목록과 상대 좌표를 캔버스 좌표로 바꾸는 계산 |
-| `src/shared/ornamentEdit.ts` | 편집 화면의 좌표 변환·이동·삭제 판정과 배치 목록 계산 |
+| `src/shared/ornamentEdit.ts`, `src/shared/ornamentDraft.ts` | 편집 화면의 좌표 변환·이동·삭제 판정과 배치 목록 계산. `ornamentDraft.ts`는 초안과 저장된 배치의 전환 |
 | `src/shared/lights.ts` | 무작위 점멸의 다음 조합과 간격 계산 |
 | `src/shared/hitTest.ts`, `src/shared/widthInput.ts` | 불투명 영역 판정과 창 모양 사각형, 창 모양의 재계산 시점(`shapeSync`), 휠·단축키를 크기 단계로 바꾸는 계산 |
 | `src/preload/index.ts`, `src/preload/api.d.ts` | contextBridge로 허용된 호출만 `window.api`에 노출하고 그 타입을 정의 |
