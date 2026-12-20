@@ -316,3 +316,40 @@ test('창을 사라지게 하거나 벗어나는 모양은 적용하지 않는�
   }
   assert.equal(shapes.length, 1)
 })
+
+test('편집 창이 열린 동안에만 항상 위를 풀고 저장값은 바꾸지 않는다', () => {
+  const { tree, changes, onTop } = setup({ alwaysOnTop: true })
+  assert.equal(onTop(), true)
+  tree.setEditorOpen(true)
+  assert.equal(onTop(), false)
+  // 편집 중 다른 상태가 저장돼도 다시 위로 올라오지 않는다.
+  tree.update({ theme: 'vector' })
+  assert.deepEqual([onTop(), changes.at(-1)!.alwaysOnTop], [false, true])
+  tree.setEditorOpen(false)
+  assert.equal(onTop(), true)
+  assert.equal(changes.length, 1)
+})
+
+test('편집 중에 바꾼 항상 위는 바로 저장하고 편집 창이 닫힐 때 최신 값으로 적용한다', () => {
+  for (const initial of [false, true]) {
+    const { tree, changes, onTop } = setup({ alwaysOnTop: initial })
+    tree.setEditorOpen(true)
+    for (const next of [!initial, initial, !initial]) {
+      tree.update({ alwaysOnTop: next })
+      assert.deepEqual([changes.at(-1)!.alwaysOnTop, onTop()], [next, false])
+    }
+    tree.setEditorOpen(false)
+    assert.equal(onTop(), !initial)
+  }
+})
+
+test('위젯 없이 편집 창만 열려 있어도 동작하고, 다시 연 위젯은 편집 창을 가리지 않는다', () => {
+  const { tree, close, onTop, win } = setup({ alwaysOnTop: true })
+  close()
+  tree.setEditorOpen(true)
+  win.setAlwaysOnTop(true) // 새 창은 저장값대로 만들어진다.
+  tree.open()
+  assert.equal(onTop(), false)
+  close()
+  assert.doesNotThrow(() => tree.setEditorOpen(false))
+})

@@ -59,7 +59,7 @@ test('각 항목이 해당 상태만 바꾼다', () => {
   assert.deepEqual(click('보통'), { width: 420 })
   assert.deepEqual(click('항상 위'), { alwaysOnTop: true })
   assert.deepEqual(click('위치 잠금'), { locked: false })
-  assert.equal(click('오꾸'), 'editor')
+  assert.equal(click('트리 꾸미기'), 'editor')
   assert.equal(click('사용법'), 'onboarding')
   assert.equal(click('종료'), 'quit')
 })

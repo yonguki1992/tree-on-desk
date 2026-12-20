@@ -39,7 +39,7 @@ function start(): void {
     setApplicationMenu()
     const commonMenu = createCommonMenu(store.get, {
       update: tree.update,
-      openEditor: openEditorWindow,
+      openEditor: () => openEditorWindow(tree.window()?.getBounds(), tree.setEditorOpen),
       openOnboarding: openOnboardingWindow,
       quit: () => app.quit()
     })

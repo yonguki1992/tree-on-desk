@@ -46,6 +46,7 @@ export type TreeController = ReturnType<typeof createTreeController>
 export function createTreeController({ store, screen, createWindow, platform }: Options) {
   let win: BrowserWindow | null = null
   let drag: { cursor: Point; origin: Point } | null = null
+  let editorOpen = false
   let shape: { key: string; rects: Box[]; applied: boolean } | null = null
 
   const windowPosition = (target: BrowserWindow): Point => {
@@ -123,6 +124,12 @@ export function createTreeController({ store, screen, createWindow, platform }: 
     return updated
   }
 
+  /** 편집 창이 열린 동안에는 위젯이 그 창을 가리지 않게 항상 위를 풀어 둔다. 저장된 설정은 바꾸지 않는다. */
+  function syncAlwaysOnTop(target: BrowserWindow): void {
+    const onTop = store.get().alwaysOnTop && !editorOpen
+    if (target.isAlwaysOnTop() !== onTop) target.setAlwaysOnTop(onTop)
+  }
+
   function startDrag(target: BrowserWindow): void {
     drag = { cursor: screen.getCursorScreenPoint(), origin: windowPosition(target) }
   }
@@ -137,12 +144,18 @@ export function createTreeController({ store, screen, createWindow, platform }: 
         shape = null
       })
       syncShape(win, store.get())
+      syncAlwaysOnTop(win)
       setInteractive(false)
     },
     isOpen: () => win !== null,
     isSender,
     window: () => win,
     setInteractive,
+    /** 편집 창이 열리고 완전히 닫힌 때 부른다. */
+    setEditorOpen(open: boolean): void {
+      editorOpen = open
+      if (win) syncAlwaysOnTop(win)
+    },
     setShape,
     getCursor: (): Point => (win ? cursorInWindow(win) : { x: -1, y: -1 }),
     update: (patch: unknown): WidgetState => update(patch),
@@ -173,7 +186,7 @@ export function createTreeController({ store, screen, createWindow, platform }: 
       if (bounds.width !== size.width || bounds.height !== size.height) {
         win.setBounds({ ...(state.position ?? windowPosition(win)), ...size })
       }
-      if (win.isAlwaysOnTop() !== state.alwaysOnTop) win.setAlwaysOnTop(state.alwaysOnTop)
+      syncAlwaysOnTop(win)
     },
     dragStart(): void {
       if (!win || store.get().locked) return
