@@ -15,7 +15,7 @@
    - [T003-B 테마별 에셋 제작과 검수](../tasks/T003-B.json) — 시안 선택 후 전체 파일 인계
 3. [T003 공용 트리 캔버스와 에셋 연결](../tasks/T003.json)
 4. [T004 클릭 투과·드래그와 공통 메뉴](../tasks/T004.json)
-5. [T005 오꾸 편집과 적용](../tasks/T005.json)
+5. [T005 트리 꾸미기 편집과 적용](../tasks/T005.json)
 6. [T006 추천·개인 프리셋과 JSON 공유](../tasks/T006.json)
 7. [T007 최초 실행 온보딩](../tasks/T007.json)
 8. [T008 배포 패키징과 Windows·macOS·Linux 인수 검증](../tasks/T008.json)
