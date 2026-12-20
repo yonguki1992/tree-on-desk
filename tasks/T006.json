@@ -44,7 +44,11 @@
     "P2-5: Main이 64KiB(UTF-8)를 넘는 클립보드를 편집 창으로 보내지 않고 쓰기도 거부한다. 입력란은 넘치는 입력을 자르지 않고 통째로 거부한다",
     "P2-6: 공유 JSON에는 계약에 있는 필드만 담는다",
     "P3: 클립보드 IPC는 편집 창의 최상위 프레임이 보낸 요청만 받는다",
-    "반영 후 재검증 / Linux Mint 22.3, Node v24.22.1, Electron 45.7.0, 격리된 Xvfb + metacity / 성공 / npm test 108개(추가 9개), typecheck·build, branch-guard 12개, 프리셋 E2E 52개(추가 13개), T005 E2E 73개와 23개, 작은 화면 16개, 개발 모드 5개 통과. 추가 항목: 위젯 창의 클립보드 거부, 응답을 1.2초 늦춘 붙여넣기 중 다른 조작과 연타, 읽기 실패 안내, 64KiB 초과 클립보드와 Ctrl+V, 프리셋 4개·겹친 ID 파일의 원본 보존과 삭제. 지연과 실패는 시험 중에만 Main inspector로 넣었다"
+    "반영 후 재검증 / Linux Mint 22.3, Node v24.22.1, Electron 45.7.0, 격리된 Xvfb + metacity / 성공 / npm test 108개(추가 9개), typecheck·build, branch-guard 12개, 프리셋 E2E 52개(추가 13개), T005 E2E 73개와 23개, 작은 화면 16개, 개발 모드 5개 통과. 추가 항목: 위젯 창의 클립보드 거부, 응답을 1.2초 늦춘 붙여넣기 중 다른 조작과 연타, 읽기 실패 안내, 64KiB 초과 클립보드와 Ctrl+V, 프리셋 4개·겹친 ID 파일의 원본 보존과 삭제. 지연과 실패는 시험 중에만 Main inspector로 넣었다",
+    "로컬 Codex 재검토(cc9cc32): https://github.com/yonguki1992/tree-on-desk/pull/13#issuecomment-7884024772. 기존 7건 중 6건 종결, 신규 P2-7과 선택적 P3 1건. 둘 다 반영",
+    "P2-7: 이 앱에 없는 장식의 허용 목록을 저장할 때마다 다시 계산하지 않고 시작할 때 복원한 상태에서 한 번 정해 앱을 끌 때까지 쓴다. 원본 프리셋을 지운 뒤에도 초안을 적용하고 다시 저장할 수 있고, 복원한 적 없는 ID는 계속 거부한다",
+    "P3(붙여넣기 취소 안내): 그사이 다른 공유 작업이 안내를 바꿨으면 취소 안내를 내지 않는다. E2E로 재현하다가 더 큰 원인을 찾아 함께 수정: 마우스를 누르는 순간 나온 취소 안내가 '입력한 JSON 불러오기' 버튼을 밀어 클릭이 사라지고 불러오기가 실행되지 않았다. 늦은 결과는 누르는 즉시 버리고 취소 안내는 클릭 처리가 끝난 뒤에 낸다",
+    "2차 반영 후 재검증 / Linux Mint 22.3, Node v24.22.1, Electron 45.7.0, 격리된 Xvfb + metacity / 성공 / npm test 110개(추가 2개), typecheck·build, branch-guard 12개, 프리셋 E2E 56개(추가 4개), T005 E2E 73개와 23개, 작은 화면 16개, 개발 모드 5개 통과. 추가한 E2E 중 P2-7과 마우스 불러오기 항목은 수정 전 cc9cc32에서 실패하는 것을 확인했다"
   ],
-  "handoff": "base=develop d980233. 프리셋과 공유 JSON은 EditorPage의 edit()으로 초안에 들어가고 적용 흐름은 T005와 같다. 개인 프리셋 저장은 ornaments를 바꾸지 않으므로 T005의 선택적 P3(외부 배치 동시 저장) 조건은 생기지 않는다. PR: https://github.com/yonguki1992/tree-on-desk/pull/13. 로컬 Codex의 cbc5b1e 지적 7건을 반영했고 새 head는 재검토 전이다. 다음 행동: 로컬 Codex 재검토와 CI 확인 뒤 review로 되돌린다."
+  "handoff": "base=develop d980233. 프리셋과 공유 JSON은 EditorPage의 edit()으로 초안에 들어가고 적용 흐름은 T005와 같다. 개인 프리셋 저장은 ornaments를 바꾸지 않으므로 T005의 선택적 P3(외부 배치 동시 저장) 조건은 생기지 않는다. PR: https://github.com/yonguki1992/tree-on-desk/pull/13. 로컬 Codex의 cc9cc32 재검토 지적(P2-7, P3)을 반영했고 새 head는 재검토 전이다. 다음 행동: 로컬 Codex 재검토와 CI 확인 뒤 review로 되돌린다."
 }
