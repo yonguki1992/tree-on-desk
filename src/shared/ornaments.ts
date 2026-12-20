@@ -27,7 +27,13 @@ export const ORNAMENTS: readonly Ornament[] = [
   { id: 'gift', name: '선물 상자', widthRatio: 0.14, width: 15, height: 15 },
   { id: 'ribbon_red', name: '빨간 리본', widthRatio: 0.14, width: 15, height: 13 },
   { id: 'snowflake', name: '눈꽃', widthRatio: 0.12, width: 13, height: 13 },
-  { id: 'pinecone', name: '솔방울', widthRatio: 0.11, width: 12, height: 15 }
+  { id: 'pinecone', name: '솔방울', widthRatio: 0.11, width: 12, height: 15 },
+  // 위 장식의 색만 바꾼 변형이다. 모양과 크기가 원본과 같다.
+  { id: 'gift_red', name: '빨간 선물 상자', widthRatio: 0.14, width: 15, height: 15 },
+  { id: 'gift_mint', name: '민트 선물 상자', widthRatio: 0.14, width: 15, height: 15 },
+  { id: 'ribbon_gold', name: '금색 리본', widthRatio: 0.14, width: 15, height: 13 },
+  { id: 'sock_green', name: '초록 양말', widthRatio: 0.12, width: 13, height: 16 },
+  { id: 'ball_white', name: '하얀 볼', widthRatio: 0.1, width: 11, height: 14 }
 ]
 
 export const isRegisteredOrnament = (ornamentId: string): boolean =>

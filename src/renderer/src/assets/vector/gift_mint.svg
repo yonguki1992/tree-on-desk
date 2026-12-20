@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 150 150">
+<title>민트 선물 상자</title>
+<defs><clipPath id="gift-mint-box"><rect x="10" y="66" width="130" height="84" rx="8"/></clipPath><clipPath id="gift-mint-lid"><rect x="0" y="42" width="150" height="34" rx="7"/></clipPath></defs>
+<g clip-path="url(#gift-mint-box)">
+<path fill="#6fd8c8" d="M10 60H140V150H10Z"/>
+<path fill="#48b3a8" d="M104 60H140V150H88Q104 120 104 60Z"/>
+<path fill="#3a978f" d="M10 60H140V84H10Z"/>
+<path fill="#de363a" d="M60 60H90V150H60Z"/>
+<path fill="#b72a31" d="M79 60H90V150H79ZM60 60H90V84H60Z"/>
+</g>
+<g clip-path="url(#gift-mint-lid)">
+<path fill="#a2eee2" d="M0 42H150V76H0Z"/>
+<path fill="#6dccc0" d="M112 42H150V76H104Z"/>
+<path fill="#ee5a55" d="M57 42H93V76H57Z"/>
+<path fill="#c52f35" d="M81 42H93V76H81Z"/>
+</g>
+<path fill="#de363a" fill-rule="evenodd" d="M75 44C66 12 46 -4 31 1C13 8 22 38 75 44ZM62 34C42 30 32 21 36 15C42 9 54 20 62 34Z"/>
+<path fill="#c52f35" fill-rule="evenodd" d="M75 44C84 12 104 -4 119 1C137 8 128 38 75 44ZM88 34C108 30 118 21 114 15C108 9 96 20 88 34Z"/>
+<rect x="63" y="28" width="24" height="20" rx="7" fill="#f3827a"/>
+</svg>

@@ -20,10 +20,10 @@ const place = (ornamentId: string, x: number, y: number, scale?: number) => ({
   scale
 })
 
-test('오너먼트 11종과 트리·전구 레이어가 두 테마의 파일과 1:1로 대응한다', () => {
+test('오너먼트 16종과 트리·전구 레이어가 두 테마의 파일과 1:1로 대응한다', () => {
   const names = [...ORNAMENTS.map(({ id }) => id), ...layers].sort()
-  assert.equal(ORNAMENTS.length, 11)
-  assert.equal(new Set(names).size, 17)
+  assert.equal(ORNAMENTS.length, 16)
+  assert.equal(new Set(names).size, 22)
   for (const [theme, ext] of [['pixel', 'png'], ['vector', 'svg']]) {
     const files = readdirSync(new URL(`${theme}/`, assets)).sort()
     assert.deepEqual(files, names.map((name) => `${name}.${ext}`))
@@ -38,6 +38,47 @@ test('제작 크기가 PNG 크기·SVG 종횡비와 같다', () => {
     const svg = readFileSync(new URL(`vector/${id}.svg`, assets), 'utf8')
     const [, w, h] = /viewBox="0 0 (\d+) (\d+)"/.exec(svg)!
     assert.equal(Number(w) * height, Number(h) * width, id)
+  }
+})
+
+test('처음 11종의 ID는 저장 파일과 공유 JSON이 쓰므로 그대로 남아 있다', () => {
+  assert.deepEqual(
+    ORNAMENTS.slice(0, 11).map(({ id }) => id),
+    ['star_gold', 'ball_red', 'ball_gold', 'ball_blue', 'bell', 'sock', 'candy_cane', 'gift', 'ribbon_red', 'snowflake', 'pinecone']
+  )
+})
+
+test('색 변형은 원본과 크기·벡터 도형이 같고 색과 이름만 다르다', () => {
+  const find = (id: string) => ORNAMENTS.find((ornament) => ornament.id === id)!
+  const shapeOf = (id: string) =>
+    readFileSync(new URL(`vector/${id}.svg`, assets), 'utf8')
+      .replace(/<title>.*<\/title>/, '')
+      .replaceAll(`${id.replace('_', '-')}-`, '')
+      .replace(/#[0-9a-f]{6}/g, '색')
+  for (const [id, original] of [
+    ['gift_red', 'gift'],
+    ['gift_mint', 'gift'],
+    ['ribbon_gold', 'ribbon_red'],
+    ['sock_green', 'sock'],
+    ['ball_white', 'ball_red']
+  ] as const) {
+    const { widthRatio, width, height } = find(original)
+    const variant = find(id)
+    assert.deepEqual([variant.widthRatio, variant.width, variant.height], [widthRatio, width, height])
+    assert.equal(shapeOf(id), shapeOf(original), id)
+  }
+})
+
+test('벡터 파일의 id는 서로 겹치지 않고 자기 파일 안의 id만 참조한다', () => {
+  const seen = new Set<string>()
+  for (const file of readdirSync(new URL('vector/', assets))) {
+    const svg = readFileSync(new URL(`vector/${file}`, assets), 'utf8')
+    const ids = [...svg.matchAll(/\bid="([^"]+)"/g)].map(([, id]) => id!)
+    for (const id of ids) {
+      assert.ok(!seen.has(id), `${file} ${id}`)
+      seen.add(id)
+    }
+    for (const [, id] of svg.matchAll(/url\(#([^)]+)\)/g)) assert.ok(ids.includes(id!), `${file} ${id}`)
   }
 })
 

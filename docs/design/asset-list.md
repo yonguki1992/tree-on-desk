@@ -1,6 +1,6 @@
 # 에셋 목록과 제작 규격
 
-[T003-A](../../tasks/T003-A.json)에서 정한 목록과 규격이다. [T003-B](../../tasks/T003-B.json)가 이 목록으로 전체 파일을 제작했다.
+[T003-A](../../tasks/T003-A.json)에서 정한 목록과 규격이다. [T003-B](../../tasks/T003-B.json)가 이 목록으로 전체 파일을 제작했고, [T006-A](../../tasks/T006-A.json)가 색 변형 5종을 추가했다.
 
 ## 결정 구분
 
@@ -10,6 +10,7 @@
 - [`samples/`](samples/)의 시안 전체. 픽셀 트리는 첫 시안에 대한 수정 의견을 반영해 70×90 논리 격자에 그리고 최근접 2배로 확대한 140×180 PNG(2×2px 도트)다.
 - 캔버스와 트리 기준 사각형
 - `pinecone`을 포함한 오너먼트 11종의 ID·너비 비율·중심점과 제작 크기·종횡비
+- 위 11종의 색만 바꾼 변형 5종(`gift_red`, `gift_mint`, `ribbon_gold`, `sock_green`, `ball_white`)의 ID와 색 방향(T006-A)
 - 꺼진 전구 베이스 1레이어와 켜진 전구 2레이어(A·B) × 2색상. 조명 패턴은 점등·전체 점멸·무작위 점멸·꺼짐 4종이며, 꺼진 순간에도 전선과 어두운 전구를 남긴다. 전구를 하나씩 따로 제어하는 안은 복잡도 때문에 채택하지 않았다(T003).
 - 전구 배치 v5 시안: 비대칭 사선 전선 4줄에 전구 21개(A 10, B 11). T003-B의 26개 배치를 대신한다(T003).
 - 트레이 아이콘 구성과 `resources/tray/` 경로
@@ -19,6 +20,7 @@
 **Claude Code 제작 세부(검토 대상)**
 
 - 시안이 없던 오너먼트 9종의 형태와 색, 트레이 아이콘 그림
+- 색 변형 5종의 정확한 색상값(T006-A)
 - T003-B에서 처음 만든 전구 26개 배치는 위 v5 시안으로 교체했다. 멀티컬러는 빨강·노랑·파랑·분홍·연두 다섯 색이다. 벡터 전구에만 반투명한 후광이 있다.
 
 ## 좌표 규격
@@ -61,7 +63,7 @@
 - 픽셀 전구와 전선은 본체 실루엣 안에 있다. 벡터는 가장자리 전구의 반투명 후광이 최대 약 1px, 전선 끝과 꺼진 전구 한 곳이 0.4px 이내로 밖에 걸친다(140×180 기준).
 - 쌓는 순서는 본체, 꺼진 전구, 켜진 전구, 오너먼트다.
 
-## 오너먼트 11종
+## 오너먼트 16종
 
 픽셀 파일은 `pixel/<ID>.png`, 벡터 파일은 `vector/<ID>.svg`다. 중심점은 모두 (0.5, 0.5)다. 제작 크기는 픽셀 PNG의 실제 크기이며, 벡터도 같은 종횡비의 viewBox를 써야 두 테마의 중심이 맞는다.
 
@@ -78,6 +80,21 @@
 | `ribbon_red` | 빨간 리본 | 14% | 15×13 | `pixel/ribbon_red.png` | `vector/ribbon_red.svg` |
 | `snowflake` | 눈꽃 | 12% | 13×13 | `pixel/snowflake.png` | `vector/snowflake.svg` |
 | `pinecone` | 솔방울 | 11% | 12×15 | `pixel/pinecone.png` | `vector/pinecone.svg` |
+| `gift_red` | 빨간 선물 상자 | 14% | 15×15 | `pixel/gift_red.png` | `vector/gift_red.svg` |
+| `gift_mint` | 민트 선물 상자 | 14% | 15×15 | `pixel/gift_mint.png` | `vector/gift_mint.svg` |
+| `ribbon_gold` | 금색 리본 | 14% | 15×13 | `pixel/ribbon_gold.png` | `vector/ribbon_gold.svg` |
+| `sock_green` | 초록 양말 | 12% | 13×16 | `pixel/sock_green.png` | `vector/sock_green.svg` |
+| `ball_white` | 하얀 볼 | 10% | 11×14 | `pixel/ball_white.png` | `vector/ball_white.svg` |
+
+마지막 5종은 색 변형이다. 도트와 벡터 도형은 원본과 같고 색만 다르다. 원본의 모양을 고치면 변형도 함께 고친다.
+
+| 변형 | 원본 | 색 |
+| --- | --- | --- |
+| `gift_red` | `gift` | 빨간 상자, 금색 리본 |
+| `gift_mint` | `gift` | 밝은 민트 상자, 빨간 리본 |
+| `ribbon_gold` | `ribbon_red` | 금색 |
+| `sock_green` | `sock` | 트리 잎보다 밝은 초록, 흰색 커프스와 앞코 |
+| `ball_white` | `ball_red` | 푸른 기가 도는 흰색, 차가운 음영, 금색 고리 |
 
 제작 너비는 `108 × 비율`을 정수로 반올림한 값이라 비율로 계산한 너비와 최대 0.5px 다르다.
 
@@ -101,7 +118,13 @@
 | [`review/composite-sizes.png`](review/composite-sizes.png) | 같은 장식 배치를 두 테마에 합성. 어두운·밝은 배경. 그림 안의 `sm`·`md`·`lg`는 T003-B 당시 크기(140·280·420px)이고 전구도 교체 전 배치다 |
 | [`review/app-sizes.png`](review/app-sizes.png) | T003 앱 화면 캡처. 같은 배치를 두 테마의 280·294·420·560px 창에 표시 |
 | [`review/lights.png`](review/lights.png) | T003 앱 화면 캡처. v5 전구의 OFF·A·B·A+B를 두 테마와 두 색상으로 표시 |
-| [`review/asset-sheet.png`](review/asset-sheet.png) | 오너먼트 11종, 트레이 아이콘 전체. 전구 A·B·A+B는 교체 전 배치다 |
+| [`review/asset-sheet.png`](review/asset-sheet.png) | T003-B의 오너먼트 11종, 트레이 아이콘 전체. 전구 A·B·A+B는 교체 전 배치다 |
+| [`review/variants.png`](review/variants.png) | 색 변형 5종과 원본 비교. 위 네 줄은 픽셀, 아래 네 줄은 벡터. 배경은 어두운색, 트리 잎색, 흰색, 밝은 회색이고 크기는 4배와 2배다 |
+| [`review/recommended-presets.png`](review/recommended-presets.png) | T006-A 앱 화면 캡처. 왼쪽부터 클래식 크리스마스, 겨울 눈꽃, 선물 가득. 위는 픽셀, 아래는 벡터 |
+
+![색 변형과 원본 비교](review/variants.png)
+
+![추천 프리셋 3종](review/recommended-presets.png)
 
 ![앱 화면의 전구 v5](review/lights.png)
 

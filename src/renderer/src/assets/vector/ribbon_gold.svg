@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="15" height="13" viewBox="0 0 150 130">
+<title>금색 리본</title>
+<path fill="#d9952f" d="M66 52L84 64L52 125Q49 131 43 127L32 117L17 119Q10 119 13 112Z"/>
+<path fill="#b8741f" d="M84 52L66 64L98 125Q101 131 107 127L118 117L133 119Q140 119 137 112Z"/>
+<path fill="#f3b942" d="M75 46C52 14 28 -2 12 0Q0 2 0 16V66Q0 80 12 81C30 82 54 72 75 50Z"/>
+<path fill="#d99530" d="M75 46C98 14 122 -2 138 0Q150 2 150 16V66Q150 80 138 81C120 82 96 72 75 50Z"/>
+<path fill="#b8741f" d="M68 44Q44 32 26 34Q40 42 34 58Q52 58 68 50Z"/>
+<path fill="#9a5c18" d="M82 44Q106 32 124 34Q110 42 116 58Q98 58 82 50Z"/>
+<path d="M14 26Q15 13 28 17" fill="none" stroke="#fff0b8" stroke-width="8" stroke-linecap="round"/>
+<rect x="59" y="27" width="32" height="40" rx="11" fill="#ffd56b"/>
+<path fill="#d9952f" d="M78 27H80A11 11 0 0 1 91 38V56A11 11 0 0 1 80 67H74Q82 48 78 27Z"/>
+</svg>
