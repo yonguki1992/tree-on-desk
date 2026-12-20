@@ -7,21 +7,24 @@ export const MAX_SHARE_BYTES = 64 * 1024
 export const MAX_SHARE_ORNAMENTS = 100
 export const MAX_SHARE_SCALE = 2
 
-type Placement = readonly [ornamentId: string, x: number, y: number, scale?: number]
+type Placement = readonly [ornamentId: string, x: number, y: number]
 
 const recommended = (id: string, name: string, placements: readonly Placement[]): TreePreset => ({
   id,
   name,
-  ornaments: placements.map(([ornamentId, x, y, scale = 1], index) => ({
+  ornaments: placements.map(([ornamentId, x, y], index) => ({
     instanceId: `${id}-${index + 1}`,
     ornamentId,
     x,
     y,
-    scale
+    scale: 1
   }))
 })
 
-/** 기본 제공 프리셋. 뒤에 적은 장식이 위에 그려진다. 개인 프리셋 개수에 넣지 않는다. */
+/**
+ * 기본 제공 프리셋. 뒤에 적은 장식이 위에 그려진다. 개인 프리셋 개수에 넣지 않는다.
+ * 꾸미기 창에서 같은 장식을 다시 놓을 수 있도록 모두 기본 크기로 둔다.
+ */
 export const RECOMMENDED_PRESETS: readonly TreePreset[] = [
   recommended('recommended-classic', '클래식 크리스마스', [
     ['ball_red', 0.43, 0.2],
@@ -38,7 +41,7 @@ export const RECOMMENDED_PRESETS: readonly TreePreset[] = [
     ['ribbon_red', 0.5, 0.68],
     ['ball_gold', 0.67, 0.71],
     ['ball_red', 0.84, 0.7],
-    ['star_gold', 0.5, 0.04, 1.2]
+    ['star_gold', 0.5, 0.04]
   ]),
   recommended('recommended-winter', '겨울 눈꽃', [
     ['snowflake', 0.42, 0.2],
@@ -48,14 +51,14 @@ export const RECOMMENDED_PRESETS: readonly TreePreset[] = [
     ['pinecone', 0.51, 0.38],
     ['snowflake', 0.26, 0.54],
     ['ball_blue', 0.42, 0.55],
-    ['snowflake', 0.58, 0.54, 1.2],
+    ['snowflake', 0.58, 0.54],
     ['ball_blue', 0.76, 0.56],
     ['ball_blue', 0.16, 0.7],
     ['pinecone', 0.32, 0.7],
     ['snowflake', 0.48, 0.7],
     ['pinecone', 0.66, 0.7],
     ['snowflake', 0.83, 0.69],
-    ['snowflake', 0.5, 0.04, 1.5]
+    ['snowflake', 0.5, 0.04]
   ]),
   recommended('recommended-gifts', '선물 가득', [
     ['ball_gold', 0.43, 0.21],
@@ -72,10 +75,10 @@ export const RECOMMENDED_PRESETS: readonly TreePreset[] = [
     ['ball_blue', 0.52, 0.69],
     ['candy_cane', 0.69, 0.69],
     ['ribbon_red', 0.84, 0.69],
-    ['gift', 0.14, 0.92, 1.4],
-    ['gift', 0.86, 0.92, 1.4],
+    ['gift', 0.11, 0.95],
+    ['gift', 0.89, 0.95],
     ['gift', 0.73, 0.95],
-    ['star_gold', 0.5, 0.04, 1.2]
+    ['star_gold', 0.5, 0.04]
   ])
 ]
 

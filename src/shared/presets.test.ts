@@ -122,6 +122,8 @@ test('추천 프리셋 3종은 공유 규칙을 지키고 서로 ID가 겹치지
   for (const recommended of RECOMMENDED_PRESETS) {
     assert.deepEqual(parseSharedPreset(serialize(recommended)), { ok: true, value: recommended })
     assert.deepEqual(withUniqueIds(recommended.ornaments), recommended.ornaments)
+    // 꾸미기 창에는 장식 크기 조절이 없어, 다르면 사용자가 같은 배치를 만들 수 없다.
+    assert.ok(recommended.ornaments.every(({ scale }) => scale === 1))
   }
   const used = new Set(
     RECOMMENDED_PRESETS.flatMap(({ ornaments }) => ornaments.map(({ ornamentId }) => ornamentId))
