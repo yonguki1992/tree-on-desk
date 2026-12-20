@@ -19,7 +19,7 @@ export interface TreeApi {
   stepWidth: (steps: number, atCursor: boolean) => void
 }
 
-/** 개인 프리셋. 결과는 저장까지 끝난 전체 상태이며 위젯의 배치는 바꾸지 않는다. */
+/** 개인 프리셋. 트리 꾸미기 창에서만 동작한다. 결과는 저장까지 끝난 전체 상태이며 위젯의 배치는 바꾸지 않는다. */
 export interface PresetApi {
   /** 새 ID로 저장한다. 이미 3개면 거부한다. */
   save: (name: string, ornaments: PlacedOrnament[]) => Promise<WidgetState>
@@ -37,7 +37,7 @@ export interface WindowApi {
   platform: string
   getVersion: () => Promise<string>
   getState: () => Promise<WidgetState>
-  /** 바뀐 필드만 보낸다. width는 위젯 창만 바꿀 수 있다. 저장까지 끝난 전체 상태를 돌려준다. */
+  /** 위젯과 트리 꾸미기 창에서만 동작한다. 바뀐 필드만 보낸다. width는 위젯 창만 바꿀 수 있다. 저장까지 끝난 전체 상태를 돌려준다. */
   updateState: (patch: RendererStatePatch) => Promise<WidgetState>
   /** 확정된 상태를 받는다. 돌려준 함수를 부르면 구독을 끝낸다. */
   onStateChanged: (listener: (state: WidgetState) => void) => () => void

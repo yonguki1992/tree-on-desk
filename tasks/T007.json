@@ -1,7 +1,7 @@
 {
   "id": "T007",
   "title": "최초 실행 온보딩",
-  "status": "review",
+  "status": "in_progress",
   "owner": "claude",
   "branch": "feat/T007-onboarding",
   "dependsOn": [
@@ -10,7 +10,8 @@
   "scope": [
     "src/main/windows.ts",
     "src/main/index.ts",
-    "src/main/onboardingWindow.ts와 테스트",
+    "src/main/onboardingController.ts와 테스트",
+    "src/main/ipc.ts, src/main/treeController.ts와 테스트, src/shared/types.ts, src/preload/api.d.ts(사용법 기록과 프리셋 변경 권한)",
     "src/shared/onboarding.ts와 테스트",
     "src/renderer/src/App.tsx",
     "src/renderer/src/pages/OnboardingPage.tsx, onboarding.css",
@@ -31,7 +32,14 @@
     "주 모니터 변경: 실행 중인 앱에 모의 작업 영역과 display-added 이벤트를 주어 창이 옮겨 가는 것을 확인. 실제 모니터 2대가 아니다",
     "화면 캡처 육안 확인: 카드 3장, docs/design/review/onboarding.png",
     "미실행: 배율이 서로 다른 실제 모니터 2대(완료 조건 1번의 일부). Xvfb에서는 Electron이 모니터를 1대로만 인식해 만들지 못했다",
-    "미실행: Windows·macOS 실기와 실제 터치 화면(장비 없음), 개발 모드, 기존 트리 꾸미기·프리셋 E2E 회귀, lint(저장소에 스크립트와 설정이 없음)"
+    "미실행: Windows·macOS 실기와 실제 터치 화면(장비 없음), 개발 모드, 기존 트리 꾸미기·프리셋 E2E 회귀, lint(저장소에 스크립트와 설정이 없음)",
+    "로컬 Codex 검토(b6b3cda): https://github.com/yonguki1992/tree-on-desk/pull/15#issuecomment-7885527595. P0·P1 없음, P2 5건, 수정 후 재검토 권고. 위 기록은 b6b3cda까지의 결과이고 아래는 P2 반영 후의 결과다",
+    "P2 반영 4건: 위젯이 표시되는 시점에 hasSeenOnboarding을 다시 확인, 작은 작업 영역에서 여백·그림을 줄이고 글을 세로로 스크롤, 로드 실패·화면 프로세스 종료 때 원인을 기록하고 본 것으로 저장하지 않은 채 창을 없애 메뉴로 다시 열 수 있게 함, Renderer의 hasSeenOnboarding 변경 거부와 사용법 창의 상태·프리셋 변경 거부",
+    "npm test / Linux Mint 22.3, Node v24.22.1 / 성공 / 128개 통과. 사용법 창 테스트를 11개로 늘림: 표시 지연과 메뉴 종료 순서, 중복 창, 저장 실패 후 재시도, 앱 종료, 로드 실패, 화면 프로세스 종료. Renderer의 기록 변경 거부는 treeController 테스트에 추가",
+    "npm run typecheck, npm run build, node --test scripts/branch-guard.test.mjs(12개) / 같은 환경 / 성공",
+    "빌드된 앱 E2E / 격리된 Xvfb + metacity, Electron 45.7.0 / 성공 / 기존 54개 재통과, 추가 48개 통과. 위젯 표시를 7초 늦춘 상태에서 트레이로 열고 닫기, 없는 파일 로드, 화면 프로세스 SIGKILL, IPC 거부, 작업 영역 853x480·640x360·480x300·400x240·320x240에서 카드 3장의 글 끝까지 접근과 버튼 위치, 휠·터치 세로 스크롤과 가로 스와이프의 구분, 스크롤바 끌기, Tab 이동. 작은 작업 영역은 앱이 읽는 주 모니터 값을 바꿔 만들었다",
+    "기존 기능 회귀 E2E / 같은 환경 / 성공 / 트리 꾸미기 73개, 프리셋 57개 통과",
+    "미실행(P2 5번): 배율이 서로 다른 실제 모니터 2대에서의 범위, 주 모니터 변경, 연결 해제. 현재 장비에 해당 모니터 구성이 없고 Xvfb로도 만들 수 없다. 완료 조건 1번의 이 부분은 충족을 확인하지 못했다"
   ],
-  "handoff": "base=develop 1ac5dee. PR: https://github.com/yonguki1992/tree-on-desk/pull/15. 앱을 종료해서 닫힌 경우에는 hasSeenOnboarding을 저장하지 않는다. 배율이 다른 다중 모니터와 Windows·macOS 실기는 T008에서 확인이 필요하다. 다음 행동: 로컬 Codex가 PR을 검토하고 용욱님이 병합 여부를 결정한다."
+  "handoff": "base=develop 1ac5dee. PR: https://github.com/yonguki1992/tree-on-desk/pull/15. 마지막으로 검토받은 head는 b6b3cda이고 P2 반영 커밋은 재검토 전이다. 앱을 종료하거나 화면이 고장 나서 닫힌 경우에는 hasSeenOnboarding을 저장하지 않는다. 용욱님 판단 필요: 배율이 다른 실제 모니터 확인을 T007에서 마칠지 T008로 옮길지. 옮기면 T008 완료 조건에 사용법 창의 작업 영역 범위·혼합 배율·주 모니터 변경·연결 해제를 추가하자고 제안한다(T008 카드는 아직 고치지 않음). 다음 행동: 로컬 Codex 재검토 후 review로 되돌린다."
 }

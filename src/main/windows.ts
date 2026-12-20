@@ -2,7 +2,6 @@ import { join } from 'node:path'
 import { app, BrowserWindow, dialog, screen } from 'electron'
 import type { BrowserWindowConstructorOptions, WebFrameMain } from 'electron'
 import type { WidgetState } from '../shared/types.ts'
-import { manageOnboardingWindow } from './onboardingWindow.ts'
 import { clampToWorkArea, fitSize, positionBeside, type Rect, treeWindowSize } from './position.ts'
 
 type Route = '/' | '/editor' | '/onboarding'
@@ -75,6 +74,7 @@ function singleton<Args extends unknown[]>(
 
 let quitting = false
 app.once('before-quit', () => (quitting = true))
+export const isQuitting = (): boolean => quitting
 
 /**
  * 편집 창은 적용하지 않은 변경이 있으면 beforeunload로 닫기를 막는다. 이때 확인을 받고 닫는다.
@@ -154,16 +154,11 @@ export const openEditorWindow = singleton(
   }
 )
 
-/** 사용자가 사용법 창을 닫으면 onSeen을 부른다. 다 보기 전에 앱을 끝내면 부르지 않아 다음에 다시 보인다. */
-export const openOnboardingWindow = singleton((onSeen: () => void) => {
-  const win = createWindow('/onboarding', {
+export function createOnboardingWindow(): BrowserWindow {
+  return createWindow('/onboarding', {
     ...OVERLAY,
     ...screen.getPrimaryDisplay().workArea,
     title: '사용법',
     alwaysOnTop: true
   })
-  manageOnboardingWindow(win, screen, () => {
-    if (!quitting) onSeen()
-  })
-  return win
-})
+}

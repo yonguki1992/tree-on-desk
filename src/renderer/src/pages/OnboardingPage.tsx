@@ -77,6 +77,9 @@ export default function OnboardingPage(): React.JSX.Element {
 
   const startDrag = (event: PointerEvent): void => {
     if (dragRef.current || event.button !== 0) return
+    // 화면이 작아 글에 세로 스크롤바가 생기면 스크롤바를 끄는 동작은 넘기기로 보지 않는다.
+    const slide = event.target instanceof Element ? event.target.closest('article') : null
+    if (slide && event.clientX >= slide.getBoundingClientRect().left + slide.clientWidth) return
     dragRef.current = { pointerId: event.pointerId, startX: event.clientX }
     event.currentTarget.setPointerCapture(event.pointerId)
     setDx(0)
@@ -123,7 +126,7 @@ export default function OnboardingPage(): React.JSX.Element {
             }}
           >
             {SLIDES.map(({ title, lines, picture }, slide) => (
-              <article key={title} aria-hidden={slide !== index}>
+              <article key={title} inert={slide !== index}>
                 <div className="guide-picture" aria-hidden="true">
                   {picture}
                 </div>

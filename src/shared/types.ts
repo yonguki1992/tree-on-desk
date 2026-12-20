@@ -44,8 +44,8 @@ export interface Point {
   y: number
 }
 
-/** Renderer가 바꿀 수 있는 필드. 창 위치는 실제 창을 옮기는 Main만 기록한다. */
-export type RendererStatePatch = Partial<Omit<WidgetState, 'position'>>
+/** Renderer가 바꿀 수 있는 필드. 창 위치와 사용법을 봤다는 기록은 실제 창을 다루는 Main만 바꾼다. */
+export type RendererStatePatch = Partial<Omit<WidgetState, 'position' | 'hasSeenOnboarding'>>
 
 export interface ViewSize {
   width: number
