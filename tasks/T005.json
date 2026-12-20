@@ -1,7 +1,7 @@
 {
   "id": "T005",
   "title": "트리 꾸미기 편집과 적용",
-  "status": "review",
+  "status": "done",
   "owner": "claude",
   "branch": "feat/T005-ornament-editor",
   "dependsOn": [
