@@ -2,7 +2,7 @@ import { join } from 'node:path'
 import { app, BrowserWindow, dialog, screen } from 'electron'
 import type { BrowserWindowConstructorOptions } from 'electron'
 import type { WidgetState } from '../shared/types.ts'
-import { clampToWorkArea, treeWindowSize } from './position.ts'
+import { clampToWorkArea, positionBeside, type Rect, treeWindowSize } from './position.ts'
 
 type Route = '/' | '/editor' | '/onboarding'
 
@@ -56,16 +56,18 @@ export function createTreeWindow(state: WidgetState): BrowserWindow {
 }
 
 /** 이미 열려 있으면 새로 만들지 않고 앞으로 가져온다. */
-function singleton(create: () => BrowserWindow): () => void {
+function singleton<Args extends unknown[]>(
+  create: (...args: Args) => BrowserWindow
+): (...args: Args) => void {
   let win: BrowserWindow | null = null
-  return () => {
+  return (...args) => {
     if (win) {
       if (win.isMinimized()) win.restore()
       win.show()
       win.focus()
       return
     }
-    win = create()
+    win = create(...args)
     win.once('closed', () => (win = null))
   }
 }
@@ -104,18 +106,30 @@ function confirmUnappliedClose(win: BrowserWindow): void {
   })
 }
 
-export const openEditorWindow = singleton(() => {
-  const win = createWindow('/editor', {
-    width: 960,
-    height: 720,
-    minWidth: 720,
-    minHeight: 560,
-    title: '트리 꾸미기',
-    backgroundColor: '#1c2a2b'
-  })
-  confirmUnappliedClose(win)
-  return win
-})
+const EDITOR_SIZE = { width: 960, height: 720 }
+
+/**
+ * 처음 열 때만 위젯 옆에 놓는다. 위젯이 없으면 OS 기본 위치로 연다.
+ * 닫기는 확인창에서 취소할 수 있으므로 창이 실제로 닫힌 뒤(closed)에 닫혔다고 알린다.
+ */
+export const openEditorWindow = singleton(
+  (widget: Rect | undefined, onOpenChange: (open: boolean) => void) => {
+    const position =
+      widget && positionBeside(widget, EDITOR_SIZE, screen.getDisplayMatching(widget).workArea)
+    const win = createWindow('/editor', {
+      ...EDITOR_SIZE,
+      ...position,
+      minWidth: 720,
+      minHeight: 560,
+      title: '트리 꾸미기',
+      backgroundColor: '#1c2a2b'
+    })
+    confirmUnappliedClose(win)
+    onOpenChange(true)
+    win.once('closed', () => onOpenChange(false))
+    return win
+  }
+)
 
 export const openOnboardingWindow = singleton(() =>
   createWindow('/onboarding', {

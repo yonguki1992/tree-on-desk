@@ -23,6 +23,28 @@ export function clampToWorkArea(window: Rect, workArea: Rect): { x: number; y: n
   }
 }
 
+/** 위젯과 편집 창 사이 간격(px) */
+const BESIDE_GAP = 16
+
+/**
+ * 창을 위젯의 왼쪽과 오른쪽 중 더 넓은 쪽에 세로 중심을 맞춰 놓는다.
+ * 자리가 모자라면 작업 영역 안으로 옮기며, 이때는 위젯과 겹칠 수 있다.
+ */
+export function positionBeside(
+  widget: Rect,
+  size: { width: number; height: number },
+  workArea: Rect
+): Point {
+  const leftRoom = widget.x - workArea.x
+  const rightRoom = workArea.x + workArea.width - (widget.x + widget.width)
+  const x =
+    rightRoom >= leftRoom
+      ? widget.x + widget.width + BESIDE_GAP
+      : widget.x - BESIDE_GAP - size.width
+  const y = Math.round(widget.y + (widget.height - size.height) / 2)
+  return clampToWorkArea({ x, y, ...size }, workArea)
+}
+
 /** 크기를 바꿔도 포인터가 그림의 같은 지점을 가리키도록 창 위치를 정한다. */
 export function zoomPosition(window: Rect, width: number, cursor: Point): Point {
   const ratio = width / window.width
