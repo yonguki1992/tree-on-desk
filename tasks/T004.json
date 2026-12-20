@@ -1,7 +1,7 @@
 {
   "id": "T004",
   "title": "클릭 투과·드래그와 공통 메뉴",
-  "status": "review",
+  "status": "done",
   "owner": "claude",
   "branch": "feat/T004-interaction-menu",
   "dependsOn": [
