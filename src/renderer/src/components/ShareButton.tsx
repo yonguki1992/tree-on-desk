@@ -6,6 +6,9 @@ import PanelMessage from './PanelMessage'
 import { usePanelMessage } from './usePanelMessage'
 import './share.css'
 
+/** 다른 조작이 없어도 안내를 이만큼만 띄운다. */
+const MESSAGE_MS = 3000
+
 interface Props {
   name: string
   ornaments: PlacedOrnament[]
@@ -35,6 +38,13 @@ export default function ShareButton({ name, ornaments, disabled }: Props): React
       for (const type of types) window.removeEventListener(type, clear, true)
     }
   }, [messages])
+
+  // 안내가 바뀌거나 지워지면 타이머도 정리해 이전 타이머가 새 안내를 일찍 지우지 않게 한다.
+  useEffect(() => {
+    if (message === null) return
+    const timer = setTimeout(() => messages.show(null), MESSAGE_MS)
+    return () => clearTimeout(timer)
+  }, [message, messages])
 
   const copy = async (): Promise<void> => {
     const shared = serializePreset({ id: crypto.randomUUID(), name, ornaments })
