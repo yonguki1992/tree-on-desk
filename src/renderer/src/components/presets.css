@@ -26,6 +26,8 @@
   gap: 16px;
   min-height: 0;
   overflow-y: auto;
+  scrollbar-color: #4c6667 transparent;
+  scrollbar-width: thin;
 }
 
 .presets section {
