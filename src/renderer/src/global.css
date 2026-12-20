@@ -40,16 +40,6 @@ body,
   }
 }
 
-.placeholder {
-  display: grid;
-  height: 100%;
-  place-content: center;
-  justify-items: center;
-  font-family: system-ui, sans-serif;
-  color: #fff;
-  background: rgb(0 0 0 / 60%);
-}
-
 .editor {
   display: grid;
   grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) 280px;

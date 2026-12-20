@@ -1,9 +1,9 @@
 {
   "id": "T007",
   "title": "최초 실행 온보딩",
-  "status": "todo",
+  "status": "in_progress",
   "owner": "claude",
-  "branch": "",
+  "branch": "feat/T007-onboarding",
   "dependsOn": [
     "T004"
   ],

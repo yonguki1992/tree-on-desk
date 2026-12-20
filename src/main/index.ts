@@ -2,7 +2,7 @@ import { join } from 'node:path'
 import { app, screen } from 'electron'
 import ElectronStore from 'electron-store'
 import { broadcastState, registerIpc } from './ipc.ts'
-import { createWidgetStore, preserveSavedFile } from './store.ts'
+import { createWidgetStore, logFailure, preserveSavedFile } from './store.ts'
 import { type CommonMenu, createCommonMenu, setApplicationMenu } from './trayAndMenu.ts'
 import { createTreeController } from './treeController.ts'
 import { createTreeWindow, isEditorFrame, openEditorWindow, openOnboardingWindow } from './windows.ts'
@@ -33,6 +33,11 @@ function start(): void {
     platform: process.platform
   })
 
+  const openOnboarding = (): void =>
+    openOnboardingWindow(() => {
+      if (!store.get().hasSeenOnboarding) logFailure(() => tree.update({ hasSeenOnboarding: true }))
+    })
+
   void app.whenReady().then(() => {
     // macOS는 skipTaskbar만으로 Dock 아이콘이 숨겨지지 않는다.
     if (process.platform === 'darwin') app.dock?.hide()
@@ -40,12 +45,14 @@ function start(): void {
     const commonMenu = createCommonMenu(store.get, {
       update: tree.update,
       openEditor: () => openEditorWindow(tree.window()?.getBounds(), tree.setEditorOpen),
-      openOnboarding: openOnboardingWindow,
+      openOnboarding,
       quit: () => app.quit()
     })
     menu = commonMenu
     registerIpc(store, tree, commonMenu.popup, isEditorFrame)
     openTree()
+    // 위젯이 나중에 표시되면 사용법 창의 포커스와 맨 앞 자리를 빼앗으므로 위젯이 보인 뒤에 연다.
+    if (!store.get().hasSeenOnboarding) tree.window()?.once('show', openOnboarding)
     app.on('activate', openTree)
   })
 

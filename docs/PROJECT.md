@@ -10,8 +10,9 @@
 
 | 경로 | 책임 |
 | --- | --- |
-| `src/main/index.ts` | 앱 수명주기와 단일 실행. 저장소·위젯 창·메뉴·IPC를 연결 |
+| `src/main/index.ts` | 앱 수명주기와 단일 실행. 저장소·위젯 창·메뉴·IPC를 연결. 사용법을 본 적이 없으면 위젯이 보인 뒤 사용법 창을 열고, 닫으면 `hasSeenOnboarding`을 저장 |
 | `src/main/windows.ts` | 위젯·트리 꾸미기(`#/editor`)·사용법(`#/onboarding`) 창 생성. 트리 꾸미기와 사용법은 하나씩만 연다. 트리 꾸미기는 처음 열 때 위젯 옆에 놓고, 작업 영역이 작으면 창을 줄여 전체가 보이게 한다. 적용하지 않은 변경이 있는 트리 꾸미기 창은 확인을 받고 닫으며 앱 종료는 막지 않는다 |
+| `src/main/onboardingWindow.ts` | 사용법 창이 열린 동안 주 모니터의 작업 영역을 덮게 유지(배율·모니터 구성 변경 대응)하고 닫힘을 알림 |
 | `src/main/treeController.ts` | 위젯 창의 크기·드래그·위치 저장·클릭 투과. Windows·macOS는 포인터 판정에 따라 마우스 무시를 켜고 끄고, Linux는 창 모양(`setShape`)을 트리 윤곽으로 자른다. 트리 꾸미기 창이 열린 동안에는 저장값을 두고 위젯의 항상 위만 잠시 푼다 |
 | `src/main/menuTemplate.ts`, `src/main/trayAndMenu.ts` | 트리 우클릭과 트레이가 함께 쓰는 메뉴 항목, 트레이 아이콘과 앱 메뉴 |
 | `src/main/store.ts` | 위젯 상태의 단일 기준. 변경을 검증해 합치고 `electron-store` 파일에 저장. 읽을 수 없는 파일은 `config.json.broken-<시각>`으로, 개인 프리셋이 3개를 넘는 파일은 `config.json.presets-<내용 해시>`로 원본을 보존. 이 앱에 없는 장식은 시작할 때 저장 파일에 있던 것만 앱을 끌 때까지 허용 |
@@ -24,13 +25,14 @@
 | `src/shared/ornamentEdit.ts`, `src/shared/ornamentDraft.ts` | 편집 화면의 좌표 변환·이동·삭제 판정과 배치 목록 계산. `ornamentDraft.ts`는 초안과 저장된 배치의 전환 |
 | `src/shared/presets.ts` | 추천 프리셋 3종, 공유 JSON을 만들고 읽을 때의 검증과 안전 상한 |
 | `src/shared/uniqueIds.ts`, `src/shared/interruptible.ts` | 겹친 ID 나누기, 기다리는 동안 새 입력이 있으면 늦은 결과를 버리는 처리 |
+| `src/shared/onboarding.ts` | 사용법 카드의 범위 제한과 스와이프 판정 |
 | `src/shared/lights.ts` | 무작위 점멸의 다음 조합과 간격 계산 |
 | `src/shared/hitTest.ts`, `src/shared/widthInput.ts` | 불투명 영역 판정과 창 모양 사각형, 창 모양의 재계산 시점(`shapeSync`), 휠·단축키를 크기 단계로 바꾸는 계산 |
 | `src/preload/index.ts`, `src/preload/api.d.ts` | contextBridge로 허용된 호출만 `window.api`에 노출하고 그 타입을 정의 |
 | `src/renderer/` | React 단일 번들. 창 종류는 해시 라우트(`#/`, `#/editor`, `#/onboarding`)로 구분 |
 | `src/renderer/src/pages/WidgetPage.tsx`, `useTreeInteraction.ts` | 위젯 화면. 상태를 구독(`useWidgetState.ts`, 편집 화면과 공용)해 TreeCanvas에 전달하고, 트리 위의 드래그·우클릭·크기 입력을 Main에 전달 |
 | `src/renderer/src/pages/EditorPage.tsx`, `useOrnamentDrag.ts` | 트리 꾸미기 화면. 초안을 창 안에만 두고 적용할 때만 `updateState({ ornaments })`로 저장. 새 장식 배치와 기존 장식 이동을 같은 끌기로 처리 |
-| `src/renderer/src/pages/PlaceholderPage.tsx` | 사용법(T007) 창의 자리표시자 |
+| `src/renderer/src/pages/OnboardingPage.tsx`, `onboarding.css` | 사용법 화면. 어두운 배경 위 3장 카드를 스와이프·좌우 키·점으로 넘긴다. 그림은 `TreeCanvas`와 추천 프리셋을 다시 쓰고, 종료는 창을 닫기만 하며 기록은 Main이 한다 |
 | `src/renderer/src/components/` | props만으로 그리는 공용 트리(`TreeCanvas`), 조명(`LightLayer`), 장식 팔레트(`OrnamentPalette`), 프리셋과 공유 패널(`PresetPanel`, `SharePanel`), 본체·장식의 클릭 영역과 Linux 창 모양(`hitMask`), 테마별 에셋 주소 |
 | `electron.vite.config.ts`, `tsconfig*.json` | 빌드 설정과 Node(main·preload)/Web(renderer) 타입 검사 범위 |
 
@@ -42,7 +44,7 @@ Node 22.12.0 이상(Electron 45 요구, `package.json` engines)에서 저장소 
 npm ci              # 의존성 설치(lockfile 기준)
 npm run dev         # 개발 모드: renderer dev server + Electron TreeWindow 실행
 npm run typecheck   # main·preload·renderer 타입 검사
-npm test            # 상태 저장·위젯 창·메뉴·장식 좌표·편집·프리셋·입력 단위 테스트(node:test)
+npm test            # 상태 저장·위젯 창·메뉴·장식 좌표·편집·프리셋·입력·사용법 단위 테스트(node:test)
 npm run build       # 타입 검사 후 out/ 에 main·preload·renderer 번들 생성
 npm run preview     # 빌드 결과로 앱 실행
 ```
