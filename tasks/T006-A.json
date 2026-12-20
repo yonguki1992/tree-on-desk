@@ -1,7 +1,7 @@
 {
   "id": "T006-A",
   "title": "오너먼트 팔레트 스왑 확장과 추천 프리셋 다듬기",
-  "status": "in_progress",
+  "status": "review",
   "owner": "claude",
   "branch": "feat/T006-A-ornament-variants",
   "dependsOn": [
@@ -32,5 +32,5 @@
     "합의 메모에 없던 구현 세부: 새 장식은 팔레트 끝에 붙임. 16종이 되면서 '선물 상자' 이름이 단어 중간에서 줄바꿈되고 기본 창에서도 스크롤이 생겨, 이름은 단어 단위로 줄을 바꾸고 패널의 흰 스크롤바를 얇고 어두운 색으로 바꿈. '선물 가득'의 바닥 선물 상자를 3개에서 4개로 늘림",
     "미실행: lint(저장소에 스크립트와 설정이 없음), Windows·macOS 실기, OS 배율 125%·150%. 이번 장비는 Linux, 배율 100%"
   ],
-  "handoff": "base=develop efa3ff7. 새 장식이 든 공유 JSON은 이 변경이 없는 이전 버전에서 '이 앱에 없는 장식'이라는 안내와 함께 거부된다. 이전 버전의 JSON과 저장 파일은 그대로 읽는다."
+  "handoff": "base=develop efa3ff7. 새 장식이 든 공유 JSON은 이 변경이 없는 이전 버전에서 '이 앱에 없는 장식'이라는 안내와 함께 거부된다. 이전 버전의 JSON과 저장 파일은 그대로 읽는다. PR: https://github.com/yonguki1992/tree-on-desk/pull/14. 독립 검토 전이다. 다음 행동: 로컬 Codex가 PR을 검토한다."
 }
