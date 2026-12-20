@@ -1,10 +1,11 @@
-import { type MouseEvent, type SubmitEvent, useRef, useState } from 'react'
+import { type MouseEvent, type SubmitEvent, useLayoutEffect, useRef, useState } from 'react'
 import { withUniqueIds } from '../../../shared/ornamentEdit'
 import { RECOMMENDED_PRESETS } from '../../../shared/presets'
 import type { PlacedOrnament, TreePreset } from '../../../shared/types'
 import { MAX_CUSTOM_PRESETS, MAX_PRESET_NAME_LENGTH } from '../../../shared/widgetState'
 import PanelMessage, { type Message } from './PanelMessage'
 import SharePanel from './SharePanel'
+import { usePanelMessage } from './usePanelMessage'
 import './presets.css'
 
 /** 삭제는 되돌릴 수 없으므로 이보다 빠르게 이어 누른 클릭으로는 확인 단계를 넘기지 않는다. */
@@ -32,8 +33,13 @@ export default function PresetPanel({
   /** 마지막으로 불러오거나 저장한 프리셋 이름. 이름을 입력하지 않고 복사할 때 쓴다. */
   const [title, setTitle] = useState('나의 트리')
   const [deleting, setDeleting] = useState<string | null>(null)
-  const [message, setMessage] = useState<Message | null>(null)
+  const [message, messages] = usePanelMessage(hidden)
   const full = customPresets.length >= MAX_CUSTOM_PRESETS
+
+  // 탭을 떠나면 삭제 확인을 취소한다. 입력하던 이름은 남겨 둔다.
+  useLayoutEffect(() => {
+    if (hidden) setDeleting(null)
+  }, [hidden])
 
   const load = (preset: TreePreset): void => {
     onLoad(withUniqueIds(preset.ornaments))
@@ -44,12 +50,13 @@ export default function PresetPanel({
     if (busyRef.current) return
     busyRef.current = true
     setBusy(true)
-    setMessage(null)
+    messages.show(null)
+    const pending = messages.begin()
     try {
-      setMessage(await action())
+      pending.show(await action())
     } catch (error) {
       console.error(failure, error)
-      setMessage({ text: failure, failed: true })
+      pending.show({ text: failure, failed: true })
     } finally {
       busyRef.current = false
       setBusy(false)
@@ -140,7 +147,12 @@ export default function PresetPanel({
         )}
         <PanelMessage message={message} />
       </section>
-      <SharePanel name={name.trim() || title} ornaments={ornaments} onImport={load} />
+      <SharePanel
+        hidden={hidden}
+        name={name.trim() || title}
+        ornaments={ornaments}
+        onImport={load}
+      />
     </div>
   )
 }
