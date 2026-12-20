@@ -1,7 +1,7 @@
 {
   "id": "T006-C",
   "title": "공유 아이콘 버튼과 프리셋 불러오기 간소화",
-  "status": "in_progress",
+  "status": "review",
   "owner": "claude",
   "branch": "feat/T006-C-share-two-track",
   "dependsOn": [
@@ -56,7 +56,8 @@
     "용욱님 요청(agy가 herdr로 전달): 공유 안내는 3초 자동 닫기만 남기고, 다른 조작과 배치·이름 변경으로 닫는 처리를 제거. 이에 따라 22ecf8e 검토의 P2-1(대기 중 조작 시 늦은 안내 무효화) 동작도 의도적으로 되돌림. 위의 즉시 닫기 기록은 119aef4까지의 동작이다",
     "즉시 닫기 제거 후 npm run typecheck, npm test(130개, 신규 없음), npm run build, node --test scripts/branch-guard.test.mjs(12개) / Linux Mint 22.3, Node v24.22.1 / 성공",
     "즉시 닫기 제거 후 E2E / 격리된 Xvfb 1920x1080 + metacity, Electron 45.7.0 / 성공 / 자동 닫기 13개(성공·실패 안내 약 3000ms, 다시 누르면 새 안내부터 3초, 클릭·키·배치·탭·프리셋·이름 변경에도 유지, 이전 타이머가 새 안내를 지우지 않음), 공유 54개, 오른쪽 위 장식 13개, 작은 화면 6개 통과",
-    "즉시 닫기 제거 후 미실행: 910x512 작은 화면과 프리셋·트리 꾸미기 회귀 E2E(안내를 닫는 코드만 제거해 생략), Windows·macOS 실기(장비 없음), 화면 낭독기, lint(저장소에 스크립트와 설정이 없음)"
+    "즉시 닫기 제거 후 미실행: 910x512 작은 화면과 프리셋·트리 꾸미기 회귀 E2E(안내를 닫는 코드만 제거해 생략), Windows·macOS 실기(장비 없음), 화면 낭독기, lint(저장소에 스크립트와 설정이 없음)",
+    "로컬 Codex 최종 재검토(f6ee31990bbb095dbffd2f02b6980752fa5d49e0): https://github.com/yonguki1992/tree-on-desk/pull/17#issuecomment-7893273231. 신규 P0~P3 없음, 이전 P2-1은 요구사항 변경으로 종결, P2-2 해결 유지, 권고는 검토 완료·사용자 판단 대기. npm test 130개, typecheck, branch-guard 12개를 독립 실행했고 build와 E2E는 독립 재실행하지 않음. f6ee319의 CI 성공"
   ],
-  "handoff": "base=develop a6f6f41. PR: https://github.com/yonguki1992/tree-on-desk/pull/17. 마지막으로 검토받은 head는 119aef4이고 그 뒤에 즉시 닫기를 제거한 head는 재검토 전이다. 클립보드 쓰기에 실패하면 JSON을 직접 복사할 방법은 없고 다시 시도하라고 안내한다. 남은 위험: '내 프리셋'의 저장·삭제 안내는 불러오기 영역보다 위에 있어, 저장을 기다리는 동안 누른 버튼은 밀릴 수 있다(기존 동작, 범위 밖). 다음 행동: 로컬 Codex가 새 head를 재검토한다."
+  "handoff": "base=develop a6f6f41. PR: https://github.com/yonguki1992/tree-on-desk/pull/17. 마지막으로 검토받은 head는 f6ee319이고 이후 커밋은 이 카드의 review 복귀 기록만 담는다. 클립보드 쓰기에 실패하면 JSON을 직접 복사할 방법은 없고 다시 시도하라고 안내한다. 남은 위험: '내 프리셋'의 저장·삭제 안내는 불러오기 영역보다 위에 있어, 저장을 기다리는 동안 누른 버튼은 밀릴 수 있다(기존 동작, 범위 밖). 다음 행동: 용욱님이 PR 병합 여부를 결정한다."
 }
