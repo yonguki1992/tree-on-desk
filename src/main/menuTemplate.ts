@@ -79,7 +79,7 @@ export function menuTemplate(
       click: () => actions.update({ locked: !state.locked })
     },
     { type: 'separator' },
-    { label: '오꾸', click: actions.openEditor },
+    { label: '트리 꾸미기', click: actions.openEditor },
     { label: '사용법 다시 보기', click: actions.openOnboarding },
     { type: 'separator' },
     { label: '종료', click: actions.quit }

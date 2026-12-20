@@ -23,7 +23,7 @@ const NOTICES = {
 export default function EditorPage(): React.JSX.Element | null {
   const state = useWidgetState()
   useEffect(() => {
-    document.title = '오꾸'
+    document.title = '트리 꾸미기'
   }, [])
   return state && <Editor state={state} />
 }

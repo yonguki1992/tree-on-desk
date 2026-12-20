@@ -89,7 +89,7 @@ function confirmUnappliedClose(win: BrowserWindow): void {
     void dialog
       .showMessageBox(win, {
         type: 'question',
-        title: '오꾸',
+        title: '트리 꾸미기',
         message: '적용하지 않은 변경이 있습니다.',
         detail: '지금 닫으면 바꾼 배치가 사라집니다.',
         buttons: ['계속 꾸미기', '적용하지 않고 닫기'],
@@ -110,7 +110,7 @@ export const openEditorWindow = singleton(() => {
     height: 720,
     minWidth: 720,
     minHeight: 560,
-    title: '오꾸',
+    title: '트리 꾸미기',
     backgroundColor: '#1c2a2b'
   })
   confirmUnappliedClose(win)
