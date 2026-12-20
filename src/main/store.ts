@@ -6,7 +6,8 @@ import {
   assertStatePatch,
   isRecord,
   MAX_CUSTOM_PRESETS,
-  restoreWidgetState
+  restoreWidgetState,
+  unregisteredIds
 } from '../shared/widgetState.ts'
 
 /** electron-store에서 쓰는 부분. `store`에 대입하면 파일에 동기적으로 저장한다. */
@@ -74,11 +75,13 @@ export function createWidgetStore(
   onChange: (state: WidgetState) => void
 ): WidgetStore {
   let state = restoreWidgetState(storage.store)
+  // 편집 창의 초안은 이미 지운 프리셋의 장식을 담고 있을 수 있어 복원한 때의 목록을 끝까지 쓴다.
+  const keptIds = unregisteredIds(state)
   return {
     get: () => state,
     update(patch) {
       assertStatePatch(patch)
-      assertKnownOrnaments(patch, state)
+      assertKnownOrnaments(patch, keptIds)
       const next = { ...state, ...patch }
       storage.store = { ...next }
       state = next

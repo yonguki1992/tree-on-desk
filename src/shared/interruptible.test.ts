@@ -19,15 +19,37 @@ test('입력이 없으면 결과와 오류를 그대로 전한다', async () => 
 })
 
 test('기다리는 동안 입력이 있으면 늦은 결과와 오류를 버린다', async () => {
-  for (const type of ['pointerdown', 'pointerup', 'click', 'keydown']) {
+  for (const type of ['pointerup', 'pointercancel', 'click', 'keydown']) {
     for (const settle of ['resolve', 'reject'] as const) {
       const target = new EventTarget()
       const pending = deferred()
       const result = unlessInterrupted(target, pending.promise)
       target.dispatchEvent(new Event(type))
-      assert.equal(await result, null)
       pending[settle]('늦은 결과')
+      assert.equal(await result, null)
     }
+  }
+})
+
+test('누르는 동안 온 결과는 버리고, 취소는 클릭 처리가 끝난 뒤에 알린다', async () => {
+  for (const settle of ['resolve', 'reject'] as const) {
+    const target = new EventTarget()
+    const pending = deferred()
+    const events: string[] = []
+    const result = unlessInterrupted(target, pending.promise).then((value) => {
+      events.push('취소')
+      return value
+    })
+    target.addEventListener('click', () => events.push('클릭'))
+    target.dispatchEvent(new Event('pointerdown'))
+    pending[settle]('늦은 결과')
+    await new Promise((resolve) => setTimeout(resolve, 5))
+    assert.deepEqual(events, [])
+    target.dispatchEvent(new Event('pointerup'))
+    await Promise.resolve()
+    target.dispatchEvent(new Event('click'))
+    assert.equal(await result, null)
+    assert.deepEqual(events, ['클릭', '취소'])
   }
 })
 

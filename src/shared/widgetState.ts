@@ -112,16 +112,18 @@ const ornamentIds = ({ ornaments = [], customPresets = [] }: Partial<WidgetState
     placed.map(({ ornamentId }) => ornamentId)
   )
 
-/**
- * 이 앱에 없는 장식을 새로 들이지 않는다. 다른 버전이 저장해 이미 상태에 있던 장식 ID는
- * 지우지 않고 유지하므로, 그 장식이 섞인 배치도 계속 적용하고 저장할 수 있다.
- */
-export function assertKnownOrnaments(patch: Partial<WidgetState>, current: WidgetState): void {
-  const unknown = ornamentIds(patch).filter((id) => !isRegisteredOrnament(id))
-  if (unknown.length === 0) return
-  const kept = new Set(ornamentIds(current))
-  const added = unknown.find((id) => !kept.has(id))
-  if (added !== undefined) throw new TypeError(`등록되지 않은 장식: ${added}`)
+/** 다른 버전이 저장해 이미 상태에 있던, 이 앱에 없는 장식 ID */
+export const unregisteredIds = (state: Partial<WidgetState>): Set<string> =>
+  new Set(ornamentIds(state).filter((id) => !isRegisteredOrnament(id)))
+
+/** 이 앱에 없는 장식을 새로 들이지 않는다. kept에 있는 ID만 예외로 받는다. */
+export function assertKnownOrnaments(
+  patch: Partial<WidgetState>,
+  kept: ReadonlySet<string>
+): void {
+  for (const id of unregisteredIds(patch)) {
+    if (!kept.has(id)) throw new TypeError(`등록되지 않은 장식: ${id}`)
+  }
 }
 
 /** 이전 버전이 저장한 조명·크기 값을 현재 계약으로 옮긴다. */

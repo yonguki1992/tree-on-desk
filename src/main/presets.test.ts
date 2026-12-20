@@ -2,6 +2,11 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { PlacedOrnament, WidgetState } from '../shared/types.ts'
 import { deletePreset, savePreset } from './presets.ts'
+import {
+  currentLayout,
+  draftReducer,
+  initDraft
+} from '../shared/ornamentDraft.ts'
 import { createWidgetStore } from './store.ts'
 
 const star: PlacedOrnament = { instanceId: 'i-1', ornamentId: 'star_gold', x: 0, y: 1 }
@@ -144,5 +149,31 @@ test('이 앱에 없는 장식은 새로 받지 않고, 이미 저장돼 있던 
     savePreset(store, '이름', [future, star])
     assert.deepEqual(store.get().customPresets.at(-1)!.ornaments, [future, star])
     assert.throws(() => store.update({ ornaments: [{ ...future, ornamentId: 'other' }] }), TypeError)
+  }
+})
+
+test('이 앱에 없는 장식이 든 프리셋을 불러온 뒤 원본을 지워도 초안을 적용하고 다시 저장한다', () => {
+  const future = { ...star, instanceId: 'f', ornamentId: 'future' }
+  const initial = { customPresets: [{ id: 'old', name: '옛 트리', ornaments: [future, bell] }] }
+  for (const finish of ['apply', 'save'] as const) {
+    const { store, reopen } = setup(initial)
+    const draft = draftReducer(initDraft(store.get().ornaments), {
+      type: 'edit',
+      ornaments: [...store.get().customPresets[0]!.ornaments, star]
+    })
+    deletePreset(store, 'old')
+    assert.deepEqual(store.get().customPresets, [])
+    const expected = [future, bell, star]
+    if (finish === 'apply') {
+      store.update({ ornaments: currentLayout(draft) })
+      assert.deepEqual(reopen().ornaments, expected)
+    } else {
+      savePreset(store, '새 트리', currentLayout(draft))
+      assert.deepEqual(reopen().customPresets[0]!.ornaments, expected)
+    }
+    // 복원한 적 없는 ID는 계속 거부한다.
+    const added = { ...future, ornamentId: 'brand_new' }
+    assert.throws(() => store.update({ ornaments: [future, added] }), /brand_new/)
+    assert.throws(() => savePreset(store, '이름', [added]), /brand_new/)
   }
 })
