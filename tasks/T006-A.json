@@ -1,7 +1,7 @@
 {
   "id": "T006-A",
   "title": "오너먼트 팔레트 스왑 확장과 추천 프리셋 다듬기",
-  "status": "in_progress",
+  "status": "review",
   "owner": "claude",
   "branch": "feat/T006-A-ornament-variants",
   "dependsOn": [
@@ -34,7 +34,8 @@
     "로컬 Codex 검토(5e39438): PR #14 댓글. 신규 지적과 회귀 없음",
     "용욱님 피드백(5e39438 이후, agy 전달): 추천 프리셋 3종에서 전구를 가리는 장식의 위치를 조금씩 옮긴다. 좌표만 조정하고 규칙·문서 제약·단위 테스트는 추가하지 않는다",
     "좌표 조정: 장식 49개 중 39개를 옮겼다. 전구를 가리던 37개와, 옮긴 장식과의 간격을 맞춘 2개다. 이동은 축마다 0.10 이하이며 장식 종류·개수·순서와 scale 1은 그대로다. 검수 이미지 recommended-presets.png를 새 캡처로 교체",
-    "좌표 조정 후 확인 / Linux Mint 22.3, Node v24.22.1, Electron 45.7.0, 격리된 Xvfb + metacity / 성공 / 두 테마의 전구 켜짐 상태 앱 화면 캡처 6장에서 전구 21개가 모두 보이고 배치가 자연스러운지 육안 확인. npm test 113개, typecheck·build, branch-guard 12개, 새 장식 E2E 12개, 프리셋 E2E 57개 통과. T005·작은 화면·개발 모드 시나리오는 추천 배치 좌표만 바뀌어 다시 실행하지 않음"
+    "좌표 조정 후 확인 / Linux Mint 22.3, Node v24.22.1, Electron 45.7.0, 격리된 Xvfb + metacity / 성공 / 두 테마의 전구 켜짐 상태 앱 화면 캡처 6장에서 전구 21개가 모두 보이고 배치가 자연스러운지 육안 확인. npm test 113개, typecheck·build, branch-guard 12개, 새 장식 E2E 12개, 프리셋 E2E 57개 통과. T005·작은 화면·개발 모드 시나리오는 추천 배치 좌표만 바뀌어 다시 실행하지 않음",
+    "로컬 Codex 재검토(ad2c22a): https://github.com/yonguki1992/tree-on-desk/pull/14#issuecomment-7885229289. 추천 프리셋 좌표만 바뀌고 규칙·문서 제약·테스트 추가가 없음을 확인, 전구가 잘 드러남, 신규 지적과 회귀 없음, review 복귀 권고. npm test 113개와 typecheck 독립 실행 성공, ad2c22a의 CI 성공"
   ],
-  "handoff": "base=develop efa3ff7. 새 장식이 든 공유 JSON은 이 변경이 없는 이전 버전에서 '이 앱에 없는 장식'이라는 안내와 함께 거부된다. 이전 버전의 JSON과 저장 파일은 그대로 읽는다. PR: https://github.com/yonguki1992/tree-on-desk/pull/14. 마지막으로 검토받은 head는 5e39438이다. 이후 용욱님 피드백으로 추천 프리셋 좌표를 조정했고 이 변경은 재검토 전이다. 다음 행동: 로컬 Codex 재검토와 CI 확인 뒤 review로 되돌린다."
+  "handoff": "base=develop efa3ff7. 새 장식이 든 공유 JSON은 이 변경이 없는 이전 버전에서 '이 앱에 없는 장식'이라는 안내와 함께 거부된다. 이전 버전의 JSON과 저장 파일은 그대로 읽는다. PR: https://github.com/yonguki1992/tree-on-desk/pull/14. 마지막으로 검토받은 head는 ad2c22a이고 로컬 Codex의 신규 지적은 없다. 이후 커밋은 이 카드의 review 복귀 기록만 담는다. 다음 행동: 용욱님이 PR 병합 여부를 결정한다."
 }
