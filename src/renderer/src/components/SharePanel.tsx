@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { unlessInterrupted } from '../../../shared/interruptible'
 import {
   isWithinShareLimit,
@@ -8,23 +8,26 @@ import {
   trimPresetName
 } from '../../../shared/presets'
 import type { PlacedOrnament, TreePreset } from '../../../shared/types'
-import PanelMessage, { type Message } from './PanelMessage'
+import PanelMessage from './PanelMessage'
+import { usePanelMessage } from './usePanelMessage'
 
 interface Props {
+  hidden: boolean
   name: string
   ornaments: PlacedOrnament[]
   onImport: (preset: TreePreset) => void
 }
 
 /** 클립보드를 쓸 수 없어도 입력란에서 직접 복사하고 붙여넣을 수 있다. */
-export default function SharePanel({ name, ornaments, onImport }: Props): React.JSX.Element {
+export default function SharePanel({
+  hidden,
+  name,
+  ornaments,
+  onImport
+}: Props): React.JSX.Element {
   const [text, setText] = useState('')
-  const [message, setMessage] = useState<Message | null>(null)
-  const shownRef = useRef(0)
-  const show = (next: Message | null): void => {
-    shownRef.current += 1
-    setMessage(next)
-  }
+  const [message, messages] = usePanelMessage(hidden)
+  const { show } = messages
 
   const refuse = (reason: string): void =>
     show({ text: `${reason} 지금 배치는 그대로입니다.`, failed: true })
@@ -45,17 +48,18 @@ export default function SharePanel({ name, ornaments, onImport }: Props): React.
       return
     }
     setText(shared.value)
+    const pending = messages.begin()
     try {
       await window.api.clipboard.writeText(shared.value)
-      show({ text: '지금 배치를 클립보드에 복사했습니다.', failed: false })
+      pending.show({ text: '지금 배치를 클립보드에 복사했습니다.', failed: false })
     } catch (error) {
       console.error('클립보드에 복사하지 못했습니다.', error)
-      show({ text: '클립보드를 쓸 수 없습니다. 아래 내용을 직접 복사해 주세요.', failed: true })
+      pending.show({ text: '클립보드를 쓸 수 없습니다. 아래 내용을 직접 복사해 주세요.', failed: true })
     }
   }
   const paste = async (): Promise<void> => {
     show(null)
-    const shown = shownRef.current
+    const pending = messages.begin()
     let result: { text: string | null } | null
     try {
       // 클립보드 응답이 늦는 동안 다른 조작을 했으면 그 결과를 덮지 않는다.
@@ -65,13 +69,13 @@ export default function SharePanel({ name, ornaments, onImport }: Props): React.
       )
     } catch (error) {
       console.error('클립보드를 읽지 못했습니다.', error)
-      show({ text: '클립보드를 읽을 수 없습니다. 아래에 직접 붙여넣어 주세요.', failed: true })
+      pending.show({ text: '클립보드를 읽을 수 없습니다. 아래에 직접 붙여넣어 주세요.', failed: true })
       return
     }
-    if (result === null) {
-      // 그사이 새로 불러오거나 복사했으면 그 안내를 남긴다.
-      if (shownRef.current === shown) refuse('다른 조작을 해서 붙여넣기를 취소했습니다.')
-    } else if (result.text === null) refuse(TOO_LARGE_REASON)
+    // 그사이 다른 작업을 시작했거나 탭을 떠났으면 불러오지도 안내하지도 않는다.
+    if (!pending.isLatest()) return
+    if (result === null) refuse('다른 조작을 해서 붙여넣기를 취소했습니다.')
+    else if (result.text === null) refuse(TOO_LARGE_REASON)
     else {
       setText(result.text)
       importText(result.text)

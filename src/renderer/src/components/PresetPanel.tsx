@@ -1,10 +1,12 @@
-import { type MouseEvent, type SubmitEvent, useRef, useState } from 'react'
+import { type MouseEvent, type SubmitEvent, useLayoutEffect, useRef, useState } from 'react'
+import { createLatest } from '../../../shared/latest'
 import { withUniqueIds } from '../../../shared/ornamentEdit'
 import { RECOMMENDED_PRESETS } from '../../../shared/presets'
 import type { PlacedOrnament, TreePreset } from '../../../shared/types'
 import { MAX_CUSTOM_PRESETS, MAX_PRESET_NAME_LENGTH } from '../../../shared/widgetState'
 import PanelMessage, { type Message } from './PanelMessage'
 import SharePanel from './SharePanel'
+import { usePanelMessage } from './usePanelMessage'
 import './presets.css'
 
 /** 삭제는 되돌릴 수 없으므로 이보다 빠르게 이어 누른 클릭으로는 확인 단계를 넘기지 않는다. */
@@ -31,12 +33,21 @@ export default function PresetPanel({
   const [name, setName] = useState('')
   /** 마지막으로 불러오거나 저장한 프리셋 이름. 이름을 입력하지 않고 복사할 때 쓴다. */
   const [title, setTitle] = useState('나의 트리')
+  /** 저장을 기다리는 동안 다른 프리셋을 불러오거나 이름을 고치면 늦은 저장 결과가 그 값을 덮지 않게 한다. */
+  const [touchTitle] = useState(() => createLatest())
+  const [touchName] = useState(() => createLatest())
   const [deleting, setDeleting] = useState<string | null>(null)
-  const [message, setMessage] = useState<Message | null>(null)
+  const [message, messages] = usePanelMessage(hidden)
   const full = customPresets.length >= MAX_CUSTOM_PRESETS
+
+  // 탭을 떠나면 삭제 확인을 취소한다. 입력하던 이름은 남겨 둔다.
+  useLayoutEffect(() => {
+    if (hidden) setDeleting(null)
+  }, [hidden])
 
   const load = (preset: TreePreset): void => {
     onLoad(withUniqueIds(preset.ornaments))
+    touchTitle()
     setTitle(preset.name)
   }
   /** 저장·삭제는 한 번에 하나만 요청한다. */
@@ -44,12 +55,13 @@ export default function PresetPanel({
     if (busyRef.current) return
     busyRef.current = true
     setBusy(true)
-    setMessage(null)
+    messages.show(null)
+    const pending = messages.begin()
     try {
-      setMessage(await action())
+      pending.show(await action())
     } catch (error) {
       console.error(failure, error)
-      setMessage({ text: failure, failed: true })
+      pending.show({ text: failure, failed: true })
     } finally {
       busyRef.current = false
       setBusy(false)
@@ -60,10 +72,12 @@ export default function PresetPanel({
     const saving = name.trim()
     if (saving === '' || full) return
     void request(async () => {
+      const isTitleLatest = touchTitle()
+      const isNameLatest = touchName()
       await window.api.presets.save(saving, ornaments)
       // 저장한 뒤 한 번 더 눌러도 같은 프리셋이 또 생기지 않게 비운다.
-      setName((current) => (current === name ? '' : current))
-      setTitle(saving)
+      if (isNameLatest()) setName('')
+      if (isTitleLatest()) setTitle(saving)
       return { text: `'${saving}'을(를) 저장했습니다.`, failed: false }
     }, '프리셋을 저장하지 못했습니다. 다시 시도해 주세요.')
   }
@@ -108,7 +122,10 @@ export default function PresetPanel({
             placeholder="프리셋 이름"
             maxLength={MAX_PRESET_NAME_LENGTH}
             value={name}
-            onChange={(event) => setName(event.target.value)}
+            onChange={(event) => {
+              touchName()
+              setName(event.target.value)
+            }}
           />
           <button type="submit" disabled={busy || full || name.trim() === ''}>
             저장
@@ -140,7 +157,12 @@ export default function PresetPanel({
         )}
         <PanelMessage message={message} />
       </section>
-      <SharePanel name={name.trim() || title} ornaments={ornaments} onImport={load} />
+      <SharePanel
+        hidden={hidden}
+        name={name.trim() || title}
+        ornaments={ornaments}
+        onImport={load}
+      />
     </div>
   )
 }

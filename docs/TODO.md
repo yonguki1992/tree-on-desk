@@ -18,6 +18,7 @@
 5. [T005 트리 꾸미기 편집과 적용](../tasks/T005.json)
 6. [T006 추천·개인 프리셋과 JSON 공유](../tasks/T006.json)
    - [T006-A 오너먼트 팔레트 스왑 확장과 추천 프리셋 다듬기](../tasks/T006-A.json)
+   - [T006-B 프리셋·공유 탭 전환 시 안내 메시지 초기화](../tasks/T006-B.json)
 7. [T007 최초 실행 온보딩](../tasks/T007.json)
 8. [T008 배포 패키징과 Windows·macOS·Linux 인수 검증](../tasks/T008.json)
 

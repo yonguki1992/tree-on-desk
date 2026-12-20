@@ -24,7 +24,7 @@
 | `src/shared/ornaments.ts` | 오너먼트 16종 목록과 상대 좌표를 캔버스 좌표로 바꾸는 계산 |
 | `src/shared/ornamentEdit.ts`, `src/shared/ornamentDraft.ts` | 편집 화면의 좌표 변환·이동·삭제 판정과 배치 목록 계산. `ornamentDraft.ts`는 초안과 저장된 배치의 전환 |
 | `src/shared/presets.ts` | 추천 프리셋 3종, 공유 JSON을 만들고 읽을 때의 검증과 안전 상한 |
-| `src/shared/uniqueIds.ts`, `src/shared/interruptible.ts` | 겹친 ID 나누기, 기다리는 동안 새 입력이 있으면 늦은 결과를 버리는 처리 |
+| `src/shared/uniqueIds.ts`, `src/shared/interruptible.ts`, `src/shared/latest.ts`, `src/shared/messageSlot.ts` | 겹친 ID 나누기, 기다리는 동안 새 입력이 있으면 늦은 결과를 버리는 처리, 더 새로운 작업이 있었는지 판정, 가장 최근 작업의 안내만 남기는 처리 |
 | `src/shared/onboarding.ts` | 사용법 카드의 범위 제한과 스와이프 판정 |
 | `src/shared/lights.ts` | 무작위 점멸의 다음 조합과 간격 계산 |
 | `src/shared/hitTest.ts`, `src/shared/widthInput.ts` | 불투명 영역 판정과 창 모양 사각형, 창 모양의 재계산 시점(`shapeSync`), 휠·단축키를 크기 단계로 바꾸는 계산 |
