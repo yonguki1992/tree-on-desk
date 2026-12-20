@@ -6,7 +6,8 @@ import { join } from 'node:path'
 
 /**
  * 사용자가 화면 방식을 넘기면 그 값을 쓴다. Chromium은 `--ozone-platform=값`만 읽으므로
- * `--ozone-platform 값`(공백으로 나눈 형태)은 등호 형태로 바꿔 넘긴다. 값이 없으면 시작하지 않고 알린다.
+ * `--ozone-platform 값`(공백으로 나눈 형태)은 등호 형태로 바꿔 넘긴다. 값이 없거나 다음 인자가 다른 옵션이나 `--`처럼
+ * `-`로 시작하면 값이 빠진 것으로 보고, 그 인자를 값으로 가져가지 않고 시작하지 않은 채 알린다.
  * `--` 뒤는 앱 인자이므로 건드리지 않는다.
  */
 export const launcherScript = (binary) => `#!/bin/sh
@@ -32,6 +33,7 @@ while [ "$n" -gt 0 ]; do
       ;;
     --ozone-platform | -ozone-platform)
       [ "$n" -gt 0 ] && [ -n "$1" ] || fail
+      case "$1" in -*) fail ;; esac
       chosen=1
       set -- "$@" "--ozone-platform=$1"
       shift

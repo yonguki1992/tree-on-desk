@@ -60,7 +60,16 @@ shell('공백으로 나눈 화면 방식은 Chromium이 읽는 등호 형태로 
 })
 
 shell('화면 방식 값이 없으면 실행하지 않고 알린다', () => {
-  for (const args of [['--ozone-platform'], ['--ozone-platform', ''], ['--ozone-platform='], ['--a', '-ozone-platform']]) {
+  for (const args of [
+    ['--ozone-platform'],
+    ['--ozone-platform', ''],
+    ['--ozone-platform='],
+    ['--a', '-ozone-platform'],
+    ['--ozone-platform', '--disable-gpu'],
+    ['-ozone-platform', '-v'],
+    ['--ozone-platform', '--'],
+    ['--ozone-platform', '--', 'x11']
+  ]) {
     const result = run(...args)
     assert.equal(result.status, 2, JSON.stringify(args))
     assert.deepEqual(result.args, [])

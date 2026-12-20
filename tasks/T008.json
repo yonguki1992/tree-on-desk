@@ -40,7 +40,11 @@
     "반영 후 npm run typecheck, npm test(130개), node --test scripts/branch-guard.test.mjs scripts/after-pack-linux.test.mjs(18개, 런처 6개) / Linux Mint 22.3, Node v24.22.1 / 성공",
     "반영 후 npm run package:linux로 AppImage 재생성 / 성공. 런처 인자 E2E(같은 격리 Xvfb 환경) 4개 통과: --ozone-platform x11, -ozone-platform x11, --ozone-platform=x11로 실행되고 실제 바이너리에는 --ozone-platform=x11 한 번만 전달, 값 없는 --ozone-platform은 종료 코드 2와 안내. 같은 시험을 e75bb02의 AppImage에 돌리면 3개 실패(Chromium FATAL Invalid ozone platform, 종료 코드 -5)",
     "반영 후 AppImage 인수 E2E 35개, 배율 150% E2E 4개 다시 통과",
-    "반영 후에도 미실행 항목은 위와 같다"
+    "반영 후에도 미실행 항목은 위와 같다",
+    "로컬 Codex 재검토(265ccdfc7705187f67812b12d7f5c004199e1a03): https://github.com/yonguki1992/tree-on-desk/pull/18#issuecomment-7893908205. 이전 P2의 정상 입력과 P3 2건 해결 확인, 값이 빠진 --ozone-platform 뒤에 다른 옵션이나 --가 오면 그것을 값으로 가져가 시작에 실패하는 P2 1건",
+    "P2 반영: 공백으로 나눈 --ozone-platform의 다음 인자가 비었거나 -로 시작하면 값이 빠진 것으로 보고 종료 코드 2와 안내. 런처 테스트의 값 누락 사례에 --disable-gpu, -v, --, -- x11이 이어지는 경우 추가",
+    "반영 후 node --test scripts/after-pack-linux.test.mjs scripts/branch-guard.test.mjs(18개), npm run typecheck, npm test(130개) / 성공",
+    "반영 후 AppImage 재생성과 런처 인자 E2E 8개 통과(정상 3개, 값 누락 5개: --ozone-platform 단독, --ozone-platform --disable-gpu, -ozone-platform --no-sandbox, --ozone-platform --, --ozone-platform -- x11). 같은 시험을 265ccdf의 AppImage에 돌리면 새 4개가 실패(Chromium FATAL Invalid ozone platform, 종료 코드 -5). AppImage 인수 E2E 35개 다시 통과"
   ],
-  "handoff": "base=develop 8d3e10b. PR: https://github.com/yonguki1992/tree-on-desk/pull/18. 구현과 Linux AppImage 로컬 검증까지 마쳤다. 완료 조건 중 Windows·macOS 실기, 실제 Wayland 세션, 배율이 다른 실제 모니터 2대, 트랙패드는 열려 있다. Release 워크플로는 PR에서 돌지 않으며 병합 뒤 수동 실행이나 v0.1.0 태그로 처음 확인한다. macOS는 ad-hoc 서명이라 Gatekeeper 경고가 나고 Windows는 SmartScreen 경고가 난다. Windows에서 관리자 권한 창이 활성인 동안 클릭 투과 복귀가 일시적으로 멈추는 것은 받아들인 제한이다(T004). 마지막으로 검토받은 head는 e75bb02이고, 지적 3건을 반영한 head는 재검토 전이다. 다음 행동: 로컬 Codex가 새 head를 재검토한다."
+  "handoff": "base=develop 8d3e10b. PR: https://github.com/yonguki1992/tree-on-desk/pull/18. 구현과 Linux AppImage 로컬 검증까지 마쳤다. 완료 조건 중 Windows·macOS 실기, 실제 Wayland 세션, 배율이 다른 실제 모니터 2대, 트랙패드는 열려 있다. Release 워크플로는 PR에서 돌지 않으며 병합 뒤 수동 실행이나 v0.1.0 태그로 처음 확인한다. macOS는 ad-hoc 서명이라 Gatekeeper 경고가 나고 Windows는 SmartScreen 경고가 난다. Windows에서 관리자 권한 창이 활성인 동안 클릭 투과 복귀가 일시적으로 멈추는 것은 받아들인 제한이다(T004). 마지막으로 검토받은 head는 265ccdf이고, 남은 P2를 반영한 head는 재검토 전이다. 다음 행동: 로컬 Codex가 새 head를 재검토한다."
 }
