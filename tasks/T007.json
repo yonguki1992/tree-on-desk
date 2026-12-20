@@ -1,7 +1,7 @@
 {
   "id": "T007",
   "title": "최초 실행 온보딩",
-  "status": "in_progress",
+  "status": "review",
   "owner": "claude",
   "branch": "feat/T007-onboarding",
   "dependsOn": [
@@ -10,9 +10,12 @@
   "scope": [
     "src/main/windows.ts",
     "src/main/index.ts",
+    "src/main/onboardingWindow.ts와 테스트",
+    "src/shared/onboarding.ts와 테스트",
     "src/renderer/src/App.tsx",
-    "src/renderer/src/pages/OnboardingPage.tsx",
-    "가이드 스타일",
+    "src/renderer/src/pages/OnboardingPage.tsx, onboarding.css",
+    "src/renderer/src/pages/PlaceholderPage.tsx 삭제와 global.css의 관련 스타일 제거",
+    "docs/PROJECT.md 모듈 표, docs/design/review/onboarding.png",
     "tasks/T007.json 및 해당 작업 인계 기록"
   ],
   "acceptance": [
@@ -20,6 +23,15 @@
     "이동·잠금 → 우클릭·트리 꾸미기·조명·테마 → 프리셋 공유의 세 장을 스와이프·좌우 키로 탐색하고 점 3개로 현재 위치를 표시한다.",
     "시작하기·상단 건너뛰기·ESC 각각 종료 후 hasSeenOnboarding이 저장된다. 재실행 때 자동 표시되지 않고 양쪽 컨텍스트 메뉴에서 다시 열 수 있다."
   ],
-  "evidence": [],
-  "handoff": "T004의 #/onboarding 진입점을 연결한다. 공유 경로가 겹치면 앞 카드의 반영을 확인한다."
+  "evidence": [
+    "npm test / Linux Mint 22.3, Node v24.22.1 / 성공 / 120개 통과. 추가 7개: 카드 범위, 스와이프 판정, 끄는 동안의 이동, 작업 영역 맞춤, 배율·모니터 변경 대응, 닫힘 알림과 구독 해제",
+    "npm run typecheck, npm run build, node --test scripts/branch-guard.test.mjs(12개) / 같은 환경 / 성공",
+    "빌드된 앱 E2E / 격리된 Xvfb 1920x1080 + metacity 합성 모드, Electron 45.7.0, XTEST 마우스·키보드와 트레이 DBus 메뉴 / 성공 / 54개 통과. 작업 영역을 덮는 범위, 흰 바탕이 60% 어두워짐, 카드 중앙, 포커스, 항상 위 위젯보다 앞, 마우스·에뮬레이션 터치 스와이프, 좌우 키, 점, 시작하기·건너뛰기·ESC 종료와 저장, 재실행 미표시, 트리·트레이 메뉴로 다시 열기, 창 하나 유지, 보는 중 앱 종료, 저장 실패",
+    "작업 영역·배율 E2E(위 54개에 포함) / 성공 / 패널이 생기고 사라질 때와 원점이 (100,30)인 작업 영역에 맞춤. 배율 125%·150%·250%에서 전체를 덮고 카드와 글이 잘리지 않음",
+    "주 모니터 변경: 실행 중인 앱에 모의 작업 영역과 display-added 이벤트를 주어 창이 옮겨 가는 것을 확인. 실제 모니터 2대가 아니다",
+    "화면 캡처 육안 확인: 카드 3장, docs/design/review/onboarding.png",
+    "미실행: 배율이 서로 다른 실제 모니터 2대(완료 조건 1번의 일부). Xvfb에서는 Electron이 모니터를 1대로만 인식해 만들지 못했다",
+    "미실행: Windows·macOS 실기와 실제 터치 화면(장비 없음), 개발 모드, 기존 트리 꾸미기·프리셋 E2E 회귀, lint(저장소에 스크립트와 설정이 없음)"
+  ],
+  "handoff": "base=develop 1ac5dee. PR: https://github.com/yonguki1992/tree-on-desk/pull/15. 앱을 종료해서 닫힌 경우에는 hasSeenOnboarding을 저장하지 않는다. 배율이 다른 다중 모니터와 Windows·macOS 실기는 T008에서 확인이 필요하다. 다음 행동: 로컬 Codex가 PR을 검토하고 용욱님이 병합 여부를 결정한다."
 }
