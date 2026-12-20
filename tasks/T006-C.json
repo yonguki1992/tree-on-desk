@@ -1,7 +1,7 @@
 {
   "id": "T006-C",
   "title": "공유 아이콘 버튼과 프리셋 불러오기 간소화",
-  "status": "review",
+  "status": "done",
   "owner": "claude",
   "branch": "feat/T006-C-share-two-track",
   "dependsOn": [
