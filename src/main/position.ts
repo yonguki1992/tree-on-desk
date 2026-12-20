@@ -8,9 +8,20 @@ export interface Rect {
   height: number
 }
 
-export const treeWindowSize = (width: number): { width: number; height: number } => ({
+interface Size {
+  width: number
+  height: number
+}
+
+export const treeWindowSize = (width: number): Size => ({
   width,
   height: widgetHeight(width)
+})
+
+/** 작업 영역보다 큰 창을 작업 영역 크기로 줄인다. 아래쪽 버튼이 화면 밖으로 나가지 않게 한다. */
+export const fitSize = (size: Size, workArea: Size): Size => ({
+  width: Math.min(size.width, workArea.width),
+  height: Math.min(size.height, workArea.height)
 })
 
 /** 창 전체가 작업 영역 안에 들어오도록 위치를 옮긴다. 영역이 창보다 작으면 왼쪽 위에 맞춘다. */
@@ -32,7 +43,7 @@ const BESIDE_GAP = 16
  */
 export function positionBeside(
   widget: Rect,
-  size: { width: number; height: number },
+  size: Size,
   workArea: Rect
 ): Point {
   const leftRoom = widget.x - workArea.x
