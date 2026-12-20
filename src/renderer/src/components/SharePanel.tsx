@@ -72,10 +72,10 @@ export default function SharePanel({
       pending.show({ text: '클립보드를 읽을 수 없습니다. 아래에 직접 붙여넣어 주세요.', failed: true })
       return
     }
-    if (result === null) {
-      // 그사이 새로 불러오거나 복사했으면 그 안내를 남기고, 탭을 떠났으면 아무것도 띄우지 않는다.
-      if (pending.isLatest()) refuse('다른 조작을 해서 붙여넣기를 취소했습니다.')
-    } else if (result.text === null) refuse(TOO_LARGE_REASON)
+    // 그사이 다른 작업을 시작했거나 탭을 떠났으면 불러오지도 안내하지도 않는다.
+    if (!pending.isLatest()) return
+    if (result === null) refuse('다른 조작을 해서 붙여넣기를 취소했습니다.')
+    else if (result.text === null) refuse(TOO_LARGE_REASON)
     else {
       setText(result.text)
       importText(result.text)

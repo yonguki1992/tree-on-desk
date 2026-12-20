@@ -8,45 +8,47 @@ function setup() {
   return { slot, message: () => message }
 }
 
-test('떠나면 안내를 지우고 돌아와서 띄운 안내는 보인다', () => {
+test('기다린 요청의 안내를 띄우고 지울 수 있다', () => {
   const { slot, message } = setup()
-  slot.show('저장했습니다.')
+  slot.begin().show('저장했습니다.')
   assert.equal(message(), '저장했습니다.')
-  slot.leave()
+  slot.show(null)
   assert.equal(message(), null)
-  slot.show('복사했습니다.')
-  assert.equal(message(), '복사했습니다.')
 })
 
-test('떠나지 않았으면 기다린 요청의 안내를 띄운다', () => {
+test('화면을 떠나며 지우면 그 전에 시작한 요청은 돌아온 뒤에 끝나도 안내를 남기지 않는다', () => {
   const { slot, message } = setup()
   const request = slot.begin()
-  request.show('저장했습니다.')
-  assert.equal(message(), '저장했습니다.')
-})
-
-test('떠나기 전에 시작한 요청은 돌아온 뒤에 끝나도 안내를 남기지 않는다', () => {
-  const { slot, message } = setup()
-  const request = slot.begin()
-  slot.leave()
+  slot.show(null)
+  assert.equal(request.isLatest(), false)
   request.show('저장하지 못했습니다.')
   assert.equal(message(), null)
-
-  const next = slot.begin()
-  next.show('새 요청')
-  request.show('늦은 요청')
-  assert.equal(message(), '새 요청')
 })
 
-test('시작한 뒤 다른 안내를 띄웠거나 떠났으면 최신 요청이 아니다', () => {
-  const { slot } = setup()
-  const first = slot.begin()
-  assert.ok(first.isLatest())
-  slot.show('불러왔습니다.')
-  assert.equal(first.isLatest(), false)
+test('끝난 순서와 관계없이 나중에 시작한 요청의 안내만 남는다', () => {
+  for (const order of [
+    ['first', 'second'],
+    ['second', 'first']
+  ] as const) {
+    const { slot, message } = setup()
+    const requests = { first: slot.begin(), second: slot.begin() }
+    for (const name of order) requests[name].show(name)
+    assert.equal(message(), 'second')
+  }
+})
 
-  const second = slot.begin()
-  slot.leave()
-  assert.equal(second.isLatest(), false)
-  assert.ok(slot.begin().isLatest())
+test('나중 요청이 아직 끝나지 않았어도 이전 요청의 안내를 띄우지 않는다', () => {
+  const { slot, message } = setup()
+  const first = slot.begin()
+  slot.begin()
+  first.show('복사했습니다.')
+  assert.equal(message(), null)
+})
+
+test('요청을 기다리는 동안 바로 띄운 안내를 늦은 결과가 덮지 않는다', () => {
+  const { slot, message } = setup()
+  const copy = slot.begin()
+  slot.show('불러왔습니다.')
+  copy.show('클립보드를 쓸 수 없습니다.')
+  assert.equal(message(), '불러왔습니다.')
 })

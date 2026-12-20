@@ -1,7 +1,7 @@
 {
   "id": "T006-B",
   "title": "프리셋·공유 탭 전환 시 안내 메시지 초기화",
-  "status": "review",
+  "status": "in_progress",
   "owner": "claude",
   "branch": "feat/T006-B-clear-panel-message",
   "dependsOn": [
@@ -9,7 +9,7 @@
   ],
   "scope": [
     "src/renderer/src/components/PresetPanel.tsx, SharePanel.tsx, usePanelMessage.ts",
-    "src/shared/messageSlot.ts와 테스트",
+    "src/shared/latest.ts, messageSlot.ts와 테스트",
     "docs/PROJECT.md 모듈 표, docs/TODO.md",
     "tasks/T006-B.json 및 해당 작업 인계 기록"
   ],
@@ -22,7 +22,12 @@
     "npm run typecheck, npm test(132개, 신규 4개), npm run build, node --test scripts/branch-guard.test.mjs(12개) / Linux Mint 22.3, Node v24.22.1 / 성공. 신규 테스트: 떠날 때 안내 지우기, 머물 때 안내, 떠나기 전에 시작한 요청의 늦은 안내 버리기, 최신 요청 판정",
     "빌드된 앱 E2E / 격리된 Xvfb + metacity, Electron 45.7.0 / 성공 / 28개 통과. 프리셋·클립보드 IPC 응답을 0.9초 늦추거나 실패시켜 저장·삭제·복사·붙여넣기 도중 탭 전환과 복귀, 마우스·Space·Enter 전환, 이름과 JSON 입력 유지, 머물 때의 기존 안내를 확인. 같은 시험을 수정 전 코드(6badc69)에 돌리면 14개 실패",
     "회귀 E2E / 같은 환경 / 성공 / 프리셋 57개, 트리 꾸미기 73개 통과",
-    "미실행: Windows·macOS 실기(장비 없음), 개발 모드, lint(저장소에 스크립트와 설정이 없음)"
+    "미실행: Windows·macOS 실기(장비 없음), 개발 모드, lint(저장소에 스크립트와 설정이 없음)",
+    "로컬 Codex 검토(12be3db): https://github.com/yonguki1992/tree-on-desk/pull/16#issuecomment-7886820495. P0·P1 없음, P2 2건과 선택적 P3 1건, 수정 후 재검토 권고. 위 기록은 12be3db까지의 결과이고 아래는 반영 후의 결과다",
+    "3건 모두 반영: 저장을 기다리는 동안 다른 프리셋을 불러오거나 이름을 고치면 늦은 저장 결과가 공유 이름과 입력란을 덮지 않음, 안내는 끝난 순서와 관계없이 가장 최근에 시작한 작업의 것만 남김, 붙여넣기 결과도 최신 작업일 때만 적용",
+    "반영 후 npm run typecheck, npm test(135개), npm run build, node --test scripts/branch-guard.test.mjs(12개) / Linux Mint 22.3, Node v24.22.1 / 성공. 추가한 테스트: 역순으로 끝난 요청, 끝나지 않은 새 요청, 기다리는 동안 바로 띄운 안내, 최신 작업 판정",
+    "반영 후 빌드된 앱 E2E / 격리된 Xvfb + metacity, Electron 45.7.0 / 성공 / 탭 전환 시험을 45개로 늘려 통과. 저장 응답을 3초 늦춘 채 탭 왕복·프리셋 불러오기·공유 JSON 불러오기·같은 이름 재입력, 복사의 역순 성공·실패, 복사 뒤 불러오기, 입력 이벤트 없는 탭 전환 뒤 붙여넣기를 추가. 같은 시험을 12be3db에 돌리면 8개 실패",
+    "반영 후 회귀 E2E / 같은 환경 / 성공 / 프리셋 57개, 트리 꾸미기 73개 통과"
   ],
-  "handoff": "base=develop 6badc69. PR: https://github.com/yonguki1992/tree-on-desk/pull/16. 요청 도중 탭을 떠나면 저장 실패도 안내하지 않고 콘솔에만 기록한다. 다음 행동: 로컬 Codex가 PR을 검토하고 용욱님이 병합 여부를 결정한다."
+  "handoff": "base=develop 6badc69. PR: https://github.com/yonguki1992/tree-on-desk/pull/16. 요청 도중 탭을 떠나면 저장 실패도 안내하지 않고 콘솔에만 기록한다. 마지막으로 검토받은 head는 12be3db이고 지적 반영 커밋은 재검토 전이다. 다음 행동: 로컬 Codex 재검토 후 review로 되돌린다."
 }

@@ -1,4 +1,5 @@
 import { type MouseEvent, type SubmitEvent, useLayoutEffect, useRef, useState } from 'react'
+import { createLatest } from '../../../shared/latest'
 import { withUniqueIds } from '../../../shared/ornamentEdit'
 import { RECOMMENDED_PRESETS } from '../../../shared/presets'
 import type { PlacedOrnament, TreePreset } from '../../../shared/types'
@@ -32,6 +33,9 @@ export default function PresetPanel({
   const [name, setName] = useState('')
   /** 마지막으로 불러오거나 저장한 프리셋 이름. 이름을 입력하지 않고 복사할 때 쓴다. */
   const [title, setTitle] = useState('나의 트리')
+  /** 저장을 기다리는 동안 다른 프리셋을 불러오거나 이름을 고치면 늦은 저장 결과가 그 값을 덮지 않게 한다. */
+  const [touchTitle] = useState(() => createLatest())
+  const [touchName] = useState(() => createLatest())
   const [deleting, setDeleting] = useState<string | null>(null)
   const [message, messages] = usePanelMessage(hidden)
   const full = customPresets.length >= MAX_CUSTOM_PRESETS
@@ -43,6 +47,7 @@ export default function PresetPanel({
 
   const load = (preset: TreePreset): void => {
     onLoad(withUniqueIds(preset.ornaments))
+    touchTitle()
     setTitle(preset.name)
   }
   /** 저장·삭제는 한 번에 하나만 요청한다. */
@@ -67,10 +72,12 @@ export default function PresetPanel({
     const saving = name.trim()
     if (saving === '' || full) return
     void request(async () => {
+      const isTitleLatest = touchTitle()
+      const isNameLatest = touchName()
       await window.api.presets.save(saving, ornaments)
       // 저장한 뒤 한 번 더 눌러도 같은 프리셋이 또 생기지 않게 비운다.
-      setName((current) => (current === name ? '' : current))
-      setTitle(saving)
+      if (isNameLatest()) setName('')
+      if (isTitleLatest()) setTitle(saving)
       return { text: `'${saving}'을(를) 저장했습니다.`, failed: false }
     }, '프리셋을 저장하지 못했습니다. 다시 시도해 주세요.')
   }
@@ -115,7 +122,10 @@ export default function PresetPanel({
             placeholder="프리셋 이름"
             maxLength={MAX_PRESET_NAME_LENGTH}
             value={name}
-            onChange={(event) => setName(event.target.value)}
+            onChange={(event) => {
+              touchName()
+              setName(event.target.value)
+            }}
           />
           <button type="submit" disabled={busy || full || name.trim() === ''}>
             저장
