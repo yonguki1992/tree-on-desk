@@ -20,7 +20,7 @@
 | `src/main/presets.ts` | 개인 프리셋 저장·삭제. 이름과 3개 한도를 확인하고 새 ID를 만든다. 위젯 배치는 바꾸지 않는다 |
 | `src/main/shareClipboard.ts` | 공유 JSON 한도(UTF-8 64KiB) 안에서 클립보드 읽기·쓰기 |
 | `src/shared/types.ts`, `src/shared/widgetState.ts` | Main·preload·renderer 공용 상태 타입, 기본값·크기 규격·유효성 검사와 이전 저장값 변환 |
-| `src/shared/ornaments.ts` | 오너먼트 11종 목록과 상대 좌표를 캔버스 좌표로 바꾸는 계산 |
+| `src/shared/ornaments.ts` | 오너먼트 16종 목록과 상대 좌표를 캔버스 좌표로 바꾸는 계산 |
 | `src/shared/ornamentEdit.ts`, `src/shared/ornamentDraft.ts` | 편집 화면의 좌표 변환·이동·삭제 판정과 배치 목록 계산. `ornamentDraft.ts`는 초안과 저장된 배치의 전환 |
 | `src/shared/presets.ts` | 추천 프리셋 3종, 공유 JSON을 만들고 읽을 때의 검증과 안전 상한 |
 | `src/shared/uniqueIds.ts`, `src/shared/interruptible.ts` | 겹친 ID 나누기, 기다리는 동안 새 입력이 있으면 늦은 결과를 버리는 처리 |
