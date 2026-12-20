@@ -1,7 +1,7 @@
 {
   "id": "T006-C",
   "title": "공유 아이콘 버튼과 프리셋 불러오기 간소화",
-  "status": "in_progress",
+  "status": "review",
   "owner": "claude",
   "branch": "feat/T006-C-share-two-track",
   "dependsOn": [
@@ -51,7 +51,8 @@
     "자동 닫기 추가 후 npm run typecheck, npm test(130개, 신규 없음), npm run build, node --test scripts/branch-guard.test.mjs(12개) / Linux Mint 22.3, Node v24.22.1 / 성공",
     "자동 닫기 E2E / 격리된 Xvfb 1920x1080 + metacity, Electron 45.7.0 / 성공 / 12개 통과. 성공·실패 안내의 표시 시간 약 3000ms, 2초 뒤 다시 눌렀을 때 새 안내부터 3초, 클릭·키·배치 변경의 즉시 닫기, 닫힌 안내의 타이머가 대기 중 복사나 새 안내를 지우지 않음, 안내 중 창 닫기. 앞선 실행의 실패는 시험 스크립트의 변수 이름 충돌과 확인 시점 문제여서 스크립트를 고친 뒤 통과",
     "자동 닫기 추가 후 회귀 E2E / 성공 / 공유 54개, 오른쪽 위 장식 13개, 작은 화면 1920x1080·910x512 각각 6개, 프리셋 44개, 트리 꾸미기 73개 통과",
-    "자동 닫기 추가 후 미실행: Windows·macOS 실기(장비 없음), 화면 낭독기, lint(저장소에 스크립트와 설정이 없음)"
+    "자동 닫기 추가 후 미실행: Windows·macOS 실기(장비 없음), 화면 낭독기, lint(저장소에 스크립트와 설정이 없음)",
+    "로컬 Codex 최종 재검토(119aef47a5856020ab85cffc182fe8446cceee85): https://github.com/yonguki1992/tree-on-desk/pull/17#issuecomment-7892834546. 자동 닫기를 포함해 신규 P0~P3 없음, 이전 P2 2건 해결 유지, 권고는 검토 완료·사용자 판단 대기. npm test 130개, typecheck, branch-guard 12개를 독립 실행했고 build와 E2E는 독립 재실행하지 않음. 119aef4의 CI 성공"
   ],
-  "handoff": "base=develop a6f6f41. PR: https://github.com/yonguki1992/tree-on-desk/pull/17. 마지막으로 검토받은 head는 749a714이고 그 뒤에 3초 자동 닫기를 추가한 head는 재검토 전이다. 클립보드 쓰기에 실패하면 JSON을 직접 복사할 방법은 없고 다시 시도하라고 안내한다. 남은 위험: '내 프리셋'의 저장·삭제 안내는 불러오기 영역보다 위에 있어, 저장을 기다리는 동안 누른 버튼은 밀릴 수 있다(기존 동작, 범위 밖). 다음 행동: 로컬 Codex가 새 head를 재검토한다."
+  "handoff": "base=develop a6f6f41. PR: https://github.com/yonguki1992/tree-on-desk/pull/17. 마지막으로 검토받은 head는 119aef4이고 이후 커밋은 이 카드의 review 복귀 기록만 담는다. 클립보드 쓰기에 실패하면 JSON을 직접 복사할 방법은 없고 다시 시도하라고 안내한다. 남은 위험: '내 프리셋'의 저장·삭제 안내는 불러오기 영역보다 위에 있어, 저장을 기다리는 동안 누른 버튼은 밀릴 수 있다(기존 동작, 범위 밖). 다음 행동: 용욱님이 PR 병합 여부를 결정한다."
 }
