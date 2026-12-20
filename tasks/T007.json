@@ -1,7 +1,7 @@
 {
   "id": "T007",
   "title": "최초 실행 온보딩",
-  "status": "review",
+  "status": "done",
   "owner": "claude",
   "branch": "feat/T007-onboarding",
   "dependsOn": [
