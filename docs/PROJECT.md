@@ -32,7 +32,7 @@
 | `src/renderer/` | React 단일 번들. 창 종류는 해시 라우트(`#/`, `#/editor`, `#/onboarding`)로 구분 |
 | `src/renderer/src/pages/WidgetPage.tsx`, `useTreeInteraction.ts` | 위젯 화면. 상태를 구독(`useWidgetState.ts`, 편집 화면과 공용)해 TreeCanvas에 전달하고, 트리 위의 드래그·우클릭·크기 입력을 Main에 전달 |
 | `src/renderer/src/pages/EditorPage.tsx`, `useOrnamentDrag.ts` | 트리 꾸미기 화면. 초안을 창 안에만 두고 적용할 때만 `updateState({ ornaments })`로 저장. 새 장식 배치와 기존 장식 이동을 같은 끌기로 처리 |
-| `src/renderer/src/pages/OnboardingPage.tsx`, `onboarding.css` | 사용법 화면. 어두운 배경 위 3장 카드를 스와이프·좌우 키·점으로 넘긴다. 작업 영역이 작으면 그림을 줄이거나 숨기고 글을 스크롤한다. 그림은 `TreeCanvas`와 추천 프리셋을 다시 쓰고, 종료는 창을 닫기만 하며 기록은 Main이 한다 |
+| `src/renderer/src/pages/OnboardingPage.tsx`, `onboarding.css` | 사용법 화면. 어두운 배경 위 3장 카드를 스와이프·좌우 키·점으로 넘긴다. 현재 점은 막대로 늘어난다. 작업 영역이 작으면 그림을 줄이거나 숨기고 글을 스크롤한다. 그림은 `TreeCanvas`와 추천 프리셋을 다시 쓰고, 종료는 창을 닫기만 하며 기록은 Main이 한다 |
 | `src/renderer/src/components/` | props만으로 그리는 공용 트리(`TreeCanvas`), 조명(`LightLayer`), 장식 팔레트(`OrnamentPalette`), 프리셋과 공유 패널(`PresetPanel`, `SharePanel`), 본체·장식의 클릭 영역과 Linux 창 모양(`hitMask`), 테마별 에셋 주소 |
 | `electron.vite.config.ts`, `tsconfig*.json` | 빌드 설정과 Node(main·preload)/Web(renderer) 타입 검사 범위 |
 

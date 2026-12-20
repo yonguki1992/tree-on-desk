@@ -139,15 +139,18 @@ export default function OnboardingPage(): React.JSX.Element {
           </div>
         </div>
         <footer>
-          <div className="guide-dots">
+          <div className="guide-pills" role="tablist" aria-label="사용법 단계">
             {SLIDES.map(({ title }, slide) => (
               <button
                 key={title}
                 type="button"
+                role="tab"
                 aria-label={`${slide + 1}번째 사용법: ${title}`}
-                aria-current={slide === index ? 'step' : undefined}
+                aria-selected={slide === index}
                 onClick={() => setIndex(slide)}
-              />
+              >
+                <span />
+              </button>
             ))}
           </div>
           {index === LAST ? (

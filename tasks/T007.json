@@ -1,7 +1,7 @@
 {
   "id": "T007",
   "title": "최초 실행 온보딩",
-  "status": "review",
+  "status": "in_progress",
   "owner": "claude",
   "branch": "feat/T007-onboarding",
   "dependsOn": [
@@ -17,10 +17,10 @@
     "src/renderer/src/pages/OnboardingPage.tsx, onboarding.css",
     "src/renderer/src/pages/PlaceholderPage.tsx 삭제와 global.css의 관련 스타일 제거",
     "docs/PROJECT.md 모듈 표, docs/design/review/onboarding.png",
-    "tasks/T007.json 및 해당 작업 인계 기록"
+    "tasks/T007.json 및 해당 작업 인계 기록, tasks/T008.json(이관한 완료 조건)"
   ],
   "acceptance": [
-    "최초 실행 시 주 모니터 workArea를 덮는 투명·무테·항상 위 창에 rgba(0,0,0,0.6) 배경과 중앙 카드를 표시한다. 서로 다른 배율의 모니터에서 범위를 확인한다.",
+    "최초 실행 시 주 모니터 workArea를 덮는 투명·무테·항상 위 창에 rgba(0,0,0,0.6) 배경과 중앙 카드를 표시한다. 배율이 서로 다른 실제 모니터에서의 확인은 T008에서 한다(용욱님 결정).",
     "이동·잠금 → 우클릭·트리 꾸미기·조명·테마 → 프리셋 공유의 세 장을 스와이프·좌우 키로 탐색하고 점 3개로 현재 위치를 표시한다.",
     "시작하기·상단 건너뛰기·ESC 각각 종료 후 hasSeenOnboarding이 저장된다. 재실행 때 자동 표시되지 않고 양쪽 컨텍스트 메뉴에서 다시 열 수 있다."
   ],
@@ -41,7 +41,11 @@
     "기존 기능 회귀 E2E / 같은 환경 / 성공 / 트리 꾸미기 73개, 프리셋 57개 통과",
     "미실행(P2 5번): 배율이 서로 다른 실제 모니터 2대에서의 범위, 주 모니터 변경, 연결 해제. 현재 장비에 해당 모니터 구성이 없고 Xvfb로도 만들 수 없다. 완료 조건 1번의 이 부분은 충족을 확인하지 못했다",
     "로컬 Codex 재검토(4e209e2ce7cfccd96d0cc51c348650ea2fea97be): https://github.com/yonguki1992/tree-on-desk/pull/15#issuecomment-7885824765. 기존 P2 4건 해결 확인, 신규 P0~P2 없음, 권고는 검토 완료·사용자 판단 대기. P2 5번(배율이 다른 실제 모니터 2대)은 미해결. npm test와 typecheck, branch-guard 12개 독립 실행 성공, E2E는 독립 재실행하지 않음. 4e209e2의 CI 성공",
-    "재검토의 선택적 P3 1건(미반영): onboardingController 테스트의 로그 횟수 검사가 --test-isolation=none 실행에서 Node 경고까지 세어 127/128로 실패한다. 기본 npm test는 128개 모두 통과한다"
+    "재검토의 선택적 P3 1건(미반영): onboardingController 테스트의 로그 횟수 검사가 --test-isolation=none 실행에서 Node 경고까지 세어 127/128로 실패한다. 기본 npm test는 128개 모두 통과한다",
+    "용욱님 결정(agy 전달, 66db9ea 이후): 배율이 서로 다른 실제 모니터 2대 실기(P2 5번)를 T008 배포본 인수 검증으로 이관한다. 확인 범위는 작업 영역 범위, 주 모니터 변경, 연결 해제이며 T008 완료 조건에 추가했다",
+    "용욱님 추가 요청(agy 전달): 사용법 카드의 점 3개를 ai-token-tracker GuideSwiper의 ElasticPills와 같은 동작·접근성·모션으로 바꾼다. 색은 이 앱에 맞추고 순수 CSS로 옮김",
+    "단계 표시 변경 후 npm run typecheck, npm test(128개), npm run build, node --test scripts/branch-guard.test.mjs(12개) / Linux Mint 22.3, Node v24.22.1 / 성공. 단위 테스트는 늘리지 않음(CSS와 마크업 변경)",
+    "단계 표시 변경 후 빌드된 앱 E2E / 격리된 Xvfb + metacity, Electron 45.7.0 / 성공 / 기존 온보딩 102개 재통과(시험의 점 선택자만 새 마크업에 맞춤), 추가 15개 통과: 크기·간격·색, tab 역할과 선택 상태, 22px를 넘었다 돌아오는 전환, hover, 누름 축소, 키보드 초점 아웃라인, Enter 선택, 동작 줄이기 설정. 캡처 육안 확인 후 docs/design/review/onboarding.png 교체. 트리 꾸미기·프리셋 E2E는 해당 코드가 바뀌지 않아 다시 실행하지 않음"
   ],
-  "handoff": "base=develop 1ac5dee. PR: https://github.com/yonguki1992/tree-on-desk/pull/15. 마지막으로 검토받은 head는 4e209e2이고 이후 커밋은 이 카드의 review 복귀 기록만 담는다. 앱을 종료하거나 화면이 고장 나서 닫힌 경우에는 hasSeenOnboarding을 저장하지 않는다. 용욱님 판단 필요: 배율이 다른 실제 모니터 확인을 T007에서 마칠지 T008로 옮길지. 옮기면 T008 완료 조건에 사용법 창의 작업 영역 범위·혼합 배율·주 모니터 변경·연결 해제를 추가하자고 제안한다(T008 카드는 아직 고치지 않음). 다음 행동: 용욱님이 위 항목과 PR 병합 여부를 결정한다."
+  "handoff": "base=develop 1ac5dee. PR: https://github.com/yonguki1992/tree-on-desk/pull/15. 마지막으로 검토받은 head는 4e209e2이고 이후의 단계 표시 변경과 T008 이관은 재검토 전이다. 앱을 종료하거나 화면이 고장 나서 닫힌 경우에는 hasSeenOnboarding을 저장하지 않는다. 배율이 다른 실제 모니터 확인은 용욱님 결정으로 T008에서 한다. 다음 행동: 로컬 Codex 재검토 후 review로 되돌린다."
 }

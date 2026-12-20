@@ -32,8 +32,8 @@
   padding: 0 20px;
 }
 
-.guide header span,
-.guide footer span {
+.guide header > span,
+.guide footer > span {
   font-size: 13px;
   color: #a9bbb7;
 }
@@ -146,31 +146,53 @@
   background: #c94a45;
 }
 
-.guide-dots {
+.guide-pills {
   display: flex;
+  align-items: center;
 }
 
-/* 점은 작게 보이지만 누르는 영역은 24px로 둔다. */
-.guide .guide-dots button {
-  display: grid;
-  place-items: center;
-  width: 24px;
+/* 보이는 점은 6px이지만 누르는 영역은 높이 24px에 좌우 4px 여백을 더한다. 이웃 영역과 겹치지 않고 점 사이는 8px이다. */
+.guide .guide-pills button {
+  display: flex;
+  align-items: center;
   height: 24px;
-  padding: 0;
+  padding: 0 4px;
   border: 0;
+  border-radius: 9999px;
   background: transparent;
 }
 
-.guide-dots button::before {
-  content: '';
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #4c6667;
+.guide-pills button:focus-visible {
+  outline: 2px solid #f2c14e;
+  outline-offset: 2px;
 }
 
-.guide-dots button[aria-current]::before {
+/* 활성 점은 막대로 늘어나며 스프링 곡선으로 살짝 넘쳤다 돌아온다. */
+.guide .guide-pills span {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: rgb(238 242 240 / 28%);
+  transition:
+    width 380ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 240ms ease,
+    box-shadow 260ms ease,
+    scale 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.guide .guide-pills button:hover span {
+  background: rgb(238 242 240 / 50%);
+}
+
+.guide .guide-pills button[aria-selected='true'] span {
+  width: 22px;
   background: #f2c14e;
+  box-shadow: 0 0 10px rgb(242 193 78 / 45%);
+}
+
+.guide .guide-pills button:active span {
+  scale: 0.85;
 }
 
 /* 작업 영역이 작으면 여백을 줄이고, 더 작으면 그림을 숨겨 글 자리를 남긴다. */
@@ -205,13 +227,18 @@
     padding: 0 16px;
   }
 
-  .guide footer span {
+  .guide footer > span {
     display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .guide-track {
+  .guide-track,
+  .guide .guide-pills span {
     transition: none;
+  }
+
+  .guide .guide-pills button:active span {
+    scale: 1;
   }
 }
