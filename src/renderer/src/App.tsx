@@ -1,3 +1,4 @@
+import EditorPage from './pages/EditorPage'
 import PlaceholderPage from './pages/PlaceholderPage'
 import WidgetPage from './pages/WidgetPage'
 
@@ -5,7 +6,7 @@ import WidgetPage from './pages/WidgetPage'
 export default function App(): React.JSX.Element {
   switch (window.location.hash) {
     case '#/editor':
-      return <PlaceholderPage title="오꾸" />
+      return <EditorPage />
     case '#/onboarding':
       return <PlaceholderPage title="사용법" />
     default:

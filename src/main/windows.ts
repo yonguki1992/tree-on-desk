@@ -1,5 +1,5 @@
 import { join } from 'node:path'
-import { app, BrowserWindow, screen } from 'electron'
+import { app, BrowserWindow, dialog, screen } from 'electron'
 import type { BrowserWindowConstructorOptions } from 'electron'
 import type { WidgetState } from '../shared/types.ts'
 import { clampToWorkArea, treeWindowSize } from './position.ts'
@@ -70,9 +70,52 @@ function singleton(create: () => BrowserWindow): () => void {
   }
 }
 
-export const openEditorWindow = singleton(() =>
-  createWindow('/editor', { width: 960, height: 720, title: '오꾸' })
-)
+let quitting = false
+app.once('before-quit', () => (quitting = true))
+
+/**
+ * 편집 창은 적용하지 않은 변경이 있으면 beforeunload로 닫기를 막는다. 이때 확인을 받고 닫는다.
+ * 확인창을 기다리는 동안에도 위젯과 트레이가 동작하도록 동기 대화 상자를 쓰지 않는다. 앱을 끝낼 때는 묻지 않는다.
+ */
+function confirmUnappliedClose(win: BrowserWindow): void {
+  let asking = false
+  win.webContents.on('will-prevent-unload', (event) => {
+    if (quitting) {
+      event.preventDefault()
+      return
+    }
+    if (asking) return
+    asking = true
+    void dialog
+      .showMessageBox(win, {
+        type: 'question',
+        title: '오꾸',
+        message: '적용하지 않은 변경이 있습니다.',
+        detail: '지금 닫으면 바꾼 배치가 사라집니다.',
+        buttons: ['계속 꾸미기', '적용하지 않고 닫기'],
+        defaultId: 0,
+        cancelId: 0,
+        noLink: true
+      })
+      .then(({ response }) => {
+        asking = false
+        if (response === 1 && !win.isDestroyed()) win.destroy()
+      })
+  })
+}
+
+export const openEditorWindow = singleton(() => {
+  const win = createWindow('/editor', {
+    width: 960,
+    height: 720,
+    minWidth: 720,
+    minHeight: 560,
+    title: '오꾸',
+    backgroundColor: '#1c2a2b'
+  })
+  confirmUnappliedClose(win)
+  return win
+})
 
 export const openOnboardingWindow = singleton(() =>
   createWindow('/onboarding', {

@@ -1,3 +1,4 @@
+import type { MouseEvent, PointerEvent, Ref } from 'react'
 import { CANVAS, ornamentBox } from '../../../shared/ornaments'
 import type { LightColor, LightMode, PlacedOrnament, ThemeType } from '../../../shared/types'
 import { assetUrl } from './assetUrl'
@@ -8,6 +9,10 @@ interface Props {
   lightMode: LightMode
   lightColor: LightColor
   ornaments: PlacedOrnament[]
+  /** 아래는 편집 화면에서만 쓴다. */
+  canvasRef?: Ref<HTMLDivElement>
+  onOrnamentPointerDown?: (event: PointerEvent, placed: PlacedOrnament) => void
+  onOrnamentContextMenu?: (event: MouseEvent, placed: PlacedOrnament) => void
 }
 
 const percent = (value: number, total: number): string => `${(value / total) * 100}%`
@@ -17,10 +22,19 @@ export default function TreeCanvas({
   theme,
   lightMode,
   lightColor,
-  ornaments
+  ornaments,
+  canvasRef,
+  onOrnamentPointerDown,
+  onOrnamentContextMenu
 }: Props): React.JSX.Element {
   return (
-    <div className="tree-canvas" data-theme={theme} role="img" aria-label="크리스마스 트리">
+    <div
+      ref={canvasRef}
+      className="tree-canvas"
+      data-theme={theme}
+      role="img"
+      aria-label="크리스마스 트리"
+    >
       <img className="tree-layer" src={assetUrl(theme, 'tree')} alt="" draggable={false} />
       <LightLayer theme={theme} mode={lightMode} color={lightColor} />
       {ornaments.map((placed) => {
@@ -39,6 +53,8 @@ export default function TreeCanvas({
             }}
             alt=""
             draggable={false}
+            onPointerDown={onOrnamentPointerDown && ((event) => onOrnamentPointerDown(event, placed))}
+            onContextMenu={onOrnamentContextMenu && ((event) => onOrnamentContextMenu(event, placed))}
           />
         )
       })}
