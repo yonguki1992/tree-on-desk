@@ -1,18 +1,21 @@
 {
   "id": "T006",
   "title": "추천·개인 프리셋과 JSON 공유",
-  "status": "todo",
+  "status": "in_progress",
   "owner": "claude",
-  "branch": "",
+  "branch": "feat/T006-presets-share",
   "dependsOn": [
     "T005"
   ],
   "scope": [
     "src/shared/presets.ts",
-    "프리셋 검증 코드",
-    "src/renderer/src/pages/EditorPage.tsx",
-    "src/main/ipc.ts",
+    "src/shared/widgetState.ts(프리셋 한도와 복원)",
+    "src/main/presets.ts, src/main/ipc.ts",
     "src/preload/",
+    "src/renderer/src/pages/EditorPage.tsx",
+    "src/renderer/src/components/PresetPanel.tsx, SharePanel.tsx, PanelMessage.tsx, presets.css, OrnamentPalette.tsx",
+    "src/renderer/src/global.css",
+    "docs/PROJECT.md",
     "tasks/T006.json 및 해당 작업 인계 기록"
   ],
   "acceptance": [
@@ -23,6 +26,16 @@
     "깨진 JSON, 필수 필드 누락, 미등록 ornamentId, 범위를 벗어난 좌표를 거부하고 기존 배치·프리셋을 유지한다. 0과 1은 허용한다.",
     "추천 프리셋의 실제 배치 데이터를 작성한다. 모든 ornamentId가 납품 목록에 있으며 두 테마에서 같은 배치를 재현하는지 확인한다."
   ],
-  "evidence": [],
-  "handoff": "공유 단위는 §4.4 TreePreset으로 잡고 편집기의 적용 흐름을 재사용한다."
+  "evidence": [
+    "용욱님 결정(agy Phase 1 합의 메모로 전달받음, 로컬 Codex 의견 반영): 오른쪽 패널을 '장식'과 '프리셋 · 공유' 탭으로 나눔, 프리셋과 공유 JSON은 확인 없이 초안에 반영, 공유 JSON 상한 64KiB(UTF-8)·장식 100개·배율 2.0, 개인 프리셋 저장·삭제 전용 IPC와 state:update의 3개 한도, 추천 3종, 클립보드와 입력란 병행",
+    "npm test / Linux Mint 22.3, Node v24.22.1 / 성공 / 99개 통과. 추가 15개: 공유 JSON 왕복·거부·상한, 추천 프리셋의 ID와 두 테마 위치, 개인 프리셋 저장·삭제·한도·저장 실패·복원",
+    "npm run build(typecheck 포함), node --test scripts/branch-guard.test.mjs(12개) / 같은 환경 / 성공",
+    "빌드된 앱 E2E / 격리된 Xvfb 1920x1080 + metacity, Electron 45.7.0, XTEST 실제 마우스·키보드와 실제 클립보드 / 성공 / 39개 항목. 추천 3종 미리보기·되돌리기·적용, 개인 프리셋 2개에서 3개 저장과 네 번째 거부, 3개 상태의 추천·공유 JSON 적용, 복사 후 재실행한 새 편집 창에 붙여넣어 같은 배치 재현, 잘못된 JSON 13종을 입력란과 붙여넣기로 거부, 저장 연타, 저장·삭제 실패와 복구, 입력란 ESC와 조합 중 ESC, 910x424 창에서 모든 조작 접근",
+    "추천 프리셋 3종 × 두 테마는 화면 캡처로 장식이 가지 위에 놓이는지 육안 확인",
+    "기존 기능 회귀 / 같은 환경 / 성공 / T005 E2E 73개와 23개, 작은 화면 2종 16개, 개발 모드 5개 통과",
+    "E2E에서 발견해 수정: 저장 버튼을 연타하면 늘어난 목록의 삭제 버튼이 커서 아래로 와서 방금 저장한 프리셋이 지워졌다. 저장 줄을 목록 위로 옮기고, 삭제는 두 번 눌러야 하며 500ms 안에 이어 누른 클릭은 확인으로 세지 않게 했다",
+    "합의 메모에 없던 구현 세부: 프리셋 이름은 30자까지, 이름이 비면 저장 버튼 비활성, 삭제 전 한 번 더 확인, 붙여넣기 버튼은 바로 불러옴, 입력란에서 ESC를 누르면 입력란에서만 나옴, 이 앱에 없는 장식은 복사할 때 제외, 저장 파일의 개인 프리셋이 3개를 넘으면 앞의 3개만 복원",
+    "미실행: lint(저장소에 스크립트와 설정이 없음), Windows·macOS 실기(클립보드, 한글 입력기), 실제 한글 입력기(조합 상태는 DevTools로 만들어 확인), 클립보드 실패 안내(실패를 만들지 못함), OS 배율 125%·150%"
+  ],
+  "handoff": "base=develop d980233. 프리셋과 공유 JSON은 EditorPage의 edit()으로 초안에 들어가고 적용 흐름은 T005와 같다. 개인 프리셋 저장은 ornaments를 바꾸지 않으므로 T005의 선택적 P3(외부 배치 동시 저장) 조건은 생기지 않는다."
 }
