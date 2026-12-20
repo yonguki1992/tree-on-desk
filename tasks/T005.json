@@ -1,7 +1,7 @@
 {
   "id": "T005",
   "title": "트리 꾸미기 편집과 적용",
-  "status": "in_progress",
+  "status": "review",
   "owner": "claude",
   "branch": "feat/T005-ornament-editor",
   "dependsOn": [
@@ -50,7 +50,8 @@
     "P2-6 재현과 확인 / 격리된 Xvfb + metacity, 아래쪽 40px 작업 표시줄 / 수정 전 1092x616 화면에서 버튼이 작업 영역 밖으로 나가 적용을 누를 수 없음. 수정 후 1092x616·1366x768·910x512에서 24개 항목 통과(창과 버튼이 작업 영역 안, 배치·적용, 팔레트 스크롤로 마지막 장식 꺼내기)",
     "P2-6 재검증 / Linux Mint 22.3, Node v24.22.1, Electron 45.7.0 / 성공 / npm test 84개(추가 1개), typecheck·build, branch-guard 12개, 빌드 앱 E2E 기존 73개와 23개, 개발 모드 5개 통과. 실제 OS 배율은 미실행이며 작은 화면으로 대신했다. 제목 표시줄이 48px보다 높은 Linux 테마와 Windows·macOS의 작은 화면은 확인하지 않음",
     "P3 파일 길이: src/main/treeController.test.ts는 355줄이지만 나누지 않는다. 모든 테스트가 같은 가짜 창·저장소(setup)로 한 모듈을 확인해, 나누면 이 준비 코드를 따로 빼거나 중복해야 한다",
-    "P3 PR 본문: 검증 수치와 검토 이력을 현재 상태로 고쳤다"
+    "P3 PR 본문: 검증 수치와 검토 이력을 현재 상태로 고쳤다",
+    "로컬 Codex 재검토(47c3ef9): https://github.com/yonguki1992/tree-on-desk/pull/12#issuecomment-7883459054. P2-6과 P3 2건 해결, 기존 지적 종결 확인, 신규 P0~P3과 회귀 없음, review 복귀 권고. npm test 84개와 타입 검사 통과, 재빌드와 GUI 실행은 하지 않음. 47c3ef9의 CI verify 통과"
   ],
-  "handoff": "base=develop c175246. 적용 경로는 updateState({ ornaments })이고 초안은 EditorPage에만 있다. T006은 프리셋을 draftReducer의 edit으로 초안에 넣으면 같은 적용 흐름을 쓴다. 프리셋 영역은 오른쪽 팔레트 아래에 둘 수 있다. PR: https://github.com/yonguki1992/tree-on-desk/pull/12. 로컬 Codex가 63d392e 재검토를 마쳤고 신규 P0~P2는 없다. 선택적 P3 1건은 미반영으로 남아 있으며 외부 배치 동시 저장을 도입할 때 확인한다(T006 관련, evidence 참고). 이후 기능 이름 변경과 위젯·편집 창 겹침 개선(3-A안)을 더했다. 로컬 Codex의 c3092b6 지적 3건(P2-6, P3 2건)을 반영했고 새 head는 재검토 전이다. 다음 행동: 로컬 Codex 재검토와 CI 확인 뒤 review로 되돌린다."
+  "handoff": "base=develop c175246. 적용 경로는 updateState({ ornaments })이고 초안은 EditorPage에만 있다. T006은 프리셋을 draftReducer의 edit으로 초안에 넣으면 같은 적용 흐름을 쓴다. 프리셋 영역은 오른쪽 팔레트 아래에 둘 수 있다. PR: https://github.com/yonguki1992/tree-on-desk/pull/12. 로컬 Codex가 63d392e 재검토를 마쳤고 신규 P0~P2는 없다. 선택적 P3 1건은 미반영으로 남아 있으며 외부 배치 동시 저장을 도입할 때 확인한다(T006 관련, evidence 참고). 이후 기능 이름 변경과 위젯·편집 창 겹침 개선(3-A안)을 더했다. 로컬 Codex의 c3092b6 지적 3건(P2-6, P3 2건)도 반영했고, 47c3ef9 재검토에서 신규 P0~P3은 없다. 다음 행동: 용욱님이 병합 여부를 판단한다."
 }
