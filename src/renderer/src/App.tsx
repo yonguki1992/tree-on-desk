@@ -1,6 +1,14 @@
+import PlaceholderPage from './pages/PlaceholderPage'
 import WidgetPage from './pages/WidgetPage'
 
-// 해시 라우팅 진입점. 지금은 위젯(#/)만 있고 #/editor, #/onboarding은 T005·T007에서 더한다.
+// 창마다 다른 해시로 같은 번들을 연다(src/main/windows.ts).
 export default function App(): React.JSX.Element {
-  return <WidgetPage />
+  switch (window.location.hash) {
+    case '#/editor':
+      return <PlaceholderPage title="오꾸" />
+    case '#/onboarding':
+      return <PlaceholderPage title="사용법" />
+    default:
+      return <WidgetPage />
+  }
 }

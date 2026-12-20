@@ -14,6 +14,18 @@ export interface WidgetStore {
 }
 
 /**
+ * 결과를 돌려줄 곳이 없는 이벤트(메뉴, 단방향 IPC)에서 쓴다.
+ * 저장 실패가 처리되지 않은 예외로 번지지 않게 기록만 하고 이전 상태로 계속 동작한다.
+ */
+export function logFailure(action: () => void): void {
+  try {
+    action()
+  } catch (error) {
+    console.error('위젯 변경을 적용하지 못했습니다.', error)
+  }
+}
+
+/**
  * 저장 파일을 상태로 읽을 수 없으면 옆에 `.broken-<시각>` 이름으로 옮겨 둔다.
  * 기본값으로 시작해 새로 저장해도 이전 배치와 프리셋을 복구할 원본이 남는다.
  */
