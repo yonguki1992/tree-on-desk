@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { DEFAULT_WIDGET_STATE, WIDGET_SIZE_PRESETS, widgetHeight } from '../shared/widgetState.ts'
-import { createWidgetStore, setAsideBrokenFile } from './store.ts'
+import { createWidgetStore, preserveSavedFile } from './store.ts'
 
 const star = { instanceId: 'i-1', ornamentId: 'star_gold', x: 0, y: 1 }
 const preset = { id: 'p-1', name: '기본', ornaments: [star] }
@@ -165,16 +165,16 @@ test('읽을 수 없는 저장 파일만 원본 그대로 옮겨 둔다', () => 
   const dir = mkdtempSync(join(tmpdir(), 'tree-store-'))
   const path = join(dir, 'config.json')
   try {
-    setAsideBrokenFile(path)
+    preserveSavedFile(path)
     assert.deepEqual(readdirSync(dir), [])
 
     writeFileSync(path, '{"theme":"vector"}')
-    setAsideBrokenFile(path)
+    preserveSavedFile(path)
     assert.deepEqual(readdirSync(dir), ['config.json'])
 
     for (const broken of ['{"theme": "vec', '', '[]']) {
       writeFileSync(path, broken)
-      setAsideBrokenFile(path)
+      preserveSavedFile(path)
       const [name, ...rest] = readdirSync(dir)
       assert.deepEqual(rest, [])
       assert.match(name!, /^config\.json\.broken-\d+$/)
@@ -198,4 +198,41 @@ test('저장에 실패하면 이전 상태를 유지하고 알리지 않는다',
   const store = createWidgetStore(storage, () => assert.fail('알림이 없어야 한다'))
   assert.throws(() => store.update({ theme: 'vector' }), /디스크 오류/)
   assert.equal(store.get().theme, 'pixel')
+})
+
+test('개인 프리셋이 3개를 넘는 저장 파일은 원본을 한 번만 남겨 다른 값을 저장해도 복구할 수 있다', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'tree-store-'))
+  const path = join(dir, 'config.json')
+  const withPresets = (count: number): string =>
+    JSON.stringify({
+      customPresets: Array.from({ length: count }, (_, index) => ({ ...preset, id: `p-${index}` }))
+    })
+  try {
+    writeFileSync(path, withPresets(3))
+    preserveSavedFile(path)
+    assert.deepEqual(readdirSync(dir), ['config.json'])
+
+    const original = withPresets(4)
+    writeFileSync(path, original)
+    // 저장하지 않고 두 번 실행한 경우
+    preserveSavedFile(path)
+    preserveSavedFile(path)
+    const storage = {
+      get store() {
+        return JSON.parse(readFileSync(path, 'utf8')) as Record<string, unknown>
+      },
+      set store(value) {
+        writeFileSync(path, JSON.stringify(value))
+      }
+    }
+    createWidgetStore(storage, () => {}).update({ theme: 'vector' })
+    assert.equal((storage.store.customPresets as unknown[]).length, 3)
+    preserveSavedFile(path)
+    const [, backup, ...rest] = readdirSync(dir).sort()
+    assert.deepEqual(rest, [])
+    assert.match(backup!, /^config\.json\.presets-[0-9a-f]{12}$/)
+    assert.equal(readFileSync(join(dir, backup!), 'utf8'), original)
+  } finally {
+    rmSync(dir, { recursive: true })
+  }
 })

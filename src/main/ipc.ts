@@ -1,7 +1,9 @@
 import { app, BrowserWindow, clipboard, ipcMain } from 'electron'
+import type { WebFrameMain } from 'electron'
 import type { WidgetState } from '../shared/types.ts'
 import { deletePreset, savePreset } from './presets.ts'
 import { logFailure, type WidgetStore } from './store.ts'
+import { readShareText, writeShareText } from './shareClipboard.ts'
 import type { TreeController } from './treeController.ts'
 
 /** 확정된 상태를 열린 모든 창에 보낸다. */
@@ -12,7 +14,8 @@ export function broadcastState(state: WidgetState): void {
 export function registerIpc(
   store: WidgetStore,
   tree: TreeController,
-  showMenu: (window: BrowserWindow) => void
+  showMenu: (window: BrowserWindow) => void,
+  isEditorFrame: (frame: WebFrameMain | null) => boolean
 ): void {
   ipcMain.handle('app:get-version', () => app.getVersion())
   ipcMain.handle('state:get', () => store.get())
@@ -23,12 +26,15 @@ export function registerIpc(
   )
   ipcMain.handle('preset:delete', (_event, id: unknown) => deletePreset(store, id))
 
-  // Renderer는 clipboard 모듈을 쓸 수 없어 Main이 대신 읽고 쓴다.
-  ipcMain.handle('clipboard:read-text', () => clipboard.readText())
-  ipcMain.handle('clipboard:write-text', (_event, text: unknown) => {
-    if (typeof text !== 'string') throw new TypeError('복사할 내용은 문자열이어야 합니다.')
-    return clipboard.writeText(text)
-  })
+  /** Renderer는 clipboard 모듈을 쓸 수 없어 Main이 대신 읽고 쓴다. 편집 창의 요청만 받는다. */
+  const onEditor = (channel: string, handle: (value: unknown) => Promise<unknown>): void => {
+    ipcMain.handle(channel, (event, value: unknown) => {
+      if (!isEditorFrame(event.senderFrame)) throw new Error('트리 꾸미기 창만 쓸 수 있습니다.')
+      return handle(value)
+    })
+  }
+  onEditor('clipboard:read-text', () => readShareText(clipboard))
+  onEditor('clipboard:write-text', (text) => writeShareText(clipboard, text))
 
   ipcMain.handle('tree:get-cursor', (event) => {
     if (!tree.isSender(event.sender)) throw new Error('위젯 창만 쓸 수 있습니다.')

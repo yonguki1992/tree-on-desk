@@ -1,5 +1,6 @@
 import { type Box, CANVAS, TREE_RECT } from './ornaments.ts'
 import type { PlacedOrnament, Point } from './types.ts'
+import { uniqueIds } from './uniqueIds.ts'
 
 /** 화면 좌표를 트리 기준 상대 좌표로 바꾼다. canvas는 화면에 표시된 TreeCanvas의 영역이다. */
 export const toTreePoint = (point: Point, canvas: Box): Point => ({
@@ -58,15 +59,9 @@ export const isSameLayout = (a: PlacedOrnament[], b: PlacedOrnament[]): boolean 
  * 편집 중 상태를 다시 받아도 ID가 바뀌지 않도록 같은 입력에는 같은 결과를 낸다.
  */
 export function withUniqueIds(ornaments: PlacedOrnament[]): PlacedOrnament[] {
-  const taken = new Set(ornaments.map(({ instanceId }) => instanceId))
-  const seen = new Set<string>()
-  return ornaments.map((placed) => {
-    let { instanceId } = placed
-    if (seen.has(instanceId)) {
-      for (let copy = 2; taken.has(instanceId); copy += 1) instanceId = `${placed.instanceId}#${copy}`
-      taken.add(instanceId)
-    }
-    seen.add(instanceId)
+  const ids = uniqueIds(ornaments.map(({ instanceId }) => instanceId))
+  return ornaments.map((placed, index) => {
+    const instanceId = ids[index]!
     return instanceId === placed.instanceId ? placed : { ...placed, instanceId }
   })
 }

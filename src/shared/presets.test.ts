@@ -100,6 +100,12 @@ test('장식은 100개, 크기는 UTF-8 64KiB까지만 받는다', () => {
 test('받는 쪽이 거부할 배치는 내보내지 않고, 보이지 않는 장식은 뺀다', () => {
   assert.equal(serializePreset({ ...preset, ornaments: many(101) }).ok, false)
   assert.equal(serializePreset(withOrnament({ scale: 3 })).ok, false)
+  const { value } = JSON.parse(
+    JSON.stringify(serializePreset({ ...withOrnament({ extra: 'x' }), extra: 'x' } as TreePreset))
+  ) as { value: string }
+  assert.deepEqual(JSON.parse(value), preset)
+  // 모르는 필드 때문에 한도를 넘는 저장값도 공유할 때는 필드를 빼므로 복사할 수 있다.
+  assert.equal(serializePreset(withOrnament({ extra: 'x'.repeat(MAX_SHARE_BYTES) })).ok, true)
   const hidden = { ...star, instanceId: 'i-2', ornamentId: 'future' }
   assert.deepEqual(parseSharedPreset(serialize({ ...preset, ornaments: [hidden, star] })), {
     ok: true,

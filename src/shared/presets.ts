@@ -1,4 +1,4 @@
-import { ORNAMENTS } from './ornaments.ts'
+import { isRegisteredOrnament } from './ornaments.ts'
 import type { PlacedOrnament, TreePreset } from './types.ts'
 import { isPlacedOrnament, isRecord, MAX_PRESET_NAME_LENGTH } from './widgetState.ts'
 
@@ -79,10 +79,20 @@ export const RECOMMENDED_PRESETS: readonly TreePreset[] = [
   ])
 ]
 
-const isRegistered = ({ ornamentId }: PlacedOrnament): boolean =>
-  ORNAMENTS.some(({ id }) => id === ornamentId)
+/** UTF-8 바이트 수는 문자열 길이보다 작을 수 없으므로 아주 긴 입력은 변환하지 않고 거부한다. */
+export const isWithinShareLimit = (text: string): boolean =>
+  text.length <= MAX_SHARE_BYTES && new TextEncoder().encode(text).length <= MAX_SHARE_BYTES
 
-const byteLength = (text: string): number => new TextEncoder().encode(text).length
+export const TOO_LARGE_REASON = 'JSON이 너무 큽니다. 64KiB까지 불러올 수 있습니다.'
+
+/** 계약에 있는 값만 옮긴다. 모르는 필드가 저장 파일이나 공유 JSON에 따라가지 않게 한다. */
+const pickOrnament = ({ instanceId, ornamentId, x, y, scale }: PlacedOrnament): PlacedOrnament => ({
+  instanceId,
+  ornamentId,
+  x,
+  y,
+  ...(scale === undefined ? {} : { scale })
+})
 
 /** 이름을 저장할 수 있는 길이로 줄인다. 이모지 같은 글자를 반으로 자르지 않는다. */
 export function trimPresetName(name: string): string {
@@ -103,25 +113,20 @@ function parseOrnaments(values: unknown[]): ShareResult<PlacedOrnament[]> {
   for (const [index, value] of values.entries()) {
     const label = `${index + 1}번째 장식`
     if (!isPlacedOrnament(value)) return reject(`${label}의 정보나 좌표가 올바르지 않습니다.`)
-    if (!isRegistered(value)) return reject(`${label}은 이 앱에 없는 장식입니다.`)
+    if (!isRegisteredOrnament(value.ornamentId)) return reject(`${label}은 이 앱에 없는 장식입니다.`)
     if (value.scale !== undefined && value.scale > MAX_SHARE_SCALE) {
       return reject(`${label}이 너무 큽니다.`)
     }
     if (seen.has(value.instanceId)) return reject(`${label}의 ID가 다른 장식과 겹칩니다.`)
     seen.add(value.instanceId)
-    // 모르는 필드가 저장 파일까지 따라가지 않도록 필요한 값만 옮긴다.
-    const { instanceId, ornamentId, x, y, scale } = value
-    ornaments.push({ instanceId, ornamentId, x, y, ...(scale === undefined ? {} : { scale }) })
+    ornaments.push(pickOrnament(value))
   }
   return { ok: true, value: ornaments }
 }
 
 /** 공유 JSON을 읽는다. 하나라도 잘못되면 일부만 쓰지 않고 전체를 거부한다. */
 export function parseSharedPreset(text: string): ShareResult<TreePreset> {
-  // UTF-8 바이트 수는 문자열 길이보다 작을 수 없으므로 긴 입력은 변환하지 않고 거부한다.
-  if (text.length > MAX_SHARE_BYTES || byteLength(text) > MAX_SHARE_BYTES) {
-    return reject('JSON이 너무 큽니다. 64KiB까지 불러올 수 있습니다.')
-  }
+  if (!isWithinShareLimit(text)) return reject(TOO_LARGE_REASON)
   if (text.trim() === '') return reject('불러올 JSON이 없습니다.')
   let data: unknown
   try {
@@ -145,8 +150,9 @@ export function parseSharedPreset(text: string): ShareResult<TreePreset> {
  * 공유 JSON을 만든다. 받는 쪽과 같은 규칙으로 확인해 불러올 수 없는 JSON은 내보내지 않는다.
  * 이 앱에 없는 장식은 화면에 보이지 않으므로 빼고 만든다.
  */
-export function serializePreset(preset: TreePreset): ShareResult<string> {
-  const text = JSON.stringify({ ...preset, ornaments: preset.ornaments.filter(isRegistered) })
+export function serializePreset({ id, name, ornaments }: TreePreset): ShareResult<string> {
+  const visible = ornaments.filter(({ ornamentId }) => isRegisteredOrnament(ornamentId))
+  const text = JSON.stringify({ id, name, ornaments: visible.map(pickOrnament) })
   const parsed = parseSharedPreset(text)
   return parsed.ok ? { ok: true, value: text } : parsed
 }

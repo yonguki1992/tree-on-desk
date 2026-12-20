@@ -66,7 +66,7 @@ test('빈 이름·긴 이름·잘못된 배치는 저장하지 않는다', () =>
   for (const name of ['', '  ', '가'.repeat(31), null, 1]) {
     assert.throws(() => savePreset(store, name, [star]), TypeError)
   }
-  for (const ornaments of [null, {}, [{}], [{ ...star, x: 2 }], [{ ...star, scale: 0 }]]) {
+  for (const ornaments of [null, {}, [{}], Array(2), [star, , star], [{ ...star, x: 2 }], [{ ...star, scale: 0 }]]) {
     assert.throws(() => savePreset(store, '이름', ornaments), TypeError)
   }
   assert.equal(changes.length, 0)
@@ -96,4 +96,53 @@ test('저장 파일의 프리셋이 3개를 넘으면 유효한 앞의 3개를, 
   const [first, ...rest] = saved(5)
   const { store } = setup({ customPresets: [null, { ...first, ornaments: [future] }, ...rest] })
   assert.deepEqual(store.get().customPresets, [{ ...first, ornaments: [future] }, rest[0], rest[1]])
+})
+
+test('빈 슬롯이나 겹친 ID가 있는 프리셋 목록은 거부한다', () => {
+  const { store, changes } = setup({ customPresets: saved(1) })
+  const [first, second] = saved(2)
+  for (const customPresets of [
+    Array(3),
+    [first, , second],
+    [first, { ...second, id: first!.id }],
+    [{ ...first, ornaments: Array(1) }]
+  ]) {
+    assert.throws(() => store.update({ customPresets }), TypeError)
+  }
+  assert.throws(() => store.update({ ornaments: Array(1) }), TypeError)
+  assert.equal(changes.length, 0)
+})
+
+test('저장 파일의 겹친 프리셋 ID는 이름·순서를 지키며 나누고, 고른 것만 지운다', () => {
+  const customPresets = ['A', 'B', 'C'].map((name) => ({ id: 'same', name, ornaments: [star] }))
+  const { store, reopen } = setup({ customPresets })
+  const restored = store.get().customPresets
+  assert.deepEqual(restored.map(({ name }) => name), ['A', 'B', 'C'])
+  assert.equal(new Set(restored.map(({ id }) => id)).size, 3)
+  assert.deepEqual(reopen().customPresets, restored)
+  deletePreset(store, restored[1]!.id)
+  assert.deepEqual(reopen().customPresets, [restored[0], restored[2]])
+})
+
+test('이 앱에 없는 장식은 새로 받지 않고, 이미 저장돼 있던 것은 계속 쓸 수 있다', () => {
+  const future = { ...star, instanceId: 'f', ornamentId: 'future' }
+  const clean = setup({ ornaments: [star] })
+  assert.throws(() => savePreset(clean.store, '이름', [star, future]), /등록되지 않은 장식: future/)
+  assert.throws(() => clean.store.update({ ornaments: [future] }), TypeError)
+  assert.throws(
+    () => clean.store.update({ customPresets: [{ id: 'p', name: 'n', ornaments: [future] }] }),
+    TypeError
+  )
+  assert.equal(clean.changes.length, 0)
+
+  for (const initial of [
+    { ornaments: [future] },
+    { customPresets: [{ id: 'p', name: 'n', ornaments: [future] }] }
+  ]) {
+    const { store } = setup(initial)
+    store.update({ ornaments: [future, star] })
+    savePreset(store, '이름', [future, star])
+    assert.deepEqual(store.get().customPresets.at(-1)!.ornaments, [future, star])
+    assert.throws(() => store.update({ ornaments: [{ ...future, ornamentId: 'other' }] }), TypeError)
+  }
 })

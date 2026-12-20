@@ -1,4 +1,6 @@
+import { isRegisteredOrnament } from './ornaments.ts'
 import type { PlacedOrnament, TreePreset, WidgetSize, WidgetState } from './types.ts'
+import { uniqueIds } from './uniqueIds.ts'
 
 export const MIN_WIDGET_WIDTH = 280
 export const MAX_WIDGET_WIDTH = 560
@@ -37,6 +39,14 @@ type Check = (value: unknown) => boolean
 
 export const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
+/** every는 빈 슬롯을 건너뛰므로 모든 자리를 직접 확인한다. */
+function isListOf<Item>(value: unknown, check: (item: unknown) => item is Item): value is Item[] {
+  if (!Array.isArray(value)) return false
+  for (let index = 0; index < value.length; index += 1) {
+    if (!check(value[index])) return false
+  }
+  return true
+}
 const isBoolean: Check = (value) => typeof value === 'boolean'
 const isId: Check = (value) => typeof value === 'string' && value.length > 0
 const isRatio: Check = (value) => typeof value === 'number' && value >= 0 && value <= 1
@@ -66,8 +76,7 @@ export function isTreePreset(value: unknown): value is TreePreset {
     isRecord(value) &&
     isId(value.id) &&
     typeof value.name === 'string' &&
-    Array.isArray(value.ornaments) &&
-    value.ornaments.every(isPlacedOrnament)
+    isListOf(value.ornaments, isPlacedOrnament)
   )
 }
 
@@ -81,9 +90,12 @@ const CHECKS: Record<keyof WidgetState, Check> = {
   hasSeenOnboarding: isBoolean,
   position: (value) =>
     value === null || (isRecord(value) && Number.isFinite(value.x) && Number.isFinite(value.y)),
-  ornaments: (value) => Array.isArray(value) && value.every(isPlacedOrnament),
+  ornaments: (value) => isListOf(value, isPlacedOrnament),
   customPresets: (value) =>
-    Array.isArray(value) && value.length <= MAX_CUSTOM_PRESETS && value.every(isTreePreset)
+    Array.isArray(value) &&
+    value.length <= MAX_CUSTOM_PRESETS &&
+    isListOf(value, isTreePreset) &&
+    new Set(value.map(({ id }) => id)).size === value.length
 }
 
 /** 계약에 맞지 않는 변경은 일부만 적용하지 않고 전체를 거부한다. */
@@ -93,6 +105,23 @@ export function assertStatePatch(patch: unknown): asserts patch is Partial<Widge
     if (!Object.hasOwn(CHECKS, key)) throw new TypeError(`알 수 없는 상태 필드: ${key}`)
     if (!CHECKS[key as keyof WidgetState](value)) throw new TypeError(`잘못된 상태 값: ${key}`)
   }
+}
+
+const ornamentIds = ({ ornaments = [], customPresets = [] }: Partial<WidgetState>): string[] =>
+  [ornaments, ...customPresets.map((preset) => preset.ornaments)].flatMap((placed) =>
+    placed.map(({ ornamentId }) => ornamentId)
+  )
+
+/**
+ * 이 앱에 없는 장식을 새로 들이지 않는다. 다른 버전이 저장해 이미 상태에 있던 장식 ID는
+ * 지우지 않고 유지하므로, 그 장식이 섞인 배치도 계속 적용하고 저장할 수 있다.
+ */
+export function assertKnownOrnaments(patch: Partial<WidgetState>, current: WidgetState): void {
+  const unknown = ornamentIds(patch).filter((id) => !isRegisteredOrnament(id))
+  if (unknown.length === 0) return
+  const kept = new Set(ornamentIds(current))
+  const added = unknown.find((id) => !kept.has(id))
+  if (added !== undefined) throw new TypeError(`등록되지 않은 장식: ${added}`)
 }
 
 /** 이전 버전이 저장한 조명·크기 값을 현재 계약으로 옮긴다. */
@@ -105,14 +134,14 @@ function migrateLegacy(saved: Record<string, unknown>): Record<string, unknown> 
   return next
 }
 
-/** 저장 파일을 읽는다. 없거나 잘못된 필드만 기본값으로 두고, 목록과 프리셋 안의 장식은 유효한 항목을 살린다. 프리셋이 한도를 넘으면 앞의 것만 남긴다. */
+/** 저장 파일을 읽는다. 없거나 잘못된 필드만 기본값으로 두고, 목록과 프리셋 안의 장식은 유효한 항목을 살린다. 프리셋은 겹친 ID를 나누고 한도까지만 남긴다. */
 export function restoreWidgetState(saved: unknown): WidgetState {
   const state = structuredClone(DEFAULT_WIDGET_STATE)
   if (!isRecord(saved)) return state
   const candidate = migrateLegacy(saved)
   if (Array.isArray(saved.ornaments)) candidate.ornaments = saved.ornaments.filter(isPlacedOrnament)
   if (Array.isArray(saved.customPresets)) {
-    candidate.customPresets = saved.customPresets
+    const presets = saved.customPresets
       .map((preset: unknown) =>
         isRecord(preset) && Array.isArray(preset.ornaments)
           ? { ...preset, ornaments: preset.ornaments.filter(isPlacedOrnament) }
@@ -120,6 +149,8 @@ export function restoreWidgetState(saved: unknown): WidgetState {
       )
       .filter(isTreePreset)
       .slice(0, MAX_CUSTOM_PRESETS)
+    const ids = uniqueIds(presets.map(({ id }) => id))
+    candidate.customPresets = presets.map((preset, index) => ({ ...preset, id: ids[index]! }))
   }
   for (const key of Object.keys(CHECKS) as (keyof WidgetState)[]) {
     if (CHECKS[key](candidate[key])) Object.assign(state, { [key]: candidate[key] })

@@ -1,6 +1,13 @@
-import { readFileSync, renameSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { constants, copyFileSync, readFileSync, renameSync } from 'node:fs'
 import type { WidgetState } from '../shared/types.ts'
-import { assertStatePatch, isRecord, restoreWidgetState } from '../shared/widgetState.ts'
+import {
+  assertKnownOrnaments,
+  assertStatePatch,
+  isRecord,
+  MAX_CUSTOM_PRESETS,
+  restoreWidgetState
+} from '../shared/widgetState.ts'
 
 /** electron-store에서 쓰는 부분. `store`에 대입하면 파일에 동기적으로 저장한다. */
 interface Storage {
@@ -26,10 +33,11 @@ export function logFailure(action: () => void): void {
 }
 
 /**
- * 저장 파일을 상태로 읽을 수 없으면 옆에 `.broken-<시각>` 이름으로 옮겨 둔다.
- * 기본값으로 시작해 새로 저장해도 이전 배치와 프리셋을 복구할 원본이 남는다.
+ * 저장을 시작하면 사라질 내용이 있는 파일의 원본을 옆에 남긴다.
+ * - 상태로 읽을 수 없으면 `.broken-<시각>`으로 옮기고 기본값으로 시작한다.
+ * - 개인 프리셋이 한도보다 많으면 `.presets-<내용 해시>`로 복사하고 앞의 것만 쓴다.
  */
-export function setAsideBrokenFile(path: string): void {
+export function preserveSavedFile(path: string): void {
   let text: string
   try {
     text = readFileSync(path, 'utf8')
@@ -38,11 +46,27 @@ export function setAsideBrokenFile(path: string): void {
     throw error
   }
   try {
-    if (isRecord(JSON.parse(text))) return
-  } catch {
+    const saved: unknown = JSON.parse(text)
+    if (isRecord(saved)) {
+      if (Array.isArray(saved.customPresets) && saved.customPresets.length > MAX_CUSTOM_PRESETS) {
+        copyOnce(path, `${path}.presets-${createHash('sha256').update(text).digest('hex').slice(0, 12)}`)
+      }
+      return
+    }
+  } catch (error) {
     // JSON이 아니면 아래에서 옮긴다.
+    if (!(error instanceof SyntaxError)) throw error
   }
   renameSync(path, `${path}.broken-${Date.now()}`)
+}
+
+/** 저장하기 전에 여러 번 실행해도 같은 원본은 한 번만 남긴다. */
+function copyOnce(from: string, to: string): void {
+  try {
+    copyFileSync(from, to, constants.COPYFILE_EXCL)
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error
+  }
 }
 
 export function createWidgetStore(
@@ -54,6 +78,7 @@ export function createWidgetStore(
     get: () => state,
     update(patch) {
       assertStatePatch(patch)
+      assertKnownOrnaments(patch, state)
       const next = { ...state, ...patch }
       storage.store = { ...next }
       state = next

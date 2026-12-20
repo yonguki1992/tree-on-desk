@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import { app, BrowserWindow, dialog, screen } from 'electron'
-import type { BrowserWindowConstructorOptions } from 'electron'
+import type { BrowserWindowConstructorOptions, WebFrameMain } from 'electron'
 import type { WidgetState } from '../shared/types.ts'
 import { clampToWorkArea, fitSize, positionBeside, type Rect, treeWindowSize } from './position.ts'
 
@@ -111,6 +111,12 @@ const EDITOR_MIN_SIZE = { width: 720, height: 560 }
 /** Linux는 창 크기에 제목 표시줄이 들어가지 않고 열기 전에는 높이를 알 수 없어 넉넉히 비워 둔다. */
 const TITLE_BAR = process.platform === 'linux' ? 48 : 0
 
+let editorWindow: BrowserWindow | null = null
+
+/** 편집 창의 최상위 화면인지 확인한다. 안에 들어간 다른 프레임은 아니다. */
+export const isEditorFrame = (frame: WebFrameMain | null): boolean =>
+  frame !== null && frame === editorWindow?.webContents.mainFrame
+
 /** 편집 창을 놓을 수 있는 영역. 위젯이 없으면 주 모니터를 쓴다. */
 function editorArea(widget: Rect | undefined): Rect {
   const display = widget ? screen.getDisplayMatching(widget) : screen.getPrimaryDisplay()
@@ -137,8 +143,12 @@ export const openEditorWindow = singleton(
       backgroundColor: '#1c2a2b'
     })
     confirmUnappliedClose(win)
+    editorWindow = win
     onOpenChange(true)
-    win.once('closed', () => onOpenChange(false))
+    win.once('closed', () => {
+      editorWindow = null
+      onOpenChange(false)
+    })
     return win
   }
 )

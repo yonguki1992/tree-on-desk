@@ -2,13 +2,13 @@ import { join } from 'node:path'
 import { app, screen } from 'electron'
 import ElectronStore from 'electron-store'
 import { broadcastState, registerIpc } from './ipc.ts'
-import { createWidgetStore, setAsideBrokenFile } from './store.ts'
+import { createWidgetStore, preserveSavedFile } from './store.ts'
 import { type CommonMenu, createCommonMenu, setApplicationMenu } from './trayAndMenu.ts'
 import { createTreeController } from './treeController.ts'
-import { createTreeWindow, openEditorWindow, openOnboardingWindow } from './windows.ts'
+import { createTreeWindow, isEditorFrame, openEditorWindow, openOnboardingWindow } from './windows.ts'
 
 function start(): void {
-  setAsideBrokenFile(join(app.getPath('userData'), 'config.json'))
+  preserveSavedFile(join(app.getPath('userData'), 'config.json'))
   const storage = new ElectronStore<Record<string, unknown>>({ name: 'config' })
   let menu: CommonMenu | null = null
   const store = createWidgetStore(storage, (state) => {
@@ -44,7 +44,7 @@ function start(): void {
       quit: () => app.quit()
     })
     menu = commonMenu
-    registerIpc(store, tree, commonMenu.popup)
+    registerIpc(store, tree, commonMenu.popup, isEditorFrame)
     openTree()
     app.on('activate', openTree)
   })

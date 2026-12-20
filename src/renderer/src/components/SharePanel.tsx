@@ -1,8 +1,10 @@
 import { useState } from 'react'
+import { unlessInterrupted } from '../../../shared/interruptible'
 import {
-  MAX_SHARE_BYTES,
+  isWithinShareLimit,
   parseSharedPreset,
   serializePreset,
+  TOO_LARGE_REASON,
   trimPresetName
 } from '../../../shared/presets'
 import type { PlacedOrnament, TreePreset } from '../../../shared/types'
@@ -19,10 +21,12 @@ export default function SharePanel({ name, ornaments, onImport }: Props): React.
   const [text, setText] = useState('')
   const [message, setMessage] = useState<Message | null>(null)
 
+  const refuse = (reason: string): void =>
+    setMessage({ text: `${reason} 지금 배치는 그대로입니다.`, failed: true })
   const importText = (source: string): void => {
     const parsed = parseSharedPreset(source)
     if (!parsed.ok) {
-      setMessage({ text: `${parsed.reason} 지금 배치는 그대로입니다.`, failed: true })
+      refuse(parsed.reason)
       return
     }
     const preset = { ...parsed.value, name: trimPresetName(parsed.value.name) || '공유받은 트리' }
@@ -45,17 +49,30 @@ export default function SharePanel({ name, ornaments, onImport }: Props): React.
     }
   }
   const paste = async (): Promise<void> => {
-    let pasted: string
+    setMessage(null)
+    let result: { text: string | null } | null
     try {
-      pasted = await window.api.clipboard.readText()
+      // 클립보드 응답이 늦는 동안 다른 조작을 했으면 그 결과를 덮지 않는다.
+      result = await unlessInterrupted(
+        window,
+        window.api.clipboard.readText().then((pasted) => ({ text: pasted }))
+      )
     } catch (error) {
       console.error('클립보드를 읽지 못했습니다.', error)
       setMessage({ text: '클립보드를 읽을 수 없습니다. 아래에 직접 붙여넣어 주세요.', failed: true })
       return
     }
-    // 아주 긴 내용을 입력란에 넣으면 화면이 멈출 수 있다. 어차피 거부되므로 넣지 않는다.
-    if (pasted.length <= MAX_SHARE_BYTES) setText(pasted)
-    importText(pasted)
+    if (result === null) refuse('다른 조작을 해서 붙여넣기를 취소했습니다.')
+    else if (result.text === null) refuse(TOO_LARGE_REASON)
+    else {
+      setText(result.text)
+      importText(result.text)
+    }
+  }
+  /** 넘치는 입력은 일부만 잘라 받지 않고 통째로 거부한다. */
+  const enter = (next: string): void => {
+    if (isWithinShareLimit(next)) setText(next)
+    else refuse(TOO_LARGE_REASON)
   }
 
   return (
@@ -80,7 +97,13 @@ export default function SharePanel({ name, ornaments, onImport }: Props): React.
         rows={4}
         spellCheck={false}
         value={text}
-        onChange={(event) => setText(event.target.value)}
+        onPaste={(event) => {
+          // 입력란에 들어가기 전에 막아야 큰 내용을 화면에 그리지 않는다.
+          if (isWithinShareLimit(event.clipboardData.getData('text'))) return
+          event.preventDefault()
+          refuse(TOO_LARGE_REASON)
+        }}
+        onChange={(event) => enter(event.target.value)}
       />
       <button type="button" disabled={text.trim() === ''} onClick={() => importText(text)}>
         입력한 JSON 불러오기
