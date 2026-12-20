@@ -13,15 +13,15 @@
 | OS | 파일 | 실행 |
 | --- | --- | --- |
 | Windows 10/11 (x64) | `tree-on-desk-<버전>-win-x64.exe` | 포터블 실행 파일을 더블클릭 |
-| macOS (Apple Silicon) | `tree-on-desk-<버전>-mac-arm64.dmg` 또는 `.zip` | dmg를 열어 응용 프로그램 폴더로 옮긴 뒤 실행 |
-| macOS (Intel) | `tree-on-desk-<버전>-mac-x64.dmg` 또는 `.zip` | 위와 같음 |
+| macOS 13 이상 (Apple Silicon) | `tree-on-desk-<버전>-mac-arm64.dmg` 또는 `.zip` | dmg: 열어서 `Tree on Desk.app`을 응용 프로그램 폴더로 끌어다 놓고 실행. zip: 압축을 풀어 나온 `Tree on Desk.app`을 응용 프로그램 폴더로 옮긴 뒤 실행 |
+| macOS 13 이상 (Intel) | `tree-on-desk-<버전>-mac-x64.dmg` 또는 `.zip` | 위와 같음 |
 | Linux (x64) | `tree-on-desk-<버전>-linux-x86_64.AppImage` | `chmod +x`로 실행 권한을 준 뒤 실행 |
 
 처음 실행하면 사용법이 나옵니다. 트리나 트레이 아이콘을 우클릭하면 메뉴가 열리고, 메뉴의 **사용법 다시 보기**로 다시 볼 수 있습니다. 설정은 OS의 앱 데이터 폴더 아래 `tree-on-desk`에 저장됩니다.
 
 ### 서명하지 않은 배포본 안내
 
-이 배포본은 코드 서명 인증서 없이 만듭니다. 처음 실행할 때 OS가 경고를 띄웁니다.
+이 배포본은 코드 서명 인증서 없이 만듭니다. 처음 실행할 때 OS가 경고를 띄웁니다. 아래 방법으로 경고를 넘기는 것은 이 저장소의 [Releases](https://github.com/yonguki1992/tree-on-desk/releases)에서 직접 받은 파일일 때만 하세요.
 
 - **Windows SmartScreen**: "Windows의 PC 보호" 창에서 **추가 정보** → **실행**을 누릅니다.
 - **macOS Gatekeeper**: ad-hoc 서명만 되어 있어 "확인되지 않은 개발자" 경고가 나옵니다. 앱을 우클릭(또는 Control+클릭)해 **열기**를 고르거나, **시스템 설정 → 개인정보 보호 및 보안**에서 **그래도 열기**를 누릅니다. macOS 15 이상에서는 시스템 설정 경로만 쓸 수 있습니다.
@@ -30,7 +30,7 @@
 
 X11 세션과, Wayland 세션의 XWayland에서 동작합니다. 네이티브 Wayland는 지원하지 않습니다. 투명 창의 클릭 투과와 창 위치 지정이 X11에 의존하기 때문입니다.
 
-AppImage는 실행할 때 `--ozone-platform=x11`을 자동으로 붙여 Wayland 세션에서도 XWayland로 뜹니다. 직접 `--ozone-platform=<값>`을 넘기면 그 값을 씁니다. AppImage 실행에 FUSE가 필요합니다. FUSE가 없으면 `--appimage-extract-and-run`을 붙여 실행합니다.
+AppImage는 실행할 때 `--ozone-platform=x11`을 자동으로 붙여 Wayland 세션에서도 XWayland로 뜹니다. 직접 `--ozone-platform=<값>`(또는 `--ozone-platform <값>`)을 넘기면 그 값을 씁니다. AppImage 실행에 FUSE가 필요합니다. FUSE가 없으면 `--appimage-extract-and-run`을 붙여 실행합니다.
 
 트레이 아이콘은 StatusNotifierItem(AppIndicator)을 지원하는 패널에 나타납니다. GNOME은 AppIndicator 확장이 필요합니다. 트레이가 없어도 트리 우클릭 메뉴로 모든 기능을 쓸 수 있습니다.
 

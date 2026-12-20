@@ -36,7 +36,7 @@
 | `src/renderer/src/components/` | props만으로 그리는 공용 트리(`TreeCanvas`), 조명(`LightLayer`), 장식 팔레트(`OrnamentPalette`), 프리셋 패널(`PresetPanel`), 공유 JSON 입력과 불러오기(`SharePanel`), 미리보기 오른쪽 위의 공유 버튼(`ShareButton`), 본체·장식의 클릭 영역과 Linux 창 모양(`hitMask`), 테마별 에셋 주소 |
 | `electron.vite.config.ts`, `tsconfig*.json` | 빌드 설정과 Node(main·preload)/Web(renderer) 타입 검사 범위 |
 | `electron-builder.yml` | 배포 패키징. Windows 포터블 exe(x64), macOS dmg·zip(arm64·x64, ad-hoc 서명), Linux AppImage(x64). app.asar에는 `out/`과 런타임 의존성만 넣고 트레이 아이콘은 밖에 둔다 |
-| `scripts/after-pack-linux.mjs` | Linux 실행 파일을 `<이름>.bin`으로 바꾸고 같은 이름의 셸 런처로 감싸 `--ozone-platform=x11`을 붙인다. 사용자가 `--ozone-platform`을 넘기면 그 값을 쓴다 |
+| `scripts/after-pack-linux.mjs` | Linux 실행 파일을 `<이름>.bin`으로 바꾸고 같은 이름의 셸 런처로 감싸 `--ozone-platform=x11`을 붙인다. 사용자가 `--ozone-platform`을 넘기면 그 값을 쓰고, 공백으로 나눈 형태는 Chromium이 읽는 등호 형태로 바꾼다. 값이 없으면 종료 코드 2로 알린다. `--` 뒤 앱 인자는 건드리지 않는다 |
 | `build/`, `scripts/make-app-icons.py` | 배포용 앱 아이콘(png·ico·icns)과 생성 스크립트. 픽셀 테마의 트리·전구·첫 추천 프리셋을 앱과 같은 좌표로 겹친다 |
 | `resources/tray/` | OS별 트레이 아이콘(Windows ico, macOS 템플릿 이미지, Linux png) |
 | `.github/workflows/release.yml` | 수동 실행과 `v*` 태그에서 세 OS 배포본을 만들어 아티팩트로 올린다. 태그면 `package.json` 버전과 맞는지 확인하고 Release 초안에 붙인다 |
