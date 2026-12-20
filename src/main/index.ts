@@ -70,6 +70,12 @@ function start(): void {
   })
 }
 
+// 배포본은 productName('Tree on Desk')을 앱 이름으로 써서 저장 위치가 달라진다.
+// 개발 중과 같은 tree-on-desk 폴더를 쓰도록 단일 실행 잠금보다 먼저 정한다. --user-data-dir을 넘기면 그 값을 쓴다.
+if (!app.commandLine.hasSwitch('user-data-dir')) {
+  app.setPath('userData', join(app.getPath('appData'), 'tree-on-desk'))
+}
+
 // 두 프로세스가 같은 저장 파일을 덮어쓰지 않도록 하나만 실행한다.
 if (app.requestSingleInstanceLock()) start()
 else app.quit()

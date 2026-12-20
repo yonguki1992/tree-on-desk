@@ -10,11 +10,11 @@
 
 | 경로 | 책임 |
 | --- | --- |
-| `src/main/index.ts` | 앱 수명주기와 단일 실행. 저장소·위젯 창·메뉴·IPC를 연결. 사용법을 본 적이 없으면 위젯이 보인 뒤 사용법 창을 연다 |
+| `src/main/index.ts` | 앱 수명주기와 단일 실행. 저장 위치를 앱 데이터 폴더의 `tree-on-desk`로 고정(배포본의 productName과 무관, `--user-data-dir`을 넘기면 그 값). 저장소·위젯 창·메뉴·IPC를 연결. 사용법을 본 적이 없으면 위젯이 보인 뒤 사용법 창을 연다 |
 | `src/main/windows.ts` | 위젯·트리 꾸미기(`#/editor`)·사용법(`#/onboarding`) 창 생성. 트리 꾸미기와 사용법은 하나씩만 연다. 트리 꾸미기는 처음 열 때 위젯 옆에 놓고, 작업 영역이 작으면 창을 줄여 전체가 보이게 한다. 적용하지 않은 변경이 있는 트리 꾸미기 창은 확인을 받고 닫으며 앱 종료는 막지 않는다 |
 | `src/main/onboardingController.ts` | 사용법 창을 하나만 열고, 열린 동안 주 모니터의 작업 영역을 덮게 유지(배율·모니터 구성 변경 대응). 사용자가 닫으면 봤다고 기록한다. 불러오기에 실패하거나 화면 프로세스가 죽으면 기록 없이 창을 없애 메뉴로 다시 열 수 있게 한다 |
 | `src/main/treeController.ts` | 위젯 창의 크기·드래그·위치 저장·클릭 투과. Windows·macOS는 포인터 판정에 따라 마우스 무시를 켜고 끄고, Linux는 창 모양(`setShape`)을 트리 윤곽으로 자른다. 트리 꾸미기 창이 열린 동안에는 저장값을 두고 위젯의 항상 위만 잠시 푼다 |
-| `src/main/menuTemplate.ts`, `src/main/trayAndMenu.ts` | 트리 우클릭과 트레이가 함께 쓰는 메뉴 항목, 트레이 아이콘과 앱 메뉴 |
+| `src/main/menuTemplate.ts`, `src/main/trayAndMenu.ts` | 트리 우클릭과 트레이가 함께 쓰는 메뉴 항목, 트레이 아이콘과 앱 메뉴. 트레이 아이콘은 배포본에서 `resources/tray`(extraResources), 개발 중에는 저장소의 `resources/tray`에서 읽는다 |
 | `src/main/store.ts` | 위젯 상태의 단일 기준. 변경을 검증해 합치고 `electron-store` 파일에 저장. 읽을 수 없는 파일은 `config.json.broken-<시각>`으로, 개인 프리셋이 3개를 넘는 파일은 `config.json.presets-<내용 해시>`로 원본을 보존. 이 앱에 없는 장식은 시작할 때 저장 파일에 있던 것만 앱을 끌 때까지 허용 |
 | `src/main/position.ts` | 창 크기·위치 계산(작업 영역 보정, 드래그, 포인터 기준 크기 변경, 위젯 옆 창 배치) |
 | `src/main/ipc.ts` | 상태 조회·변경과 위젯 조작 IPC. 위젯 조작과 크기 변경은 위젯 창이 보낸 것만 처리. 상태 변경은 위젯과 편집 창만 할 수 있고, 창 위치와 사용법 기록은 Main만 바꾼다. 확정 상태를 열린 창에 전달. 개인 프리셋 저장·삭제와 클립보드는 편집 창이 보낸 요청만 처리 |
@@ -35,6 +35,11 @@
 | `src/renderer/src/pages/OnboardingPage.tsx`, `onboarding.css` | 사용법 화면. 어두운 배경 위 3장 카드를 스와이프·좌우 키·점으로 넘긴다. 현재 점은 막대로 늘어난다. 작업 영역이 작으면 그림을 줄이거나 숨기고 글을 스크롤한다. 그림은 `TreeCanvas`와 추천 프리셋을 다시 쓰고, 종료는 창을 닫기만 하며 기록은 Main이 한다 |
 | `src/renderer/src/components/` | props만으로 그리는 공용 트리(`TreeCanvas`), 조명(`LightLayer`), 장식 팔레트(`OrnamentPalette`), 프리셋 패널(`PresetPanel`), 공유 JSON 입력과 불러오기(`SharePanel`), 미리보기 오른쪽 위의 공유 버튼(`ShareButton`), 본체·장식의 클릭 영역과 Linux 창 모양(`hitMask`), 테마별 에셋 주소 |
 | `electron.vite.config.ts`, `tsconfig*.json` | 빌드 설정과 Node(main·preload)/Web(renderer) 타입 검사 범위 |
+| `electron-builder.yml` | 배포 패키징. Windows 포터블 exe(x64), macOS dmg·zip(arm64·x64, ad-hoc 서명), Linux AppImage(x64). app.asar에는 `out/`과 런타임 의존성만 넣고 트레이 아이콘은 밖에 둔다 |
+| `scripts/after-pack-linux.mjs` | Linux 실행 파일을 `<이름>.bin`으로 바꾸고 같은 이름의 셸 런처로 감싸 `--ozone-platform=x11`을 붙인다. 사용자가 `--ozone-platform`을 넘기면 그 값을 쓴다 |
+| `build/`, `scripts/make-app-icons.py` | 배포용 앱 아이콘(png·ico·icns)과 생성 스크립트. 픽셀 테마의 트리·전구·첫 추천 프리셋을 앱과 같은 좌표로 겹친다 |
+| `resources/tray/` | OS별 트레이 아이콘(Windows ico, macOS 템플릿 이미지, Linux png) |
+| `.github/workflows/release.yml` | 수동 실행과 `v*` 태그에서 세 OS 배포본을 만들어 아티팩트로 올린다. 태그면 `package.json` 버전과 맞는지 확인하고 Release 초안에 붙인다 |
 
 ## 앱 개발·검증 명령
 
@@ -55,7 +60,18 @@ Linux의 Wayland 세션에서는 X11(XWayland)로 실행한다. Electron이 시�
 npm run dev -- -- --ozone-platform=x11
 ```
 
-배포 패키징(`electron-builder`)은 T008에서 추가한다.
+### 배포 패키징
+
+각 OS의 배포본은 그 OS에서 만든다. 결과는 `dist/`에 생긴다. 서명 인증서는 쓰지 않는다.
+
+```sh
+npm run package:linux   # tree-on-desk-<버전>-linux-x86_64.AppImage
+npm run package:win     # tree-on-desk-<버전>-win-x64.exe (portable)
+npm run package:mac     # tree-on-desk-<버전>-mac-{arm64,x64}.{dmg,zip}
+node --test scripts/after-pack-linux.test.mjs   # Linux 런처의 인자 처리(Windows 제외)
+```
+
+GitHub Actions `Release` 워크플로는 Node 24로 `npm ci` → `typecheck` → `test` → `build` → `electron-builder --publish never`를 OS마다 실행한다. `v*` 태그면 Release 초안을 만든다. `electron-winstaller`의 설치 스크립트는 Squirrel.Windows용이라 쓰지 않으며 npm의 설치 스크립트 승인 목록에 넣지 않는다.
 
 ## 하네스 검증과 업데이트
 
