@@ -30,6 +30,9 @@ export const ORNAMENTS: readonly Ornament[] = [
   { id: 'pinecone', name: '솔방울', widthRatio: 0.11, width: 12, height: 15 }
 ]
 
+export const isRegisteredOrnament = (ornamentId: string): boolean =>
+  ORNAMENTS.some(({ id }) => id === ornamentId)
+
 export interface Box {
   x: number
   y: number

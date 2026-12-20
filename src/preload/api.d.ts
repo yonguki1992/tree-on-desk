@@ -1,5 +1,5 @@
 import type { Box } from '../shared/ornaments'
-import type { Point, RendererStatePatch, ViewSize, WidgetState } from '../shared/types'
+import type { PlacedOrnament, Point, RendererStatePatch, ViewSize, WidgetState } from '../shared/types'
 
 /** 위젯 창(#/)에서만 동작한다. 다른 창이 부르면 Main이 거부한다. 좌표는 창 왼쪽 위 기준이다. */
 export interface TreeApi {
@@ -19,6 +19,20 @@ export interface TreeApi {
   stepWidth: (steps: number, atCursor: boolean) => void
 }
 
+/** 개인 프리셋. 결과는 저장까지 끝난 전체 상태이며 위젯의 배치는 바꾸지 않는다. */
+export interface PresetApi {
+  /** 새 ID로 저장한다. 이미 3개면 거부한다. */
+  save: (name: string, ornaments: PlacedOrnament[]) => Promise<WidgetState>
+  delete: (id: string) => Promise<WidgetState>
+}
+
+/** 트리 꾸미기 창에서만 동작한다. 공유 JSON 한도(UTF-8 64KiB)까지만 다룬다. */
+export interface ClipboardApi {
+  /** 한도를 넘으면 내용을 보내지 않고 null을 돌려준다. */
+  readText: () => Promise<string | null>
+  writeText: (text: string) => Promise<void>
+}
+
 export interface WindowApi {
   platform: string
   getVersion: () => Promise<string>
@@ -27,6 +41,8 @@ export interface WindowApi {
   updateState: (patch: RendererStatePatch) => Promise<WidgetState>
   /** 확정된 상태를 받는다. 돌려준 함수를 부르면 구독을 끝낸다. */
   onStateChanged: (listener: (state: WidgetState) => void) => () => void
+  presets: PresetApi
+  clipboard: ClipboardApi
   tree: TreeApi
 }
 

@@ -1,0 +1,110 @@
+.editor-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.editor .editor-tabs button {
+  flex: 1;
+  padding: 8px 4px;
+  background: transparent;
+}
+
+.editor .editor-tabs button[aria-selected='true'] {
+  font-weight: 600;
+  background: #3b5556;
+}
+
+.palette[hidden],
+.presets[hidden] {
+  display: none;
+}
+
+.presets {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.presets section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.presets h2,
+.presets p,
+.presets ul {
+  margin: 0;
+  padding: 0;
+}
+
+.presets h2 {
+  font-size: 14px;
+}
+
+.presets p {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.presets p:empty {
+  display: none;
+}
+
+.presets p[data-failed='true'] {
+  color: #ffab9f;
+}
+
+.presets ul {
+  display: grid;
+  gap: 4px;
+  list-style: none;
+}
+
+.presets li,
+.presets form,
+.preset-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.editor .presets button {
+  padding: 6px 10px;
+}
+
+.editor .presets li button:first-child,
+.editor .preset-actions button {
+  flex: 1;
+  min-width: 0;
+}
+
+.editor .presets li button:first-child {
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 화면 전체는 선택을 막지만 입력란에서는 글자를 선택하고 복사할 수 있어야 한다. */
+.presets input,
+.presets textarea {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  padding: 6px 8px;
+  font: inherit;
+  color: inherit;
+  border: 1px solid #4c6667;
+  border-radius: 8px;
+  background: #172223;
+  user-select: text;
+}
+
+.presets textarea {
+  flex: none;
+  font-size: 12px;
+  resize: none;
+}

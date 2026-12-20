@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef } from 'react'
+import { useEffect, useReducer, useRef, useState } from 'react'
 import {
   currentLayout,
   draftNotice,
@@ -9,6 +9,7 @@ import {
 import { placeOnTop, removeOrnament } from '../../../shared/ornamentEdit'
 import type { PlacedOrnament, WidgetState } from '../../../shared/types'
 import OrnamentPalette from '../components/OrnamentPalette'
+import PresetPanel from '../components/PresetPanel'
 import TreeCanvas from '../components/TreeCanvas'
 import { useOrnamentDrag } from './useOrnamentDrag'
 import { useWidgetState } from './useWidgetState'
@@ -19,6 +20,14 @@ const NOTICES = {
   applied: '트리에 적용했습니다.',
   failed: '저장하지 못했습니다. 꾸민 배치는 그대로 있으니 다시 적용해 주세요.'
 }
+
+const TABS = [
+  ['ornaments', '장식'],
+  ['presets', '프리셋 · 공유']
+] as const
+
+const isTextField = (element: Element | null): element is HTMLElement =>
+  element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement
 
 export default function EditorPage(): React.JSX.Element | null {
   const state = useWidgetState()
@@ -36,6 +45,7 @@ function Editor({ state }: { state: WidgetState }): React.JSX.Element {
   const [editing, dispatch] = useReducer(draftReducer, state.ornaments, initDraft)
   // effect로 늦추면 적용 직후 이전 배치가 한 번 보일 수 있어 그리기 전에 맞춘다.
   if (editing.source !== state.ornaments) dispatch({ type: 'saved', ornaments: state.ornaments })
+  const [tab, setTab] = useState<(typeof TABS)[number][0]>('ornaments')
   const ornaments = currentLayout(editing)
   const dirty = isDirty(editing)
   const saving = editing.submitted !== null
@@ -61,7 +71,11 @@ function Editor({ state }: { state: WidgetState }): React.JSX.Element {
 
   useEffect(() => {
     const onEscape = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape' && !event.repeat && !cancel()) window.close()
+      // 한글 조합을 취소하는 ESC는 입력기가 쓴다.
+      if (event.key !== 'Escape' || event.repeat || event.isComposing || cancel()) return
+      // 입력 중에는 창을 닫지 않고 입력란에서만 나온다.
+      if (isTextField(document.activeElement)) document.activeElement.blur()
+      else window.close()
     }
     window.addEventListener('keydown', onEscape)
     return () => window.removeEventListener('keydown', onEscape)
@@ -103,8 +117,26 @@ function Editor({ state }: { state: WidgetState }): React.JSX.Element {
         </div>
       </section>
       <aside>
-        <h1>장식</h1>
-        <OrnamentPalette theme={state.theme} onGrab={grabNew} />
+        <div className="editor-tabs" role="tablist">
+          {TABS.map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={tab === id}
+              onClick={() => setTab(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <OrnamentPalette hidden={tab !== 'ornaments'} theme={state.theme} onGrab={grabNew} />
+        <PresetPanel
+          hidden={tab !== 'presets'}
+          customPresets={state.customPresets}
+          ornaments={ornaments}
+          onLoad={edit}
+        />
       </aside>
       <footer>
         <p role="status" data-failed={notice === 'failed'}>
