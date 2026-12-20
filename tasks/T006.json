@@ -1,7 +1,7 @@
 {
   "id": "T006",
   "title": "추천·개인 프리셋과 JSON 공유",
-  "status": "review",
+  "status": "done",
   "owner": "claude",
   "branch": "feat/T006-presets-share",
   "dependsOn": [
