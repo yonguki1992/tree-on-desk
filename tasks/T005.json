@@ -1,7 +1,7 @@
 {
   "id": "T005",
   "title": "오꾸 편집과 적용",
-  "status": "in_progress",
+  "status": "review",
   "owner": "claude",
   "branch": "feat/T005-ornament-editor",
   "dependsOn": [
@@ -37,7 +37,8 @@
     "반영 후 재검증 / Linux Mint 22.3, Node v24.22.1, Electron 45.7.0, 격리된 Xvfb + metacity / 성공 / npm test 73개, typecheck·build, 빌드 앱 E2E 65개(기존 48, 추가 17), 개발 모드 5개 통과. 추가 항목: 새 장식·기존 장식의 네 모서리 배치와 0·1 저장, 끄는 중 창 크기 변경, 저장 응답을 1.5초 늦춘 상태의 편집·연타(요청 1번)·실패, 외부 배치 변경 추적, 다른 포인터의 취소 무시. 저장 지연·실패는 시험 중에만 Main inspector로 넣었고, 다른 포인터의 취소는 만든 이벤트로 확인했다(터치 실기 미실행)",
     "로컬 Codex 재검토(4b0fa8c): https://github.com/yonguki1992/tree-on-desk/pull/12 의 [Codex] 재검토 댓글. 기존 5건 반영 확인, 신규 P2 1건(P2-5: 저장 중 제출 전 배치로 다시 편집하면 미적용 표시와 닫기 확인이 빠지고, 응답이 알림보다 먼저 오면 편집이 사라짐)",
     "P2-5 반영: 저장은 성공 응답과 제출한 배치의 알림을 모두 받아야 끝난 것으로 보며 순서는 상관없다. 저장 중에는 초안이 저장된 배치와 제출한 배치 중 하나와만 달라도 미적용으로 본다",
-    "P2-5 재검증 / Linux Mint 22.3, Node v24.22.1, Electron 45.7.0, 격리된 Xvfb + metacity / 성공 / npm test 77개(추가 4개: 응답·알림의 두 순서와 편집 시점 조합, 이전 배치 알림, 외부 배치, 실패), typecheck·build, 빌드 앱 E2E 73개(추가 8개: 저장을 3.5초 늦추거나 실패시킨 상태에서 전체 비우기의 미적용 안내·닫기 확인창·초안 유지·재적용), 개발 모드 5개 통과. 응답이 알림보다 먼저 오는 순서는 실앱에서 만들지 못해 reducer 테스트로만 확인"
+    "P2-5 재검증 / Linux Mint 22.3, Node v24.22.1, Electron 45.7.0, 격리된 Xvfb + metacity / 성공 / npm test 77개(추가 4개: 응답·알림의 두 순서와 편집 시점 조합, 이전 배치 알림, 외부 배치, 실패), typecheck·build, 빌드 앱 E2E 73개(추가 8개: 저장을 3.5초 늦추거나 실패시킨 상태에서 전체 비우기의 미적용 안내·닫기 확인창·초안 유지·재적용), 개발 모드 5개 통과. 응답이 알림보다 먼저 오는 순서는 실앱에서 만들지 못해 reducer 테스트로만 확인",
+    "로컬 Codex 재검토(63d392e): https://github.com/yonguki1992/tree-on-desk/pull/12#issuecomment-7882615642. P2-5 해결과 기존 5건 종결 확인, 신규 P0~P2 없음, review 복귀 권고. npm test 77개와 타입 검사 통과, 재빌드와 GUI 실행은 하지 않음. 선택적 P3 1건(다른 곳에서도 배치를 저장하게 되면, 제출한 배치의 알림을 화면이 관찰하지 못할 때 적용·되돌리기가 저장 대기 상태에 남을 수 있음)은 reducer 호출로만 확인됐고 현재 사용자 조작에서 재현된 것이 아니며 이번에 반영하지 않았다. 63d392e의 CI verify 통과"
   ],
-  "handoff": "base=develop c175246. 적용 경로는 updateState({ ornaments })이고 초안은 EditorPage에만 있다. T006은 프리셋을 draftReducer의 edit으로 초안에 넣으면 같은 적용 흐름을 쓴다. 프리셋 영역은 오른쪽 팔레트 아래에 둘 수 있다. PR: https://github.com/yonguki1992/tree-on-desk/pull/12. 로컬 Codex의 277be7d 지적 5건과 4b0fa8c 재검토 지적 1건(P2-5)을 반영했고 새 head는 재검토 전이다. 다음 행동: 로컬 Codex 재검토와 CI 확인 뒤 review로 되돌린다."
+  "handoff": "base=develop c175246. 적용 경로는 updateState({ ornaments })이고 초안은 EditorPage에만 있다. T006은 프리셋을 draftReducer의 edit으로 초안에 넣으면 같은 적용 흐름을 쓴다. 프리셋 영역은 오른쪽 팔레트 아래에 둘 수 있다. PR: https://github.com/yonguki1992/tree-on-desk/pull/12. 로컬 Codex가 63d392e 재검토를 마쳤고 신규 P0~P2는 없다. 선택적 P3 1건은 미반영으로 남아 있으며 외부 배치 동시 저장을 도입할 때 확인한다(T006 관련, evidence 참고). 다음 행동: 용욱님이 병합 여부를 판단한다."
 }
