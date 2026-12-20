@@ -1,7 +1,7 @@
 {
   "id": "T006-A",
   "title": "오너먼트 팔레트 스왑 확장과 추천 프리셋 다듬기",
-  "status": "review",
+  "status": "done",
   "owner": "claude",
   "branch": "feat/T006-A-ornament-variants",
   "dependsOn": [
