@@ -19,20 +19,23 @@ export function registerIpc(
 ): void {
   ipcMain.handle('app:get-version', () => app.getVersion())
   ipcMain.handle('state:get', () => store.get())
-  ipcMain.handle('state:update', (event, patch: unknown) => tree.updateFrom(event.sender, patch))
+  /** 사용법 창은 상태를 바꿀 일이 없으므로 위젯과 편집 창의 요청만 받는다. */
+  ipcMain.handle('state:update', (event, patch: unknown) => {
+    if (!tree.isSender(event.sender) && !isEditorFrame(event.senderFrame)) {
+      throw new Error('위젯과 트리 꾸미기 창만 쓸 수 있습니다.')
+    }
+    return tree.updateFrom(event.sender, patch)
+  })
 
-  ipcMain.handle('preset:save', (_event, name: unknown, ornaments: unknown) =>
-    savePreset(store, name, ornaments)
-  )
-  ipcMain.handle('preset:delete', (_event, id: unknown) => deletePreset(store, id))
-
-  /** Renderer는 clipboard 모듈을 쓸 수 없어 Main이 대신 읽고 쓴다. 편집 창의 요청만 받는다. */
-  const onEditor = (channel: string, handle: (value: unknown) => Promise<unknown>): void => {
-    ipcMain.handle(channel, (event, value: unknown) => {
+  /** 프리셋과 클립보드는 편집 창의 요청만 받는다. Renderer는 clipboard 모듈을 쓸 수 없어 Main이 대신 읽고 쓴다. */
+  const onEditor = (channel: string, handle: (...values: unknown[]) => unknown): void => {
+    ipcMain.handle(channel, (event, ...values: unknown[]) => {
       if (!isEditorFrame(event.senderFrame)) throw new Error('트리 꾸미기 창만 쓸 수 있습니다.')
-      return handle(value)
+      return handle(...values)
     })
   }
+  onEditor('preset:save', (name, ornaments) => savePreset(store, name, ornaments))
+  onEditor('preset:delete', (id) => deletePreset(store, id))
   onEditor('clipboard:read-text', () => readShareText(clipboard))
   onEditor('clipboard:write-text', (text) => writeShareText(clipboard, text))
 

@@ -159,10 +159,13 @@ export function createTreeController({ store, screen, createWindow, platform }: 
     setShape,
     getCursor: (): Point => (win ? cursorInWindow(win) : { x: -1, y: -1 }),
     update: (patch: unknown): WidgetState => update(patch),
-    /** Renderer가 보낸 변경. 창 위치는 Main만, 창 크기는 위젯 창만 바꿀 수 있다. */
+    /** Renderer가 보낸 변경. 창 위치와 사용법을 봤다는 기록은 Main만, 창 크기는 위젯 창만 바꿀 수 있다. */
     updateFrom(sender: unknown, patch: unknown): WidgetState {
       assertStatePatch(patch)
       if ('position' in patch) throw new TypeError('창 위치는 Renderer에서 바꿀 수 없습니다.')
+      if ('hasSeenOnboarding' in patch) {
+        throw new TypeError('사용법을 봤다는 기록은 Renderer에서 바꿀 수 없습니다.')
+      }
       if ('width' in patch && !isSender(sender)) {
         throw new TypeError('위젯 크기는 위젯 창에서만 바꿀 수 있습니다.')
       }

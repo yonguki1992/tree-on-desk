@@ -1,25 +1,57 @@
 {
   "id": "T007",
   "title": "최초 실행 온보딩",
-  "status": "todo",
+  "status": "review",
   "owner": "claude",
-  "branch": "",
+  "branch": "feat/T007-onboarding",
   "dependsOn": [
     "T004"
   ],
   "scope": [
     "src/main/windows.ts",
     "src/main/index.ts",
+    "src/main/onboardingController.ts와 테스트",
+    "src/main/ipc.ts, src/main/treeController.ts와 테스트, src/shared/types.ts, src/preload/api.d.ts(사용법 기록과 프리셋 변경 권한)",
+    "src/shared/onboarding.ts와 테스트",
     "src/renderer/src/App.tsx",
-    "src/renderer/src/pages/OnboardingPage.tsx",
-    "가이드 스타일",
-    "tasks/T007.json 및 해당 작업 인계 기록"
+    "src/renderer/src/pages/OnboardingPage.tsx, onboarding.css",
+    "src/renderer/src/pages/PlaceholderPage.tsx 삭제와 global.css의 관련 스타일 제거",
+    "docs/PROJECT.md 모듈 표, docs/design/review/onboarding.png",
+    "tasks/T007.json 및 해당 작업 인계 기록, tasks/T008.json(이관한 완료 조건)"
   ],
   "acceptance": [
-    "최초 실행 시 주 모니터 workArea를 덮는 투명·무테·항상 위 창에 rgba(0,0,0,0.6) 배경과 중앙 카드를 표시한다. 서로 다른 배율의 모니터에서 범위를 확인한다.",
+    "최초 실행 시 주 모니터 workArea를 덮는 투명·무테·항상 위 창에 rgba(0,0,0,0.6) 배경과 중앙 카드를 표시한다. 배율이 서로 다른 실제 모니터에서의 확인은 T008에서 한다(용욱님 결정).",
     "이동·잠금 → 우클릭·트리 꾸미기·조명·테마 → 프리셋 공유의 세 장을 스와이프·좌우 키로 탐색하고 점 3개로 현재 위치를 표시한다.",
     "시작하기·상단 건너뛰기·ESC 각각 종료 후 hasSeenOnboarding이 저장된다. 재실행 때 자동 표시되지 않고 양쪽 컨텍스트 메뉴에서 다시 열 수 있다."
   ],
-  "evidence": [],
-  "handoff": "T004의 #/onboarding 진입점을 연결한다. 공유 경로가 겹치면 앞 카드의 반영을 확인한다."
+  "evidence": [
+    "npm test / Linux Mint 22.3, Node v24.22.1 / 성공 / 120개 통과. 추가 7개: 카드 범위, 스와이프 판정, 끄는 동안의 이동, 작업 영역 맞춤, 배율·모니터 변경 대응, 닫힘 알림과 구독 해제",
+    "npm run typecheck, npm run build, node --test scripts/branch-guard.test.mjs(12개) / 같은 환경 / 성공",
+    "빌드된 앱 E2E / 격리된 Xvfb 1920x1080 + metacity 합성 모드, Electron 45.7.0, XTEST 마우스·키보드와 트레이 DBus 메뉴 / 성공 / 54개 통과. 작업 영역을 덮는 범위, 흰 바탕이 60% 어두워짐, 카드 중앙, 포커스, 항상 위 위젯보다 앞, 마우스·에뮬레이션 터치 스와이프, 좌우 키, 점, 시작하기·건너뛰기·ESC 종료와 저장, 재실행 미표시, 트리·트레이 메뉴로 다시 열기, 창 하나 유지, 보는 중 앱 종료, 저장 실패",
+    "작업 영역·배율 E2E(위 54개에 포함) / 성공 / 패널이 생기고 사라질 때와 원점이 (100,30)인 작업 영역에 맞춤. 배율 125%·150%·250%에서 전체를 덮고 카드와 글이 잘리지 않음",
+    "주 모니터 변경: 실행 중인 앱에 모의 작업 영역과 display-added 이벤트를 주어 창이 옮겨 가는 것을 확인. 실제 모니터 2대가 아니다",
+    "화면 캡처 육안 확인: 카드 3장, docs/design/review/onboarding.png",
+    "미실행: 배율이 서로 다른 실제 모니터 2대(완료 조건 1번의 일부). Xvfb에서는 Electron이 모니터를 1대로만 인식해 만들지 못했다",
+    "미실행: Windows·macOS 실기와 실제 터치 화면(장비 없음), 개발 모드, 기존 트리 꾸미기·프리셋 E2E 회귀, lint(저장소에 스크립트와 설정이 없음)",
+    "로컬 Codex 검토(b6b3cda): https://github.com/yonguki1992/tree-on-desk/pull/15#issuecomment-7885527595. P0·P1 없음, P2 5건, 수정 후 재검토 권고. 위 기록은 b6b3cda까지의 결과이고 아래는 P2 반영 후의 결과다",
+    "P2 반영 4건: 위젯이 표시되는 시점에 hasSeenOnboarding을 다시 확인, 작은 작업 영역에서 여백·그림을 줄이고 글을 세로로 스크롤, 로드 실패·화면 프로세스 종료 때 원인을 기록하고 본 것으로 저장하지 않은 채 창을 없애 메뉴로 다시 열 수 있게 함, Renderer의 hasSeenOnboarding 변경 거부와 사용법 창의 상태·프리셋 변경 거부",
+    "npm test / Linux Mint 22.3, Node v24.22.1 / 성공 / 128개 통과. 사용법 창 테스트를 11개로 늘림: 표시 지연과 메뉴 종료 순서, 중복 창, 저장 실패 후 재시도, 앱 종료, 로드 실패, 화면 프로세스 종료. Renderer의 기록 변경 거부는 treeController 테스트에 추가",
+    "npm run typecheck, npm run build, node --test scripts/branch-guard.test.mjs(12개) / 같은 환경 / 성공",
+    "빌드된 앱 E2E / 격리된 Xvfb + metacity, Electron 45.7.0 / 성공 / 기존 54개 재통과, 추가 48개 통과. 위젯 표시를 7초 늦춘 상태에서 트레이로 열고 닫기, 없는 파일 로드, 화면 프로세스 SIGKILL, IPC 거부, 작업 영역 853x480·640x360·480x300·400x240·320x240에서 카드 3장의 글 끝까지 접근과 버튼 위치, 휠·터치 세로 스크롤과 가로 스와이프의 구분, 스크롤바 끌기, Tab 이동. 작은 작업 영역은 앱이 읽는 주 모니터 값을 바꿔 만들었다",
+    "기존 기능 회귀 E2E / 같은 환경 / 성공 / 트리 꾸미기 73개, 프리셋 57개 통과",
+    "미실행(P2 5번): 배율이 서로 다른 실제 모니터 2대에서의 범위, 주 모니터 변경, 연결 해제. 현재 장비에 해당 모니터 구성이 없고 Xvfb로도 만들 수 없다. 완료 조건 1번의 이 부분은 충족을 확인하지 못했다",
+    "로컬 Codex 재검토(4e209e2ce7cfccd96d0cc51c348650ea2fea97be): https://github.com/yonguki1992/tree-on-desk/pull/15#issuecomment-7885824765. 기존 P2 4건 해결 확인, 신규 P0~P2 없음, 권고는 검토 완료·사용자 판단 대기. P2 5번(배율이 다른 실제 모니터 2대)은 미해결. npm test와 typecheck, branch-guard 12개 독립 실행 성공, E2E는 독립 재실행하지 않음. 4e209e2의 CI 성공",
+    "재검토의 선택적 P3 1건(미반영): onboardingController 테스트의 로그 횟수 검사가 --test-isolation=none 실행에서 Node 경고까지 세어 127/128로 실패한다. 기본 npm test는 128개 모두 통과한다",
+    "용욱님 결정(agy 전달, 66db9ea 이후): 배율이 서로 다른 실제 모니터 2대 실기(P2 5번)를 T008 배포본 인수 검증으로 이관한다. 확인 범위는 작업 영역 범위, 주 모니터 변경, 연결 해제이며 T008 완료 조건에 추가했다",
+    "용욱님 추가 요청(agy 전달): 사용법 카드의 점 3개를 ai-token-tracker GuideSwiper의 ElasticPills와 같은 동작·접근성·모션으로 바꾼다. 색은 이 앱에 맞추고 순수 CSS로 옮김",
+    "단계 표시 변경 후 npm run typecheck, npm test(128개), npm run build, node --test scripts/branch-guard.test.mjs(12개) / Linux Mint 22.3, Node v24.22.1 / 성공. 단위 테스트는 늘리지 않음(CSS와 마크업 변경)",
+    "단계 표시 변경 후 빌드된 앱 E2E / 격리된 Xvfb + metacity, Electron 45.7.0 / 성공 / 기존 온보딩 102개 재통과(시험의 점 선택자만 새 마크업에 맞춤), 추가 15개 통과: 크기·간격·색, tab 역할과 선택 상태, 22px를 넘었다 돌아오는 전환, hover, 누름 축소, 키보드 초점 아웃라인, Enter 선택, 동작 줄이기 설정. 캡처 육안 확인 후 docs/design/review/onboarding.png 교체. 트리 꾸미기·프리셋 E2E는 해당 코드가 바뀌지 않아 다시 실행하지 않음",
+    "로컬 Codex 재검토(e92348c): https://github.com/yonguki1992/tree-on-desk/pull/15#issuecomment-7886245817. T008 이관을 인정해 이전 P2 5번 종결. 신규 P2 2건(탭의 초점·본문 연결, 클릭 영역 축소)과 P3 1건(비선택 점 대비), 수정 후 재검토 권고",
+    "용욱님 결정(agy 전달): 점 간격보다 클릭 영역 24px을 우선한다. 비선택 점은 불투명도 40%, hover는 65%로 올린다. 이에 따라 점 사이 간격은 원본의 8px보다 넓다",
+    "위 3건 반영: 탭과 본문을 id·aria-controls·tabpanel·aria-labelledby로 연결, 선택된 탭만 Tab 순서에 둠, 탭이나 본문에 초점이 있으면 카드를 넘길 때 초점도 새 단계로 이동, 본문에 키보드로 접근. 버튼 최소 너비 24px",
+    "접근성 반영 후 npm run typecheck, npm test(128개), npm run build, node --test scripts/branch-guard.test.mjs(12개) / Linux Mint 22.3, Node v24.22.1 / 성공. 단위 테스트는 늘리지 않음(DOM 초점 동작이라 E2E로 확인)",
+    "접근성 반영 후 빌드된 앱 E2E / 격리된 Xvfb + metacity, Electron 45.7.0 / 성공 / 기존 온보딩 102개 재통과, 단계 표시는 40개로 늘려 통과: 탭 초점→화살표→Enter·Space, 양 끝, 본문 초점과 320x240 키보드 스크롤, 스와이프 뒤 Tab 재진입, 버튼 너비 30·24·24px와 높이 24px, 화면에서 잰 비선택 점 대비 3.35:1. 캡처 육안 확인 후 docs/design/review/onboarding.png 교체. 스크린리더와 실제 터치 화면은 미실행",
+    "로컬 Codex 재검토(35095cc948d77fc30a884afa6df7cdbcd195a2ec): https://github.com/yonguki1992/tree-on-desk/pull/15#issuecomment-7886447858. 직전 P2 2건과 P3 1건 해결 확인, 신규 P0~P3 없음, 권고는 검토 완료·사용자 판단 대기. npm test 128개, typecheck, branch-guard 12개 독립 실행 성공, E2E는 독립 재실행하지 않음. 이전 선택적 P3(테스트 로그 횟수 검사)는 미반영으로 남음. 35095cc의 CI 성공"
+  ],
+  "handoff": "base=develop 1ac5dee. PR: https://github.com/yonguki1992/tree-on-desk/pull/15. 마지막으로 검토받은 head는 35095cc이고 이후 커밋은 이 카드의 review 복귀 기록만 담는다. 앱을 종료하거나 화면이 고장 나서 닫힌 경우에는 hasSeenOnboarding을 저장하지 않는다. 배율이 다른 실제 모니터 확인은 용욱님 결정으로 T008에서 한다. 다음 행동: 용욱님이 PR 병합 여부를 결정한다."
 }

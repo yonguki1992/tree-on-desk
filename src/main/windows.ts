@@ -74,6 +74,7 @@ function singleton<Args extends unknown[]>(
 
 let quitting = false
 app.once('before-quit', () => (quitting = true))
+export const isQuitting = (): boolean => quitting
 
 /**
  * 편집 창은 적용하지 않은 변경이 있으면 beforeunload로 닫기를 막는다. 이때 확인을 받고 닫는다.
@@ -153,10 +154,11 @@ export const openEditorWindow = singleton(
   }
 )
 
-export const openOnboardingWindow = singleton(() =>
-  createWindow('/onboarding', {
+export function createOnboardingWindow(): BrowserWindow {
+  return createWindow('/onboarding', {
     ...OVERLAY,
     ...screen.getPrimaryDisplay().workArea,
+    title: '사용법',
     alwaysOnTop: true
   })
-)
+}

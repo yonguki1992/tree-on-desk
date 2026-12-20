@@ -165,17 +165,20 @@ test('끄는 중에 크기를 바꿔도 다음 이동에서 창이 튀지 않는
   assert.deepEqual(changes.at(-1)!.position, { x: x + 1, y })
 })
 
-test('다른 창은 위젯 크기를, 모든 창은 위치를 바꿀 수 없고 나머지 변경은 받는다', () => {
+test('다른 창은 위젯 크기를, 모든 창은 위치와 사용법 기록을 바꿀 수 없고 나머지 변경은 받는다', () => {
   const { tree, win, changes, bounds } = setup()
   const editor = {}
   assert.throws(() => tree.updateFrom(editor, { width: 560 }), TypeError)
   assert.throws(() => tree.updateFrom(editor, { theme: 'vector', width: 560 }), TypeError)
   for (const sender of [editor, win.webContents]) {
     assert.throws(() => tree.updateFrom(sender, { position: { x: 0, y: 0 } }), TypeError)
+    for (const hasSeenOnboarding of [true, false]) {
+      assert.throws(() => tree.updateFrom(sender, { theme: 'vector', hasSeenOnboarding }), TypeError)
+    }
     assert.throws(() => tree.updateFrom(sender, null), TypeError)
   }
   assert.equal(changes.length, 0)
-  tree.updateFrom(editor, { ornaments: [], customPresets: [], hasSeenOnboarding: true })
+  tree.updateFrom(editor, { ornaments: [], customPresets: [] })
   tree.updateFrom(win.webContents, { width: 420 })
   assert.equal(changes.length, 2)
   assert.equal(bounds().width, 420)
