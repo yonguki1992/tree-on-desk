@@ -1,0 +1,35 @@
+{
+  "id": "T006-C",
+  "title": "프리셋 공유의 내보내기·불러오기 분리",
+  "status": "in_progress",
+  "owner": "claude",
+  "branch": "feat/T006-C-share-two-track",
+  "dependsOn": [
+    "T006-B"
+  ],
+  "scope": [
+    "src/renderer/src/components/SharePanel.tsx, presets.css",
+    "src/renderer/src/pages/OnboardingPage.tsx 3번 카드 문구",
+    "src/main/ipc.ts, src/main/shareClipboard.ts와 테스트, src/preload/index.ts, src/preload/api.d.ts의 클립보드 읽기 제거",
+    "src/shared/interruptible.ts와 테스트 제거",
+    "docs/PROJECT.md 모듈 표, docs/TODO.md",
+    "tasks/T006-C.json"
+  ],
+  "acceptance": [
+    "내보내기: 복사 버튼을 눌렀을 때만 읽기 전용 JSON을 표시하고, 클립보드 쓰기에 실패하면 그 JSON을 키보드로 선택해 복사할 수 있다.",
+    "불러오기: '붙여넣기' 버튼 없이 받은 JSON을 입력란에 넣고 버튼으로 불러온다. UTF-8 64KiB를 넘는 입력은 통째로 거부한다.",
+    "안내는 트랙별로 따로 보인다. 늦게 나타나는 복사 안내나 JSON 때문에 불러오기 버튼 클릭이 사라지지 않는다.",
+    "'프리셋 · 공유' 탭을 떠나면 두 안내와 내보낸 JSON을 지우고 불러오기 입력은 남긴다.",
+    "배치나 공유 이름이 실제로 바뀌면 내보낸 JSON과 복사 안내를 지우고 진행 중인 복사의 늦은 안내도 버린다. 배열 참조만 바뀌면 유지한다.",
+    "두 입력란에 서로 다른 접근성 이름이 있다.",
+    "쓰지 않는 클립보드 읽기 IPC·API와 interruptible을 제거한다."
+  ],
+  "evidence": [
+    "npm run typecheck, npm test(130개), npm run build, node --test scripts/branch-guard.test.mjs(12개) / Linux Mint 22.3, Node v24.22.1 / 성공. 테스트 수는 135개에서 제거한 코드의 테스트 5개가 빠진 것이고 신규 단위 테스트는 없음. 화면 동작은 아래 E2E로 확인",
+    "빌드된 앱 공유 E2E / 격리된 Xvfb 1920x1080 + metacity, Electron 45.7.0, 실제 마우스·키보드·클립보드 / 성공 / 49개 통과. 복사 성공·실패, Tab·Ctrl+A·Ctrl+C로 JSON 복사, 탭 전환·배치·이름 변경 때 초기화, 늦은 복사 성공·실패 무효화, 적용과 같은 이름 저장 뒤 유지, 입력 보존, 잘못된 JSON, 64KiB 경계와 초과, 101개 배치 거부, 누르는 동안 복사 안내가 도착해도 불러오기 클릭 유지, 최소 창 크기에서 스크롤. 클립보드 실패와 지연은 Main의 IPC 핸들러를 바꿔 재현",
+    "작은 화면과 사용법 카드 E2E / Xvfb 1920x1080과 910x512 / 성공 / 각각 5개 통과. 910x512에서는 꾸미기 창 안쪽이 910x464. 복사 결과가 스크롤 없이 보이고, 누르는 동안 안내가 와도 클릭이 유지되며, 사용법 3번 문구가 잘리지 않음",
+    "프리셋 회귀 E2E / Xvfb 1920x1080 / 성공 / 44개 통과. T006의 시험에서 '붙여넣기' 버튼 단계를 입력란 붙여넣기와 불러오기로 바꾸고 붙여넣기 지연 시험은 제거. 첫 실행의 실패 1건은 시험 스크립트 치환 오류여서 고친 뒤 다시 통과",
+    "미실행: Windows·macOS 실기(장비 없음), 개발 모드, 화면 낭독기, 트리 꾸미기 회귀 E2E(해당 코드를 바꾸지 않음), lint(저장소에 스크립트와 설정이 없음)"
+  ],
+  "handoff": "base=develop a6f6f41. 불러오기를 위, 내보내기를 맨 아래에 두어 늦게 나타나는 복사 결과가 불러오기 버튼을 밀지 않게 했다. 남은 위험: '내 프리셋'의 저장·삭제 안내는 공유 영역보다 위에 있어, 저장을 기다리는 동안 누른 버튼은 밀릴 수 있다(기존 동작, 이번 범위 밖). 다음 행동: 로컬 Codex가 PR을 검토한다."
+}

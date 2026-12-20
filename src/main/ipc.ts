@@ -3,7 +3,7 @@ import type { WebFrameMain } from 'electron'
 import type { WidgetState } from '../shared/types.ts'
 import { deletePreset, savePreset } from './presets.ts'
 import { logFailure, type WidgetStore } from './store.ts'
-import { readShareText, writeShareText } from './shareClipboard.ts'
+import { writeShareText } from './shareClipboard.ts'
 import type { TreeController } from './treeController.ts'
 
 /** 확정된 상태를 열린 모든 창에 보낸다. */
@@ -27,7 +27,7 @@ export function registerIpc(
     return tree.updateFrom(event.sender, patch)
   })
 
-  /** 프리셋과 클립보드는 편집 창의 요청만 받는다. Renderer는 clipboard 모듈을 쓸 수 없어 Main이 대신 읽고 쓴다. */
+  /** 프리셋과 클립보드는 편집 창의 요청만 받는다. Renderer는 clipboard 모듈을 쓸 수 없어 Main이 대신 쓴다. */
   const onEditor = (channel: string, handle: (...values: unknown[]) => unknown): void => {
     ipcMain.handle(channel, (event, ...values: unknown[]) => {
       if (!isEditorFrame(event.senderFrame)) throw new Error('트리 꾸미기 창만 쓸 수 있습니다.')
@@ -36,7 +36,6 @@ export function registerIpc(
   }
   onEditor('preset:save', (name, ornaments) => savePreset(store, name, ornaments))
   onEditor('preset:delete', (id) => deletePreset(store, id))
-  onEditor('clipboard:read-text', () => readShareText(clipboard))
   onEditor('clipboard:write-text', (text) => writeShareText(clipboard, text))
 
   ipcMain.handle('tree:get-cursor', (event) => {

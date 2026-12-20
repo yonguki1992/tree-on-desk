@@ -19,12 +19,12 @@
 | `src/main/position.ts` | 창 크기·위치 계산(작업 영역 보정, 드래그, 포인터 기준 크기 변경, 위젯 옆 창 배치) |
 | `src/main/ipc.ts` | 상태 조회·변경과 위젯 조작 IPC. 위젯 조작과 크기 변경은 위젯 창이 보낸 것만 처리. 상태 변경은 위젯과 편집 창만 할 수 있고, 창 위치와 사용법 기록은 Main만 바꾼다. 확정 상태를 열린 창에 전달. 개인 프리셋 저장·삭제와 클립보드는 편집 창이 보낸 요청만 처리 |
 | `src/main/presets.ts` | 개인 프리셋 저장·삭제. 이름과 3개 한도를 확인하고 새 ID를 만든다. 위젯 배치는 바꾸지 않는다 |
-| `src/main/shareClipboard.ts` | 공유 JSON 한도(UTF-8 64KiB) 안에서 클립보드 읽기·쓰기 |
+| `src/main/shareClipboard.ts` | 공유 JSON 한도(UTF-8 64KiB) 안에서 클립보드 쓰기 |
 | `src/shared/types.ts`, `src/shared/widgetState.ts` | Main·preload·renderer 공용 상태 타입, 기본값·크기 규격·유효성 검사와 이전 저장값 변환 |
 | `src/shared/ornaments.ts` | 오너먼트 16종 목록과 상대 좌표를 캔버스 좌표로 바꾸는 계산 |
 | `src/shared/ornamentEdit.ts`, `src/shared/ornamentDraft.ts` | 편집 화면의 좌표 변환·이동·삭제 판정과 배치 목록 계산. `ornamentDraft.ts`는 초안과 저장된 배치의 전환 |
 | `src/shared/presets.ts` | 추천 프리셋 3종, 공유 JSON을 만들고 읽을 때의 검증과 안전 상한 |
-| `src/shared/uniqueIds.ts`, `src/shared/interruptible.ts`, `src/shared/latest.ts`, `src/shared/messageSlot.ts` | 겹친 ID 나누기, 기다리는 동안 새 입력이 있으면 늦은 결과를 버리는 처리, 더 새로운 작업이 있었는지 판정, 가장 최근 작업의 안내만 남기는 처리 |
+| `src/shared/uniqueIds.ts`, `src/shared/latest.ts`, `src/shared/messageSlot.ts` | 겹친 ID 나누기, 더 새로운 작업이 있었는지 판정, 가장 최근 작업의 안내만 남기는 처리 |
 | `src/shared/onboarding.ts` | 사용법 카드의 범위 제한과 스와이프 판정 |
 | `src/shared/lights.ts` | 무작위 점멸의 다음 조합과 간격 계산 |
 | `src/shared/hitTest.ts`, `src/shared/widthInput.ts` | 불투명 영역 판정과 창 모양 사각형, 창 모양의 재계산 시점(`shapeSync`), 휠·단축키를 크기 단계로 바꾸는 계산 |
@@ -33,7 +33,7 @@
 | `src/renderer/src/pages/WidgetPage.tsx`, `useTreeInteraction.ts` | 위젯 화면. 상태를 구독(`useWidgetState.ts`, 편집 화면과 공용)해 TreeCanvas에 전달하고, 트리 위의 드래그·우클릭·크기 입력을 Main에 전달 |
 | `src/renderer/src/pages/EditorPage.tsx`, `useOrnamentDrag.ts` | 트리 꾸미기 화면. 초안을 창 안에만 두고 적용할 때만 `updateState({ ornaments })`로 저장. 새 장식 배치와 기존 장식 이동을 같은 끌기로 처리 |
 | `src/renderer/src/pages/OnboardingPage.tsx`, `onboarding.css` | 사용법 화면. 어두운 배경 위 3장 카드를 스와이프·좌우 키·점으로 넘긴다. 현재 점은 막대로 늘어난다. 작업 영역이 작으면 그림을 줄이거나 숨기고 글을 스크롤한다. 그림은 `TreeCanvas`와 추천 프리셋을 다시 쓰고, 종료는 창을 닫기만 하며 기록은 Main이 한다 |
-| `src/renderer/src/components/` | props만으로 그리는 공용 트리(`TreeCanvas`), 조명(`LightLayer`), 장식 팔레트(`OrnamentPalette`), 프리셋과 공유 패널(`PresetPanel`, `SharePanel`), 본체·장식의 클릭 영역과 Linux 창 모양(`hitMask`), 테마별 에셋 주소 |
+| `src/renderer/src/components/` | props만으로 그리는 공용 트리(`TreeCanvas`), 조명(`LightLayer`), 장식 팔레트(`OrnamentPalette`), 프리셋 패널(`PresetPanel`), 공유 JSON 불러오기와 내보내기를 나눈 패널(`SharePanel`), 본체·장식의 클릭 영역과 Linux 창 모양(`hitMask`), 테마별 에셋 주소 |
 | `electron.vite.config.ts`, `tsconfig*.json` | 빌드 설정과 Node(main·preload)/Web(renderer) 타입 검사 범위 |
 
 ## 앱 개발·검증 명령

@@ -18,7 +18,6 @@ const api: WindowApi = {
     delete: (id) => ipcRenderer.invoke('preset:delete', id)
   },
   clipboard: {
-    readText: () => ipcRenderer.invoke('clipboard:read-text'),
     writeText: (text) => ipcRenderer.invoke('clipboard:write-text', text)
   },
   tree: {

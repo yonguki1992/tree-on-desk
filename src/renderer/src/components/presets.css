@@ -67,8 +67,7 @@
 }
 
 .presets li,
-.presets form,
-.preset-actions {
+.presets form {
   display: flex;
   gap: 4px;
 }
@@ -77,8 +76,7 @@
   padding: 6px 10px;
 }
 
-.editor .presets li button:first-child,
-.editor .preset-actions button {
+.editor .presets li button:first-child {
   flex: 1;
   min-width: 0;
 }
@@ -109,4 +107,15 @@
   flex: none;
   font-size: 12px;
   resize: none;
+}
+
+.share-result {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* 늦게 나타나는 안내 두 줄의 자리를 미리 잡아 JSON과 함께 화면에 들어오게 한다. */
+.share-result[data-open='true'] {
+  min-height: 132px;
 }

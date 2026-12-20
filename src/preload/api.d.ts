@@ -26,10 +26,8 @@ export interface PresetApi {
   delete: (id: string) => Promise<WidgetState>
 }
 
-/** 트리 꾸미기 창에서만 동작한다. 공유 JSON 한도(UTF-8 64KiB)까지만 다룬다. */
+/** 트리 꾸미기 창에서만 동작한다. 공유 JSON 한도(UTF-8 64KiB)까지만 쓴다. */
 export interface ClipboardApi {
-  /** 한도를 넘으면 내용을 보내지 않고 null을 돌려준다. */
-  readText: () => Promise<string | null>
   writeText: (text: string) => Promise<void>
 }
 
