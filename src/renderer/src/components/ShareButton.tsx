@@ -25,17 +25,16 @@ export default function ShareButton({ name, ornaments, disabled }: Props): React
     messages.show(null)
   }, [name, ornaments, messages])
 
-  // 안내가 떠 있을 때 창에서 다른 조작을 하면 지운다.
+  // 창에서 다른 조작을 하면 안내를 지우고 기다리던 복사의 안내도 버린다. 복사 자체는 끝까지 한다.
+  // 공유 버튼을 누를 때도 먼저 지우고, 이어지는 onClick이 새 복사를 시작한다.
   useEffect(() => {
-    if (message === null) return
     const clear = (): void => messages.show(null)
-    window.addEventListener('pointerdown', clear, true)
-    window.addEventListener('keydown', clear, true)
+    const types = ['pointerdown', 'keydown', 'click']
+    for (const type of types) window.addEventListener(type, clear, true)
     return () => {
-      window.removeEventListener('pointerdown', clear, true)
-      window.removeEventListener('keydown', clear, true)
+      for (const type of types) window.removeEventListener(type, clear, true)
     }
-  }, [message, messages])
+  }, [messages])
 
   const copy = async (): Promise<void> => {
     const shared = serializePreset({ id: crypto.randomUUID(), name, ornaments })

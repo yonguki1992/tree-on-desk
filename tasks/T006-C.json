@@ -8,7 +8,7 @@
     "T006-B"
   ],
   "scope": [
-    "src/renderer/src/components/ShareButton.tsx, share.css(신규), SharePanel.tsx, PresetPanel.tsx, usePanelMessage.ts, presets.css",
+    "src/renderer/src/components/ShareButton.tsx, share.css(신규), SharePanel.tsx, PresetPanel.tsx, usePanelMessage.ts, presets.css, src/renderer/src/global.css(미리보기 위쪽 여백)",
     "src/renderer/src/pages/EditorPage.tsx(공유 버튼 배치, 프리셋 이름 상태 보관)",
     "src/renderer/src/pages/OnboardingPage.tsx 3번 카드 문구",
     "src/main/ipc.ts, src/main/shareClipboard.ts와 테스트, src/preload/index.ts, src/preload/api.d.ts의 클립보드 읽기 제거",
@@ -20,8 +20,8 @@
     "미리보기 오른쪽 위의 공유 아이콘 버튼으로 어느 탭에서나 편집 중인 배치를 JSON으로 클립보드에 복사한다. 내보낸 JSON을 보여 주는 입력란은 두지 않는다.",
     "공유 JSON의 이름은 입력 중인 프리셋 이름, 없으면 마지막으로 불러오거나 저장한 이름, 그것도 없으면 '나의 트리'다.",
     "복사 성공·실패 안내는 버튼 아래에 겹쳐 표시해 다른 요소를 밀지 않는다. 배치나 이름이 바뀌거나 창에서 다른 조작을 하면 지운다.",
-    "복사를 연달아 하거나 기다리는 동안 배치·이름이 바뀌면 늦은 안내를 버린다. 배열 참조만 바뀌면 유지한다.",
-    "장식을 끄는 동안에는 공유 버튼이 동작하지 않는다.",
+    "복사를 연달아 하거나 기다리는 동안 다른 조작을 하거나 배치·이름이 바뀌면 늦은 안내를 버린다. 복사 자체는 끝까지 한다. 조작 없이 배열 참조만 바뀌면 유지한다.",
+    "장식을 끄는 동안에는 공유 버튼이 동작하지 않는다. 작은 창에서도 오른쪽 위 장식과 버튼이 겹치지 않는다.",
     "'프리셋 불러오기': 받은 JSON을 입력란에 넣고 버튼으로 불러온다. UTF-8 64KiB를 넘는 입력은 통째로 거부한다. 탭을 떠나면 안내를 지우고 입력은 남긴다.",
     "쓰지 않는 클립보드 읽기 IPC·API와 interruptible을 제거한다."
   ],
@@ -37,7 +37,15 @@
     "간소화 후 공유 E2E / 격리된 Xvfb 1920x1080 + metacity, Electron 45.7.0 / 성공 / 43개 통과. 두 탭에서 복사, 공유 이름 규칙, 성공·실패·공유 불가 안내, 클릭·키·배치 변경으로 안내 정리, 늦은 성공·실패 무효화, 연타와 역순 응답, 끄는 중 마우스·키보드 오동작 없음, 64KiB 경계와 초과, 복사해서 다시 불러오기",
     "간소화 후 작은 화면과 사용법 카드 E2E / Xvfb 1920x1080과 910x512 / 성공 / 각각 6개 통과. 누르는 동안 복사 안내가 와도 불러오기 클릭 유지 포함",
     "간소화 후 회귀 E2E / Xvfb 1920x1080 / 성공 / 프리셋 44개, 트리 꾸미기 73개 통과",
-    "간소화 후 미실행: Windows·macOS 실기(장비 없음), 화면 낭독기, lint(저장소에 스크립트와 설정이 없음)"
+    "간소화 후 미실행: Windows·macOS 실기(장비 없음), 화면 낭독기, lint(저장소에 스크립트와 설정이 없음)",
+    "로컬 Codex 재검토(22ecf8eb462661ebe2e624dfcd3429cf2e15f7c6): https://github.com/yonguki1992/tree-on-desk/pull/17#issuecomment-7888949063. P0·P1 없음, P2 2건, 수정 후 재검토 권고. '간소화 후' 기록은 22ecf8e까지의 결과이고 아래는 반영 후의 결과다",
+    "P2 2건 반영: 안내가 비어 있는 대기 중에도 클릭·키 입력으로 늦은 안내를 버림, 미리보기 위쪽에 버튼 자리 44px을 비우고 트리 크기를 그 아래 영역으로 계산. 기본 창(960x720)에서 트리 너비는 476px에서 448px로 줄어듦",
+    "반영 후 npm run typecheck, npm test(130개, 신규 없음), npm run build, node --test scripts/branch-guard.test.mjs(12개) / Linux Mint 22.3, Node v24.22.1 / 성공",
+    "반영 후 공유 E2E / 격리된 Xvfb 1920x1080 + metacity, Electron 45.7.0 / 성공 / 54개 통과. 지연된 복사 성공·실패 중 탭 전환·무관한 클릭·키 입력·끌기 시작·끌기 취소·click 이벤트만 있는 탭 전환 12개를 추가했고, 22ecf8e 빌드에서는 이 12개가 실패",
+    "반영 후 오른쪽 위 장식 E2E / 같은 환경 / 성공 / 13개 통과. 안쪽 크기 960x720·720x560·600x420·512x350과 두 테마에서 x=1, y=0의 배율 1·2 장식과 버튼이 겹치지 않고, 512x350에서 장식 모서리를 잡아 이동·삭제됨. 22ecf8e 빌드에서는 9개 실패. 720x560보다 작은 크기는 시험에서 창의 최소 크기를 낮춰 만듦",
+    "반영 후 장식 16종·두 테마·배율 1·2의 겹침 계산(미리보기 너비 150~1600px, 높이 200~1200px 중 11개) / Node / 성공 / 겹침 0건",
+    "반영 후 작은 화면·회귀 E2E / 성공 / 1920x1080과 910x512에서 각각 6개, 프리셋 44개, 트리 꾸미기 73개 통과",
+    "반영 후 미실행: Windows·macOS 실기(장비 없음), 화면 낭독기, lint(저장소에 스크립트와 설정이 없음)"
   ],
-  "handoff": "base=develop a6f6f41. PR: https://github.com/yonguki1992/tree-on-desk/pull/17. 간소화 후의 head는 재검토 전이다. 클립보드 쓰기에 실패하면 JSON을 직접 복사할 방법은 없고 다시 시도하라고 안내한다. 남은 위험: '내 프리셋'의 저장·삭제 안내는 불러오기 영역보다 위에 있어, 저장을 기다리는 동안 누른 버튼은 밀릴 수 있다(기존 동작, 범위 밖). 다음 행동: 로컬 Codex가 새 head를 재검토한다."
+  "handoff": "base=develop a6f6f41. PR: https://github.com/yonguki1992/tree-on-desk/pull/17. 재검토 P2 2건을 반영한 head는 최종 재검토 전이다. 클립보드 쓰기에 실패하면 JSON을 직접 복사할 방법은 없고 다시 시도하라고 안내한다. 남은 위험: '내 프리셋'의 저장·삭제 안내는 불러오기 영역보다 위에 있어, 저장을 기다리는 동안 누른 버튼은 밀릴 수 있다(기존 동작, 범위 밖). 다음 행동: 로컬 Codex가 새 head를 재검토한다."
 }

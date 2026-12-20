@@ -56,6 +56,8 @@ body,
   display: grid;
   place-items: center;
   margin: 16px;
+  /* 공유 버튼(36px) 자리. 트리 크기는 이 자리를 뺀 영역으로 계산해 작은 창에서도 장식과 겹치지 않는다. */
+  padding-top: 44px;
   container-type: size;
 }
 
