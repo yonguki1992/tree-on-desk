@@ -1,16 +1,16 @@
 {
   "id": "T006",
   "title": "추천·개인 프리셋과 JSON 공유",
-  "status": "review",
+  "status": "in_progress",
   "owner": "claude",
   "branch": "feat/T006-presets-share",
   "dependsOn": [
     "T005"
   ],
   "scope": [
-    "src/shared/presets.ts",
+    "src/shared/presets.ts, uniqueIds.ts, interruptible.ts, ornaments.ts, ornamentEdit.ts",
     "src/shared/widgetState.ts(프리셋 한도와 복원)",
-    "src/main/presets.ts, src/main/ipc.ts",
+    "src/main/presets.ts, shareClipboard.ts, ipc.ts, store.ts, windows.ts, index.ts",
     "src/preload/",
     "src/renderer/src/pages/EditorPage.tsx",
     "src/renderer/src/components/PresetPanel.tsx, SharePanel.tsx, PanelMessage.tsx, presets.css, OrnamentPalette.tsx",
@@ -35,7 +35,16 @@
     "기존 기능 회귀 / 같은 환경 / 성공 / T005 E2E 73개와 23개, 작은 화면 2종 16개, 개발 모드 5개 통과",
     "E2E에서 발견해 수정: 저장 버튼을 연타하면 늘어난 목록의 삭제 버튼이 커서 아래로 와서 방금 저장한 프리셋이 지워졌다. 저장 줄을 목록 위로 옮기고, 삭제는 두 번 눌러야 하며 500ms 안에 이어 누른 클릭은 확인으로 세지 않게 했다",
     "합의 메모에 없던 구현 세부: 프리셋 이름은 30자까지, 이름이 비면 저장 버튼 비활성, 삭제 전 한 번 더 확인, 붙여넣기 버튼은 바로 불러옴, 입력란에서 ESC를 누르면 입력란에서만 나옴, 이 앱에 없는 장식은 복사할 때 제외, 저장 파일의 개인 프리셋이 3개를 넘으면 앞의 3개만 복원",
-    "미실행: lint(저장소에 스크립트와 설정이 없음), Windows·macOS 실기(클립보드, 한글 입력기), 실제 한글 입력기(조합 상태는 DevTools로 만들어 확인), 클립보드 실패 안내(실패를 만들지 못함), OS 배율 125%·150%"
+    "미실행: lint(저장소에 스크립트와 설정이 없음), Windows·macOS 실기(클립보드, 한글 입력기), 실제 한글 입력기(조합 상태는 DevTools로 만들어 확인), 클립보드 실패 안내(실패를 만들지 못함), OS 배율 125%·150%",
+    "로컬 Codex 검토(cbc5b1e): https://github.com/yonguki1992/tree-on-desk/pull/13#issuecomment-7883875244. P0·P1 없음, P2 6건, P3 1건. 7건 모두 반영",
+    "P2-1: 개인 프리셋이 3개를 넘는 저장 파일은 시작할 때 원본을 config.json.presets-<내용 해시>로 복사한다. 같은 내용은 한 번만 남긴다",
+    "P2-2: 장식·프리셋 목록의 빈 슬롯과 겹친 프리셋 ID를 Main이 거부한다. 저장 파일의 겹친 프리셋 ID는 이름과 순서를 지키며 나눈다",
+    "P2-3: 새 프리셋과 state:update에서 이 앱에 없는 장식을 거부한다. 다른 버전이 저장해 이미 상태에 있던 장식 ID는 유지하고 계속 저장할 수 있다. 공유 JSON의 장식 수·배율 상한은 개인 프리셋에 적용하지 않는다",
+    "P2-4: 붙여넣기 응답을 기다리는 동안 새 클릭이나 키 입력이 있으면 취소하고 안내한다",
+    "P2-5: Main이 64KiB(UTF-8)를 넘는 클립보드를 편집 창으로 보내지 않고 쓰기도 거부한다. 입력란은 넘치는 입력을 자르지 않고 통째로 거부한다",
+    "P2-6: 공유 JSON에는 계약에 있는 필드만 담는다",
+    "P3: 클립보드 IPC는 편집 창의 최상위 프레임이 보낸 요청만 받는다",
+    "반영 후 재검증 / Linux Mint 22.3, Node v24.22.1, Electron 45.7.0, 격리된 Xvfb + metacity / 성공 / npm test 108개(추가 9개), typecheck·build, branch-guard 12개, 프리셋 E2E 52개(추가 13개), T005 E2E 73개와 23개, 작은 화면 16개, 개발 모드 5개 통과. 추가 항목: 위젯 창의 클립보드 거부, 응답을 1.2초 늦춘 붙여넣기 중 다른 조작과 연타, 읽기 실패 안내, 64KiB 초과 클립보드와 Ctrl+V, 프리셋 4개·겹친 ID 파일의 원본 보존과 삭제. 지연과 실패는 시험 중에만 Main inspector로 넣었다"
   ],
-  "handoff": "base=develop d980233. 프리셋과 공유 JSON은 EditorPage의 edit()으로 초안에 들어가고 적용 흐름은 T005와 같다. 개인 프리셋 저장은 ornaments를 바꾸지 않으므로 T005의 선택적 P3(외부 배치 동시 저장) 조건은 생기지 않는다. PR: https://github.com/yonguki1992/tree-on-desk/pull/13. 독립 검토 전이다. 다음 행동: 로컬 Codex가 PR을 검토한다(용욱님 결정으로 이번에도 Codex Cloud를 쓰지 않음, agy 전달)."
+  "handoff": "base=develop d980233. 프리셋과 공유 JSON은 EditorPage의 edit()으로 초안에 들어가고 적용 흐름은 T005와 같다. 개인 프리셋 저장은 ornaments를 바꾸지 않으므로 T005의 선택적 P3(외부 배치 동시 저장) 조건은 생기지 않는다. PR: https://github.com/yonguki1992/tree-on-desk/pull/13. 로컬 Codex의 cbc5b1e 지적 7건을 반영했고 새 head는 재검토 전이다. 다음 행동: 로컬 Codex 재검토와 CI 확인 뒤 review로 되돌린다."
 }
