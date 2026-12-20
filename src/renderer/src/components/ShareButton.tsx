@@ -1,12 +1,11 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
-import { isSameLayout } from '../../../shared/ornamentEdit'
+import { useEffect } from 'react'
 import { serializePreset } from '../../../shared/presets'
 import type { PlacedOrnament } from '../../../shared/types'
 import PanelMessage from './PanelMessage'
 import { usePanelMessage } from './usePanelMessage'
 import './share.css'
 
-/** 다른 조작이 없어도 안내를 이만큼만 띄운다. */
+/** 안내를 띄워 두는 시간. 그사이 다른 조작을 해도 닫지 않는다. */
 const MESSAGE_MS = 3000
 
 interface Props {
@@ -18,26 +17,6 @@ interface Props {
 /** 지금 배치를 공유 JSON으로 클립보드에 복사한다. 안내는 미리보기 위에 겹쳐 띄워 다른 조작을 밀지 않는다. */
 export default function ShareButton({ name, ornaments, disabled }: Props): React.JSX.Element {
   const [message, messages] = usePanelMessage()
-  const targetRef = useRef({ name, ornaments })
-
-  // 배치나 이름이 바뀌면 이전 안내를 지우고 기다리던 복사의 안내도 버린다.
-  useLayoutEffect(() => {
-    const previous = targetRef.current
-    targetRef.current = { name, ornaments }
-    if (previous.name === name && isSameLayout(previous.ornaments, ornaments)) return
-    messages.show(null)
-  }, [name, ornaments, messages])
-
-  // 창에서 다른 조작을 하면 안내를 지우고 기다리던 복사의 안내도 버린다. 복사 자체는 끝까지 한다.
-  // 공유 버튼을 누를 때도 먼저 지우고, 이어지는 onClick이 새 복사를 시작한다.
-  useEffect(() => {
-    const clear = (): void => messages.show(null)
-    const types = ['pointerdown', 'keydown', 'click']
-    for (const type of types) window.addEventListener(type, clear, true)
-    return () => {
-      for (const type of types) window.removeEventListener(type, clear, true)
-    }
-  }, [messages])
 
   // 안내가 바뀌거나 지워지면 타이머도 정리해 이전 타이머가 새 안내를 일찍 지우지 않게 한다.
   useEffect(() => {
