@@ -1,0 +1,46 @@
+/* 미리보기 오른쪽 위에 띄운다. 안내는 장식을 끌거나 누르는 데 끼어들지 않는다. */
+.editor-preview > .share {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  width: auto;
+  pointer-events: none;
+}
+
+.editor .share button {
+  display: block;
+  padding: 8px;
+  pointer-events: auto;
+}
+
+.share svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.share p {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: max-content;
+  max-width: 240px;
+  margin: 0;
+  font-size: 12px;
+}
+
+.share p:not(:empty) {
+  padding: 6px 10px;
+  border: 1px solid #4c6667;
+  border-radius: 8px;
+  background: #172223;
+}
+
+.share p[data-failed='true'] {
+  color: #ffab9f;
+}

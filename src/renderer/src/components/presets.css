@@ -67,8 +67,7 @@
 }
 
 .presets li,
-.presets form,
-.preset-actions {
+.presets form {
   display: flex;
   gap: 4px;
 }
@@ -77,8 +76,7 @@
   padding: 6px 10px;
 }
 
-.editor .presets li button:first-child,
-.editor .preset-actions button {
+.editor .presets li button:first-child {
   flex: 1;
   min-width: 0;
 }

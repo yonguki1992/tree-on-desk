@@ -43,7 +43,7 @@ const SLIDES = [
     title: '프리셋을 쓰고 나누세요',
     lines: [
       '‘트리 꾸미기’의 ‘프리셋 · 공유’ 탭에서 추천 프리셋을 불러와 적용해 보세요.',
-      '‘복사’로 만든 JSON을 동료에게 보내면, 동료는 ‘붙여넣기’로 같은 트리를 불러옵니다.'
+      '미리보기의 공유 아이콘을 누르면 JSON이 복사됩니다. 동료는 받은 JSON을 같은 탭의 ‘프리셋 불러오기’에 입력합니다.'
     ],
     picture: RECOMMENDED_PRESETS.map(({ id, ornaments }) => (
       <div key={id} className="guide-tree">
