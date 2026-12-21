@@ -22,5 +22,5 @@
     "npm run typecheck, npm test(155개), npm run build, node --test scripts/branch-guard.test.mjs scripts/after-pack-linux.test.mjs(12+6개), git diff --check / Linux Mint 22.3, Node v24.22.1 / 성공",
     "미실행: 배포본 생성(npm run package:*)과 Release 워크플로·v0.2.1 태그. 버전 갱신 PR 범위가 아니며 병합 뒤 용욱님이 정한다"
   ],
-  "handoff": "base=develop 780bbef. 버전 갱신과 검증을 마치고 PR 검토를 기다린다. 다음 행동: 로컬 Codex 경량 검토 후 용욱님이 병합 여부를 판단한다. 태그와 Release는 병합 뒤 별도로 진행한다."
+  "handoff": "base=develop 780bbef. PR: https://github.com/yonguki1992/tree-on-desk/pull/24. 버전 갱신과 검증을 마치고 PR 검토를 기다린다. 다음 행동: 로컬 Codex 경량 검토 후 용욱님이 병합 여부를 판단한다. 태그와 Release는 병합 뒤 별도로 진행한다."
 }
