@@ -16,7 +16,7 @@
     "npm run typecheck, npm test, npm run build, node --test scripts/branch-guard.test.mjs가 통과한다."
   ],
   "evidence": [
-    "용욱님 결정(agy 요청으로 전달): 1.0.0 버전 갱신은 취소하고 0.2.0으로 진행한다. 브랜치는 저장소 규칙에 맞춰 feat/T010-release-0.2.0을 쓴다",
+    "용욱님 결정(agy 요청으로 전달): 앱 버전을 0.2.0으로 올린다",
     "npm version 0.2.0 --no-git-tag-version / package.json의 version, package-lock.json의 루트 version과 packages[\"\"].version 3곳만 0.1.0에서 0.2.0으로 변경. README·docs·electron-builder.yml·.github에 남은 0.1.0 참조 없음",
     "npm run typecheck, npm test(136개), npm run build, node --test scripts/branch-guard.test.mjs(12개), git diff --check / macOS 15.6.1, Node v24.22.1 / 성공",
     "미실행: 배포본 생성(npm run package:*)과 Release 워크플로·v0.2.0 태그. 버전 갱신 PR 범위가 아니며 병합 뒤 용욱님이 정한다"
