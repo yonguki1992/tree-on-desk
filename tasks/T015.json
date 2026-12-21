@@ -27,5 +27,5 @@
     "npm run typecheck, npm test(180개), npm run build, node --test scripts/branch-guard.test.mjs scripts/after-pack-linux.test.mjs(18개), git diff --check / Linux Mint 22.3, Node v24.22.1 / 성공",
     "미실행: 실제 데스크톱(Cinnamon 작업 표시줄·창 전환기)의 아이콘 표시 육안 확인, Wayland 세션, 개발 모드(npm run dev) 창 아이콘. windows.ts는 Electron 창을 만드는 코드라 단위 테스트를 더하지 않았다. Windows·macOS 배포본은 이 변경으로 동작이 바뀌지 않아 따로 실행하지 않았다"
   ],
-  "handoff": "base=develop 5010b1e. PR: 생성 후 기록. 구현과 검증을 마치고 PR 검토를 기다린다. 다음 행동: 로컬 Codex 검토 후 용욱님이 실제 Linux 데스크톱에서 아이콘을 확인하고 병합 여부를 판단한다."
+  "handoff": "base=develop 5010b1e. PR: https://github.com/yonguki1992/tree-on-desk/pull/31. 구현과 검증을 마치고 PR 검토를 기다린다. 다음 행동: 로컬 Codex 검토 후 용욱님이 실제 Linux 데스크톱에서 아이콘을 확인하고 병합 여부를 판단한다."
 }
