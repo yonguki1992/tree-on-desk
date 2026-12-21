@@ -31,5 +31,5 @@
     "Linux 가상 화면(Xephyr + metacity) 개발 빌드 / 우클릭 메뉴에서 '시작 시 자동 실행'이 위치 잠금 바로 아래에 비활성으로 표시되고, 눌러도 메뉴가 닫히지 않으며 대화 상자·OS 변경 없음 / 성공",
     "미실행: Windows·macOS·Linux 배포본에서 실제로 켜고 끈 뒤 재로그인해 자동으로 뜨는지(실기), Windows 작업 관리자 시작 앱·macOS 시스템 설정 로그인 항목과의 실제 연동, macOS requires-approval 안내 대화 상자 표시, 배포본 생성(npm run package:*). Electron 로그인 항목 API는 단위 테스트에서 대역으로 확인했다. lint는 저장소에 스크립트와 설정이 없음"
   ],
-  "handoff": "base=develop 1390d41. 구현과 검증을 마치고 PR 검토를 기다린다. 다음 행동: 로컬 Codex 검토, 용욱님 3개 OS 배포본 실기(켜기·끄기·재로그인·작업 관리자/로그인 항목 연동) 확인 후 병합 판단."
+  "handoff": "base=develop 1390d41. PR: https://github.com/yonguki1992/tree-on-desk/pull/26. 구현과 검증을 마치고 PR 검토를 기다린다. 다음 행동: 로컬 Codex 검토, 용욱님 3개 OS 배포본 실기(켜기·끄기·재로그인·작업 관리자/로그인 항목 연동) 확인 후 병합 판단."
 }
