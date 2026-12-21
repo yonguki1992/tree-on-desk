@@ -50,6 +50,34 @@ export function menuTemplate(
     { label: '조명 색상', submenu: choices('lightColor', LIGHT_COLORS) },
     { label: '테마', submenu: choices('theme', THEMES) },
     {
+      label: '눈 효과',
+      submenu: [
+        {
+          label: '눈 내리기',
+          type: 'checkbox',
+          checked: state.snowfall,
+          click: () => actions.update({ snowfall: !state.snowfall })
+        },
+        {
+          label: '트리에 눈 덮기',
+          type: 'checkbox',
+          checked: state.treeSnow,
+          click: () => actions.update({ treeSnow: !state.treeSnow })
+        },
+        { type: 'separator' },
+        {
+          label: '모두 켜기',
+          enabled: !(state.snowfall && state.treeSnow),
+          click: () => actions.update({ snowfall: true, treeSnow: true })
+        },
+        {
+          label: '모두 끄기',
+          enabled: state.snowfall || state.treeSnow,
+          click: () => actions.update({ snowfall: false, treeSnow: false })
+        }
+      ]
+    },
+    {
       label: '크기',
       submenu: [
         { label: `현재 너비 ${state.width}px`, enabled: false },

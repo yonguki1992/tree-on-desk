@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { inflateSync } from 'node:zlib'
 import { CANVAS, ORNAMENTS, ornamentBox, TREE_RECT } from './ornaments.ts'
 
 const assets = new URL('../renderer/src/assets/', import.meta.url)
 const layers = [
   'tree',
+  'tree_snow',
   'lights_off',
   'lights_warm_a',
   'lights_warm_b',
@@ -23,7 +25,7 @@ const place = (ornamentId: string, x: number, y: number, scale?: number) => ({
 test('오너먼트 16종과 트리·전구 레이어가 두 테마의 파일과 1:1로 대응한다', () => {
   const names = [...ORNAMENTS.map(({ id }) => id), ...layers].sort()
   assert.equal(ORNAMENTS.length, 16)
-  assert.equal(new Set(names).size, 22)
+  assert.equal(new Set(names).size, 23)
   for (const [theme, ext] of [['pixel', 'png'], ['vector', 'svg']]) {
     const files = readdirSync(new URL(`${theme}/`, assets)).sort()
     assert.deepEqual(files, names.map((name) => `${name}.${ext}`))
@@ -88,6 +90,64 @@ test('트리·전구 레이어는 두 테마 모두 캔버스 크기(140×180)�
     assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [140, 180], name)
     assert.match(readFileSync(new URL(`vector/${name}.svg`, assets), 'utf8'), /viewBox="0 0 140 180"/)
   }
+})
+
+/** 8비트 RGBA, 인터레이스 없는 PNG의 알파 채널 */
+function pngAlpha(file: Buffer): { width: number; height: number; alpha: Uint8Array } {
+  const width = file.readUInt32BE(16)
+  const height = file.readUInt32BE(20)
+  assert.deepEqual([file[24], file[25], file[28]], [8, 6, 0], '8비트 RGBA, 인터레이스 없음')
+  const chunks: Buffer[] = []
+  for (let at = 8; at < file.length; ) {
+    const length = file.readUInt32BE(at)
+    if (file.toString('latin1', at + 4, at + 8) === 'IDAT') chunks.push(file.subarray(at + 8, at + 8 + length))
+    at += length + 12
+  }
+  const raw = inflateSync(Buffer.concat(chunks))
+  const stride = width * 4
+  const pixels = new Uint8Array(stride * height)
+  for (let y = 0; y < height; y += 1) {
+    const filter = raw[y * (stride + 1)]!
+    for (let x = 0; x < stride; x += 1) {
+      const at = y * stride + x
+      const a = x >= 4 ? pixels[at - 4]! : 0
+      const b = y > 0 ? pixels[at - stride]! : 0
+      const c = x >= 4 && y > 0 ? pixels[at - stride - 4]! : 0
+      const paeth = (): number => {
+        const p = a + b - c
+        const [pa, pb, pc] = [Math.abs(p - a), Math.abs(p - b), Math.abs(p - c)]
+        return pa <= pb && pa <= pc ? a : pb <= pc ? b : c
+      }
+      const predict = [0, a, b, (a + b) >> 1, paeth()][filter]!
+      pixels[at] = (raw[y * (stride + 1) + 1 + x]! + predict) & 0xff
+    }
+  }
+  return { width, height, alpha: pixels.filter((_, index) => index % 4 === 3) }
+}
+
+test('쌓인 눈은 트리 본체 윤곽 안에만 그려 클릭 영역과 창 모양을 바꾸지 않는다', () => {
+  const tree = pngAlpha(readFileSync(new URL('pixel/tree.png', assets)))
+  const snow = pngAlpha(readFileSync(new URL('pixel/tree_snow.png', assets)))
+  assert.deepEqual([snow.width, snow.height], [tree.width, tree.height])
+  const painted = snow.alpha.filter((value) => value > 0).length
+  assert.ok(painted > 0, '눈이 그려져 있다')
+  const outside = [...snow.alpha.keys()].filter((index) => snow.alpha[index]! > 0 && tree.alpha[index] === 0)
+  assert.deepEqual(outside, [])
+
+  // 벡터는 모든 그림을 본체의 층과 같은 모양으로 잘라 그린다.
+  const read = (name: string) => readFileSync(new URL(`vector/${name}.svg`, assets), 'utf8')
+  const clips = (svg: string, prefix: string) =>
+    new Map([...svg.matchAll(new RegExp(`<clipPath id="${prefix}-(\\w+)"><path d="([^"]+)"`, 'g'))].map(([, tier, d]) => [tier!, d!]))
+  const treeClips = clips(read('tree'), 'tree')
+  const snowSvg = read('tree_snow')
+  const snowClips = clips(snowSvg, 'snow')
+  assert.ok(snowClips.size > 0)
+  for (const [tier, d] of snowClips) assert.equal(d, treeClips.get(tier), tier)
+  const unclipped = snowSvg
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<defs>[\s\S]*?<\/defs>/, '')
+    .replace(/<g id="[\w-]+" clip-path="url\(#snow-\w+\)">[\s\S]*?<\/g>/g, '')
+  assert.doesNotMatch(unclipped, /<(path|circle|ellipse|rect|polygon|use|image)\b/)
 })
 
 test('켜진 전구 A·B는 꺼진 전구와 같은 자리를 나눠 갖고 전선을 포함하지 않는다', () => {

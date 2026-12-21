@@ -29,6 +29,90 @@ body,
   height: 100%;
 }
 
+/* 내리는 눈. 길이는 캔버스 좌표(140 기준)로 받아 컨테이너 너비에 맞춰 확대한다. */
+.snowfall {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  container-type: size;
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+}
+
+.snowflake {
+  --unit: calc(100cqw / 140);
+  position: absolute;
+  top: 0;
+  left: calc(var(--x) * var(--unit));
+  width: calc(var(--size) * var(--unit));
+  aspect-ratio: 1;
+  background: #f7fbff;
+  animation-name: snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+/* 벡터는 둥근 눈송이가 부드럽게 내린다. */
+.tree-canvas[data-theme='vector'] .snowflake {
+  border-radius: 50%;
+  box-shadow: 0 0 calc(var(--unit) * 0.8) rgb(157 184 207 / 70%);
+}
+
+@keyframes snowfall {
+  from {
+    transform: translate(0, -100%);
+  }
+  50% {
+    transform: translate(calc(var(--sway) * var(--unit)), calc(50cqh - 50%));
+  }
+  to {
+    transform: translate(0, 100cqh);
+  }
+}
+
+/*
+ * 픽셀은 각진 눈송이가 캔버스 1px 격자 위에서만 움직인다.
+ * 세로(translate)와 가로(transform)를 따로 움직이고, 단계 수를 이동 거리(캔버스 px)와 같게 해 한 단계가 정확히 1px이다.
+ */
+.tree-canvas[data-theme='pixel'] .snowfall {
+  /* 확대한 PNG 마스크가 보간되면 본체 밖 1px까지 알파가 번진다. */
+  image-rendering: pixelated;
+}
+
+.tree-canvas[data-theme='pixel'] .snowflake {
+  box-shadow: 0 var(--unit) 0 #9db8cf;
+  animation-name: snowfall-pixel, snowsway-pixel;
+  animation-timing-function: steps(var(--fall-steps)), steps(var(--sway-steps));
+  will-change: translate, transform;
+}
+
+@keyframes snowfall-pixel {
+  from {
+    translate: 0 calc(var(--size) * var(--unit) * -1);
+  }
+  to {
+    translate: 0 calc(180 * var(--unit));
+  }
+}
+
+@keyframes snowsway-pixel {
+  50% {
+    transform: translateX(calc(var(--sway) * var(--unit)));
+  }
+}
+
+.snowfall[data-paused] .snowflake {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowflake {
+    animation-play-state: paused;
+  }
+}
+
 /* 500ms 켜짐, 500ms 꺼짐 */
 .lights-blink-all {
   animation: blink-all 1s steps(1) infinite;
@@ -89,8 +173,8 @@ body,
   border-color: #ff8f80;
 }
 
-/* 끄는 장식은 항상 마지막에 그린다. */
-.editor-preview[data-drag='out'] .tree-canvas > img:last-child {
+/* 내리는 눈이 마지막 자식이어도 끄는 장식만 흐리게 한다. */
+.editor-preview[data-drag='out'] .tree-canvas > img[data-dragging] {
   opacity: 0.4;
 }
 
