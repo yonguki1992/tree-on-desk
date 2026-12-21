@@ -27,5 +27,5 @@
     "npm run typecheck, npm test(180개 통과, skip 0), npm run build, node --test scripts/branch-guard.test.mjs scripts/after-pack-linux.test.mjs(18개), git diff --check / Linux Mint 22.3, Node v24.22.1 / 성공",
     "미실행: 실제 Windows에서의 npm test. PR CI(Harness)는 Windows에서 branch-guard 테스트만 돌리고 npm test는 돌리지 않는다. 병합 후 v0.3.1 태그로 Release 워크플로의 Windows package 작업이 통과하는지 확인해야 한다"
   ],
-  "handoff": "기준 main SHA: dea4ac6. 결함 대상 버전: 0.3.0(Release 워크플로 run 50805071420의 Windows npm test 실패로 Windows 배포본 미생성). 사유: src/main/autoLaunchLinux.test.ts의 Linux 전용 테스트(POSIX 경로·chmod 실행 권한)가 Windows 러너에서 실패. 패치 버전 0.3.1. main·develop 모두 병합 필요. PR: main 대상 생성 후 기록, develop 대상 생성 후 기록. 다음 행동: 로컬 Codex 검토 후 용욱님이 두 PR을 병합하고, main에서 v0.3.1 태그를 push해 Windows 포함 Release 워크플로 통과를 확인한다."
+  "handoff": "기준 main SHA: dea4ac6. 결함 대상 버전: 0.3.0(Release 워크플로 run 50805071420의 Windows npm test 실패로 Windows 배포본 미생성). 사유: src/main/autoLaunchLinux.test.ts의 Linux 전용 테스트(POSIX 경로·chmod 실행 권한)가 Windows 러너에서 실패. 패치 버전 0.3.1. main·develop 모두 병합 필요. PR: main 대상 https://github.com/yonguki1992/tree-on-desk/pull/29, develop 대상 https://github.com/yonguki1992/tree-on-desk/pull/30. 다음 행동: 로컬 Codex 검토 후 용욱님이 두 PR을 병합하고, main에서 v0.3.1 태그를 push해 Windows 포함 Release 워크플로 통과를 확인한다."
 }
