@@ -7,13 +7,43 @@ import { createWidgetStore, logFailure } from './store.ts'
 import { createTreeController, type TreeController } from './treeController.ts'
 
 const workArea = { x: 0, y: 0, width: 1920, height: 1080 }
+/** 아래 테스트는 기본값과 관계없이 280px·항상 위 꺼짐에서 시작한다. */
+const BASE: WidgetState = { ...DEFAULT_WIDGET_STATE, width: 280, alwaysOnTop: false }
+
+/** Linux 눈 내리기 창 대역. 받은 이벤트 처리기를 직접 부를 수 있다. */
+function fakeSnowWindow(parent: BrowserWindow) {
+  const listeners = new Map<string, () => void>()
+  const snow = {
+    parent,
+    bounds: { ...parent.getBounds() } as Rectangle,
+    onTop: false,
+    destroyed: false,
+    moves: 0,
+    getBounds: () => snow.bounds,
+    setBounds: (next: Rectangle) => {
+      snow.bounds = next
+      snow.moves += 1
+    },
+    isAlwaysOnTop: () => snow.onTop,
+    setAlwaysOnTop: (next: boolean) => (snow.onTop = next),
+    isDestroyed: () => snow.destroyed,
+    destroy: () => {
+      snow.destroyed = true
+      listeners.get('closed')?.()
+    },
+    once: (event: string, listener: () => void) => listeners.set(event, listener),
+    emit: (event: string) => listeners.get(event)?.()
+  }
+  return snow
+}
 
 function setup(saved: Partial<WidgetState> = {}, platform = 'win32') {
   const cursor = { x: 0, y: 0 }
   const changes: WidgetState[] = []
   const ignored: boolean[] = []
   const shapes: Rectangle[][] = []
-  const state = { ...DEFAULT_WIDGET_STATE, position: { x: 100, y: 200 }, ...saved }
+  const snows: ReturnType<typeof fakeSnowWindow>[] = []
+  const state = { ...BASE, position: { x: 100, y: 200 }, ...saved }
   let failing = false
   let shapeFails = false
   const storage = {
@@ -50,6 +80,11 @@ function setup(saved: Partial<WidgetState> = {}, platform = 'win32') {
       getDisplayMatching: () => ({ workArea }) as Electron.Display
     },
     createWindow: () => win as unknown as BrowserWindow,
+    createSnowWindow: (parent) => {
+      const snow = fakeSnowWindow(parent)
+      snows.push(snow)
+      return snow as unknown as BrowserWindow
+    },
     platform
   })
   tree.open()
@@ -60,6 +95,9 @@ function setup(saved: Partial<WidgetState> = {}, platform = 'win32') {
     changes,
     ignored,
     shapes,
+    snows,
+    /** 지금 열려 있는 눈 내리기 창 */
+    snow: () => snows.filter((snow) => !snow.destroyed),
     bounds: () => bounds,
     onTop: () => onTop,
     /** 배율 때문에 OS가 요청과 다른 크기로 만든 창 */
@@ -126,13 +164,13 @@ test('커진 창을 작업 영역 안으로 옮기고 크기와 위치를 한 �
 })
 
 test('연속 단계 입력을 빠뜨리지 않고 최소·최대에서는 저장하지 않는다', () => {
-  const { tree, changes, bounds } = setup()
+  const { tree, changes, bounds } = setup({ width: 140 })
   tree.stepWidth(-1, false)
   assert.equal(changes.length, 0)
   for (let i = 0; i < 7; i++) tree.stepWidth(1, false)
   tree.stepWidth(3, false)
-  assert.equal(changes.at(-1)!.width, 420)
-  assert.equal(bounds().height, 540)
+  assert.equal(changes.at(-1)!.width, 280)
+  assert.equal(bounds().height, 360)
   tree.stepWidth(100, false)
   const count = changes.length
   assert.equal(changes.at(-1)!.width, 560)
@@ -218,7 +256,7 @@ test('Windows·macOS는 투과를 켜고 끄며 창 모양을 바꾸지 않는�
     const { tree, ignored, shapes } = setup({}, platform)
     tree.setInteractive(true)
     tree.setInteractive(false)
-    const key = shapeKey({ ...DEFAULT_WIDGET_STATE })
+    const key = shapeKey(BASE)
     tree.setShape(key, { width: 280, height: 360 }, [{ x: 0, y: 0, width: 1, height: 1 }])
     tree.update({ width: 420 })
     assert.deepEqual(ignored, [true, false, true])
@@ -226,7 +264,7 @@ test('Windows·macOS는 투과를 켜고 끄며 창 모양을 바꾸지 않는�
   }
 })
 
-const shapeState = { ...DEFAULT_WIDGET_STATE }
+const shapeState = { ...BASE }
 const view = { width: 280, height: 360 }
 const whole = [{ x: 0, y: 0, ...view }]
 const outline = [{ x: 10, y: 20, width: 30, height: 40 }]
@@ -370,4 +408,113 @@ test('위젯 없이 편집 창만 열려 있어도 동작하고, 다시 연 위�
   assert.equal(onTop(), false)
   close()
   assert.doesNotThrow(() => tree.setEditorOpen(false))
+})
+
+test('140px 창도 드래그·크기 변경·잠금을 그대로 처리한다', () => {
+  const { tree, cursor, bounds, changes } = setup({ width: 140, position: { x: 10, y: 10 } })
+  assert.deepEqual(bounds(), { x: 10, y: 10, width: 140, height: 180 })
+  tree.dragStart()
+  Object.assign(cursor, { x: 30, y: 40 })
+  tree.dragMove()
+  tree.dragEnd()
+  assert.deepEqual(changes.at(-1)!.position, { x: 40, y: 50 })
+  tree.stepWidth(-1, false)
+  assert.equal(changes.length, 1)
+  tree.update({ width: 280 })
+  assert.deepEqual(bounds(), { x: 40, y: 50, width: 280, height: 360 })
+})
+
+test('Windows·macOS는 눈 내리기를 켜도 따로 창을 만들지 않는다', () => {
+  for (const platform of ['win32', 'darwin']) {
+    const { tree, snows } = setup({ snowfall: true }, platform)
+    tree.update({ snowfall: false })
+    tree.update({ snowfall: true })
+    assert.equal(snows.length, 0)
+  }
+})
+
+test('Linux는 눈 내리기를 켠 동안만 위젯 창 위에 같은 자리·크기의 눈 창을 둔다', () => {
+  const { tree, win, snows, snow, bounds } = setup({}, 'linux')
+  assert.equal(snows.length, 0)
+  tree.update({ snowfall: true })
+  assert.equal(snow().length, 1)
+  assert.equal(snow()[0]!.parent, win)
+  assert.deepEqual(snow()[0]!.getBounds(), bounds())
+  // 다른 상태가 바뀌어도 새로 만들지 않는다.
+  tree.update({ theme: 'vector', treeSnow: true })
+  assert.equal(snows.length, 1)
+  tree.update({ snowfall: false })
+  assert.equal(snow().length, 0)
+  tree.update({ snowfall: true })
+  assert.deepEqual([snows.length, snow().length], [2, 1])
+})
+
+test('Linux 눈 창은 저장된 눈 내리기로 열리고 위젯 창이 닫히면 함께 닫힌다', () => {
+  const { tree, snows, snow, close } = setup({ snowfall: true }, 'linux')
+  assert.equal(snow().length, 1)
+  close()
+  assert.equal(snow().length, 0)
+  // 위젯 없이 바뀐 상태는 창을 만들지 않는다.
+  tree.update({ snowfall: false })
+  tree.update({ snowfall: true })
+  assert.equal(snows.length, 1)
+  tree.open()
+  assert.equal(snow().length, 1)
+})
+
+test('Linux 눈 창은 드래그·크기 변경·저장 실패 복구 때 위젯 창을 따라간다', (t) => {
+  t.mock.method(console, 'error', () => {})
+  const { tree, cursor, snow, bounds, failSaving } = setup({ snowfall: true }, 'linux')
+  const [overlay] = snow()
+  tree.dragStart()
+  for (const [x, y] of [[5, 5], [40, -20], [120, 60]] as const) {
+    Object.assign(cursor, { x, y })
+    tree.dragMove()
+    assert.deepEqual(overlay!.getBounds(), bounds())
+  }
+  tree.dragEnd()
+  tree.stepWidth(5, false)
+  assert.deepEqual(overlay!.getBounds(), { ...bounds(), width: 350, height: 450 })
+
+  const before = bounds()
+  failSaving(true)
+  tree.dragStart()
+  cursor.x += 30
+  tree.dragMove()
+  assert.equal(overlay!.getBounds().x, before.x + 30)
+  logFailure(tree.dragEnd)
+  assert.deepEqual([bounds(), overlay!.getBounds()], [before, before])
+  // 바뀐 것이 없으면 다시 옮기지 않는다.
+  failSaving(false)
+  const moves = overlay!.moves
+  tree.update({ lightMode: 'off' })
+  assert.equal(overlay!.moves, moves)
+})
+
+test('Linux 눈 창은 창 관리자가 표시하며 옮긴 자리를 위젯 창에 다시 맞춘다', () => {
+  const { snow, bounds } = setup({ snowfall: true }, 'linux')
+  const [overlay] = snow()
+  overlay!.bounds = { x: 0, y: 0, width: 280, height: 360 }
+  overlay!.emit('show')
+  assert.deepEqual(overlay!.getBounds(), bounds())
+})
+
+test('Linux 눈 창의 항상 위는 위젯 창과 같이 바뀌고 편집 창이 열린 동안 함께 풀린다', () => {
+  const { tree, snow, onTop } = setup({ snowfall: true, alwaysOnTop: true }, 'linux')
+  const [overlay] = snow()
+  assert.deepEqual([onTop(), overlay!.onTop], [true, true])
+  tree.setEditorOpen(true)
+  assert.deepEqual([onTop(), overlay!.onTop], [false, false])
+  tree.setEditorOpen(false)
+  assert.deepEqual([onTop(), overlay!.onTop], [true, true])
+  tree.update({ alwaysOnTop: false })
+  assert.deepEqual([onTop(), overlay!.onTop], [false, false])
+})
+
+test('Linux 눈 창이 따로 닫혀도 다음 상태 반영 때 다시 만든다', () => {
+  const { tree, snows, snow } = setup({ snowfall: true }, 'linux')
+  snows[0]!.destroy()
+  assert.equal(snow().length, 0)
+  tree.update({ lightMode: 'off' })
+  assert.deepEqual([snows.length, snow().length], [2, 1])
 })

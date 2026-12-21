@@ -1,0 +1,37 @@
+{
+  "id": "T011",
+  "title": "3대 OS 실기 테스트 피드백 반영: 최소 크기 140px·기본값 변경·Linux 눈 내리기 창·앱 이름",
+  "status": "review",
+  "owner": "claude",
+  "branch": "feat/T011-size-defaults-linux-snow",
+  "dependsOn": [
+    "T009",
+    "T010"
+  ],
+  "scope": [
+    "src/shared/widgetState.ts, src/shared/types.ts: 너비 140~560px(14px 간격, 31단계), 빠른 크기 140·280·560px, 이전 size 저장값은 별도 상수(280·420·560px)로 변환, 기본값 lightColor multicolor·alwaysOnTop true·width 140",
+    "src/main/treeController.ts, src/main/windows.ts, src/main/index.ts: Linux 눈 내리기 창(#/snowfall) 생성·동기화·제거, 위젯 창을 부모로 둔 OVERLAY 창, setIgnoreMouseEvents(true), showInactive 표시",
+    "src/renderer/src/App.tsx, pages/SnowfallPage.tsx, pages/WidgetPage.tsx, components/TreeCanvas.tsx, components/SnowfallLayer.tsx, global.css: Linux 위젯 창의 내리는 눈과 트리 마스크 제거, 눈 내리기 창 화면",
+    "앱 이름: package.json productName 'Tree on Desk', src/main/index.ts app.setName('Tree on Desk')(저장 위치 tree-on-desk 고정 유지), electron-builder.yml executableName을 linux 아래로 이동(artifactName 유지)",
+    "단위 테스트: src/main/store.test.ts, src/main/menuTemplate.test.ts, src/main/treeController.test.ts",
+    "문서: docs/PROJECT.md, docs/design/asset-list.md, docs/TODO.md, tasks/T011.json"
+  ],
+  "acceptance": [
+    "위젯 너비를 140~560px에서 14px 단계로 바꿀 수 있고 빠른 크기는 140·280·560px이다. 너비 대신 size를 저장한 이전 파일은 280·420·560px로 연다.",
+    "처음 실행하면 멀티컬러 조명·항상 위·140px로 열고, 저장 파일에 유효한 값이 있으면 그대로 쓴다.",
+    "Linux에서 눈 내리기를 켠 동안만 위젯 창과 같은 자리·크기의 투명 창이 트리 주변 여백까지 눈을 그리고, 클릭은 모두 아래로 통과하며 작업표시줄에 나오지 않는다. 드래그 중·크기 변경·저장 실패 복구 때 위치·크기를, 항상 위와 편집 창 열림 때 항상 위를 위젯 창과 맞추고, 눈을 끄거나 위젯이 닫히면 없앤다. Windows·macOS는 기존 단일 창을 유지한다.",
+    "앱 이름이 'Tree on Desk'로 표시되고 저장 위치는 tree-on-desk 폴더 그대로다. macOS·Windows 실행 파일은 productName을, Linux는 tree-on-desk와 afterPack 런처를 쓰며 배포 파일 이름은 바뀌지 않는다.",
+    "npm run typecheck, npm test, npm run build, node --test scripts/branch-guard.test.mjs가 통과하고 Linux 가상 화면 E2E 결과를 기록한다."
+  ],
+  "evidence": [
+    "용욱님 결정(agy Phase 1 합의 메모로 전달): 최소 140px·최대 560px·14px 간격, 빠른 크기 140·280·560px, 이전 size 매핑은 별도 상수로 유지, 기본값 multicolor·항상 위·140px, Linux 전용 눈 내리기 창(OVERLAY + parent, setIgnoreMouseEvents(true), focusable 대신 showInactive), 추가 요청으로 productName·app.setName·linux.executableName(artifactName 유지)",
+    "합의 메모에 없던 구현 세부: 눈 내리기 창은 표시(show) 때 창 관리자가 옮긴 자리를 위젯 창에 다시 맞추고, 위치·크기가 같으면 setBounds를 생략한다. 따로 닫힌 눈 창은 다음 상태 반영 때 다시 만든다. Linux 픽셀 테마의 마스크용 image-rendering 규칙은 마스크를 없애며 함께 지웠다",
+    "package-lock.json: npm은 productName을 lockfile에 기록하지 않아 npm install --package-lock-only 후에도 변경이 없다",
+    "npm run typecheck, npm test(145개, 신규·수정: 140px 단계·높이·빠른 크기, 새 기본값과 저장값 보존, 이전 size 280·420·560 변환, 메뉴 선택 표시, 140px 드래그·크기·최소값, Windows·macOS 눈 창 미생성, Linux 눈 창 생성·제거·부모·재생성, 드래그·크기·저장 실패 복구 위치 동기화, 표시 후 재정렬, 항상 위·편집 창 동기화), npm run build, node --test scripts/branch-guard.test.mjs(12개), node --test scripts/after-pack-linux.test.mjs(6개), git diff --check / Linux Mint 22.3(X11), Node v24.22.1, Electron 45.7.0 / 성공",
+    "electron-builder --linux dir(임시 폴더 출력) / linux-unpacked에 tree-on-desk 셸 런처와 tree-on-desk.bin이 생겨 linux.executableName과 afterPack 런처가 함께 동작함 / 성공. macOS·Windows 패키징은 실행하지 않음",
+    "Linux 가상 화면 E2E / Xephyr :91(1280×800) + metacity 컴포지터, 빌드 결과(out/)를 electron .으로 실행, 새 --user-data-dir, 입력은 XTest, 창 정보는 xwininfo·xprop·wmctrl, 상태 변경은 위젯 창 renderer의 window.api(원격 디버깅) / 첫 실행 위젯 140×180·_NET_WM_STATE_ABOVE·저장값 multicolor·alwaysOnTop true·width 140 확인. 눈 켜면 위젯 창과 같은 자리·크기의 창이 생기고(WM_TRANSIENT_FOR=위젯, SKIP_TASKBAR, ABOVE) 캡처에서 멀티컬러 트리와 주변 여백의 눈송이를 확인, 위젯 창 안 눈송이는 0개. 아래 둔 xev 창으로 여백 클릭은 전달되고 본체 클릭은 전달되지 않음. 본체 우클릭 메뉴 열림, 메뉴의 트리 꾸미기로 편집 창을 열면 두 창 모두 ABOVE 해제, 닫으면 복귀. 항상 위 끄기·켜기 두 창 동시 반영. 본체 드래그 중 두 지점과 끝에서 두 창 위치 일치, 끝난 위치 저장. 크기 560·140 전환과 Ctrl+휠(최소에서 멈춤, 3단계 확대 182px, 포인터 기준) 때 두 창 위치·크기 일치. 눈 끄면 창 제거·다시 켜면 새로 생성. 메뉴의 종료로 앱 종료. 재실행 시 저장된 눈 내리기로 같은 자리에 함께 열리고, 위젯 창을 닫으면 앱과 눈 창이 함께 종료. size md·alwaysOnTop false만 있는 이전 저장 파일은 420px·항상 위 꺼짐·multicolor로 열림 / 성공. 스크립트·캡처는 저장소에 넣지 않음",
+    "E2E 관찰(이 PR에서 바꾸지 않음): 편집 창을 닫은 뒤 metacity가 포커스를 눈 내리기 창에 줌(_NET_WM_STATE_FOCUSED). 클릭은 통과하므로 위젯을 한 번 누르면 위젯이 포커스를 받는다. 위젯 창 자체의 _NET_WM_STATE에 SKIP_TASKBAR가 보이지 않음(develop에도 있는 동작으로 보이며 이번 변경 범위 밖)",
+    "미실행: Windows·macOS 실기(단일 창 방식은 바뀌지 않았고 단위 테스트로 눈 창 미생성만 확인), 실제 Linux 데스크톱(GNOME·KDE 등)과 XWayland·배율 125% 이상, 저장 실패 복구의 E2E(단위 테스트로 확인), macOS 앱 이름·Dock 표시와 macOS·Windows 패키징, AppImage 생성. lint는 저장소에 스크립트와 설정이 없음"
+  ],
+  "handoff": "base=develop d1f0554. PR 생성 후 로컬 Codex 경량 검토를 기다린다. 다음 행동: 검토 지적 반영, 용욱님 실기 확인(특히 Linux 실제 데스크톱의 눈 창 포커스·작업표시줄, macOS 앱 이름) 후 병합 판단."
+}

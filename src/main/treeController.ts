@@ -2,13 +2,15 @@ import type { BrowserWindow, Screen } from 'electron'
 import type { Box } from '../shared/ornaments.ts'
 import type { Point, ViewSize, WidgetState } from '../shared/types.ts'
 import { assertStatePatch, isRecord, shapeKey, stepWidth } from '../shared/widgetState.ts'
-import { clampToWorkArea, dragPosition, treeWindowSize, zoomPosition } from './position.ts'
+import { clampToWorkArea, dragPosition, type Rect, treeWindowSize, zoomPosition } from './position.ts'
 import { logFailure, type WidgetStore } from './store.ts'
 
 interface Options {
   store: WidgetStore
   screen: Pick<Screen, 'getCursorScreenPoint' | 'getDisplayMatching'>
   createWindow: (state: WidgetState) => BrowserWindow
+  /** Linux 눈 내리기 창. 위젯 창을 부모로 받는다. */
+  createSnowWindow: (parent: BrowserWindow) => BrowserWindow
   platform: string
 }
 
@@ -43,8 +45,15 @@ function isRectWithin(value: unknown, view: ViewSize): value is Box {
 export type TreeController = ReturnType<typeof createTreeController>
 
 /** 위젯 창의 크기·위치·클릭 투과를 상태와 맞춘다. electron은 주입받아 단위 테스트에서 대체한다. */
-export function createTreeController({ store, screen, createWindow, platform }: Options) {
+export function createTreeController({
+  store,
+  screen,
+  createWindow,
+  createSnowWindow,
+  platform
+}: Options) {
   let win: BrowserWindow | null = null
+  let snow: BrowserWindow | null = null
   let drag: { cursor: Point; origin: Point } | null = null
   let editorOpen = false
   let shape: { key: string; rects: Box[]; applied: boolean } | null = null
@@ -130,6 +139,50 @@ export function createTreeController({ store, screen, createWindow, platform }: 
     if (target.isAlwaysOnTop() !== onTop) target.setAlwaysOnTop(onTop)
   }
 
+  function closeSnow(): void {
+    const target = snow
+    snow = null
+    if (target && !target.isDestroyed()) target.destroy()
+  }
+
+  /**
+   * Linux는 위젯 창을 트리 윤곽으로 잘라 클릭을 통과시키므로 여백에 내리는 눈을 그 창에 그릴 수 없다.
+   * 눈 내리기를 켠 동안만 클릭이 모두 통과하는 투명 창을 위젯 창과 같은 자리·크기·항상 위로 겹친다.
+   */
+  function syncSnow(): void {
+    if (platform !== 'linux') return
+    if (!win || !store.get().snowfall) {
+      closeSnow()
+      return
+    }
+    if (!snow) {
+      const created = createSnowWindow(win)
+      snow = created
+      created.once('closed', () => {
+        if (snow === created) snow = null
+      })
+      // 창 관리자가 표시하면서 옮긴 자리를 다시 맞춘다.
+      created.once('show', syncSnow)
+    }
+    const bounds = win.getBounds()
+    const current = snow.getBounds()
+    if (
+      current.x !== bounds.x ||
+      current.y !== bounds.y ||
+      current.width !== bounds.width ||
+      current.height !== bounds.height
+    ) {
+      snow.setBounds(bounds)
+    }
+    syncAlwaysOnTop(snow)
+  }
+
+  /** 위젯 창을 옮기고 눈 내리기 창을 따라오게 한다. */
+  function setTreeBounds(target: BrowserWindow, bounds: Rect): void {
+    target.setBounds(bounds)
+    syncSnow()
+  }
+
   function startDrag(target: BrowserWindow): void {
     drag = { cursor: screen.getCursorScreenPoint(), origin: windowPosition(target) }
   }
@@ -142,9 +195,11 @@ export function createTreeController({ store, screen, createWindow, platform }: 
         win = null
         drag = null
         shape = null
+        closeSnow()
       })
       syncShape(win, store.get())
       syncAlwaysOnTop(win)
+      syncSnow()
       setInteractive(false)
     },
     isOpen: () => win !== null,
@@ -155,6 +210,7 @@ export function createTreeController({ store, screen, createWindow, platform }: 
     setEditorOpen(open: boolean): void {
       editorOpen = open
       if (win) syncAlwaysOnTop(win)
+      syncSnow()
     },
     setShape,
     getCursor: (): Point => (win ? cursorInWindow(win) : { x: -1, y: -1 }),
@@ -190,6 +246,7 @@ export function createTreeController({ store, screen, createWindow, platform }: 
         win.setBounds({ ...(state.position ?? windowPosition(win)), ...size })
       }
       syncAlwaysOnTop(win)
+      syncSnow()
     },
     dragStart(): void {
       if (!win || store.get().locked) return
@@ -199,7 +256,7 @@ export function createTreeController({ store, screen, createWindow, platform }: 
       if (!win || !drag) return
       const position = dragPosition(drag.origin, drag.cursor, screen.getCursorScreenPoint())
       // setPosition만 쓰면 배율이 다른 모니터를 오갈 때 반올림으로 창 크기가 조금씩 변한다.
-      win.setBounds({ ...position, ...treeWindowSize(store.get().width) })
+      setTreeBounds(win, { ...position, ...treeWindowSize(store.get().width) })
     },
     dragEnd(): void {
       if (!win || !drag) return
@@ -211,7 +268,7 @@ export function createTreeController({ store, screen, createWindow, platform }: 
         store.update({ position })
       } catch (error) {
         // 저장하지 못한 위치에 창만 남지 않도록 마지막으로 확정된 자리로 되돌린다.
-        win.setBounds({ ...origin, ...treeWindowSize(store.get().width) })
+        setTreeBounds(win, { ...origin, ...treeWindowSize(store.get().width) })
         throw error
       }
     }

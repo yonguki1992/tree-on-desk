@@ -33,7 +33,7 @@ export interface WidgetState {
   snowfall: boolean
   /** 트리 본체에 살짝 쌓인 눈. 본체 윤곽 안에만 그린다. */
   treeSnow: boolean
-  /** 창 너비(px). 280~560, 14px 간격. 높이는 7:9 비율로 정한다. */
+  /** 창 너비(px). 140~560, 14px 간격. 높이는 7:9 비율로 정한다. */
   width: number
   alwaysOnTop: boolean
   locked: boolean

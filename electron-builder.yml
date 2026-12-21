@@ -2,7 +2,6 @@
 appId: io.github.yonguki1992.tree-on-desk
 # 저장 위치는 productName과 관계없이 tree-on-desk로 고정한다(src/main/index.ts).
 productName: Tree on Desk
-executableName: tree-on-desk
 artifactName: ${name}-${version}-${os}-${arch}.${ext}
 directories:
   output: dist
@@ -37,6 +36,8 @@ mac:
   notarize: false
 
 linux:
+  # Linux 실행 파일과 afterPack 런처(scripts/after-pack-linux.mjs)는 소문자 이름을 쓴다. Windows·macOS는 productName을 쓴다.
+  executableName: tree-on-desk
   target:
     - target: AppImage
       arch: [x64]
