@@ -43,33 +43,98 @@ test('Linux 눈 창은 저장된 눈 내리기로 열리고 위젯 창이 닫히
   assert.equal(snow().length, 1)
 })
 
-test('Linux 눈 창은 드래그·크기 변경·저장 실패 복구 때 위젯 창을 따라간다', (t) => {
+test('Linux 눈 창은 드래그 동안 숨고 요청을 받지 않다가 놓으면 새 자리에서 포커스 없이 다시 보인다', () => {
+  const { tree, cursor, snow, bounds, moveByWm, onTop } = setup(
+    { snowfall: true, alwaysOnTop: true },
+    'linux'
+  )
+  const [overlay] = snow()
+  overlay!.calls.length = 0
+  tree.dragStart()
+  cursor.x = 5
+  tree.dragMove()
+  assert.deepEqual(overlay!.calls, ['hide'])
+  for (const [x, y] of [[40, -20], [120, 60]] as const) {
+    Object.assign(cursor, { x, y })
+    tree.dragMove()
+  }
+  // 드래그 중 창 관리자가 알린 이동에도 눈 창에 요청을 보내지 않는다.
+  moveByWm({ ...bounds() })
+  assert.deepEqual(overlay!.calls, ['hide'])
+  assert.equal(overlay!.visible, false)
+  tree.dragEnd()
+  assert.deepEqual(overlay!.getBounds(), bounds())
+  assert.deepEqual([overlay!.visible, overlay!.onTop, onTop()], [true, true, true])
+  assert.equal(overlay!.calls.filter((call) => call === 'showInactive').length, 1)
+  // 놓은 뒤에는 다시 따라간다.
+  tree.stepWidth(5, false)
+  assert.deepEqual(overlay!.getBounds(), { ...bounds(), width: 350, height: 450 })
+})
+
+test('Linux 눈 창은 움직이지 않은 클릭에 깜박이지 않는다', () => {
+  const { tree, snow } = setup({ snowfall: true }, 'linux')
+  const [overlay] = snow()
+  overlay!.calls.length = 0
+  tree.dragStart()
+  tree.dragMove()
+  tree.dragEnd()
+  assert.ok(!overlay!.calls.includes('hide'))
+  assert.ok(!overlay!.calls.includes('showInactive'))
+})
+
+test('Linux 눈 창은 저장 실패 복구·잠금·제자리로 돌아온 드래그 뒤에도 확정된 자리에 다시 보인다', (t) => {
   t.mock.method(console, 'error', () => {})
   const { tree, cursor, snow, bounds, failSaving } = setup({ snowfall: true }, 'linux')
   const [overlay] = snow()
-  tree.dragStart()
-  for (const [x, y] of [[5, 5], [40, -20], [120, 60]] as const) {
-    Object.assign(cursor, { x, y })
-    tree.dragMove()
-    assert.deepEqual(overlay!.getBounds(), bounds())
-  }
-  tree.dragEnd()
-  tree.stepWidth(5, false)
-  assert.deepEqual(overlay!.getBounds(), { ...bounds(), width: 350, height: 450 })
-
   const before = bounds()
   failSaving(true)
   tree.dragStart()
   cursor.x += 30
   tree.dragMove()
-  assert.equal(overlay!.getBounds().x, before.x + 30)
+  assert.equal(overlay!.visible, false)
   logFailure(tree.dragEnd)
-  assert.deepEqual([bounds(), overlay!.getBounds()], [before, before])
-  // 바뀐 것이 없으면 다시 옮기지 않는다.
+  assert.deepEqual([bounds(), overlay!.getBounds(), overlay!.visible], [before, before, true])
   failSaving(false)
-  const moves = overlay!.moves
+
+  tree.dragStart()
+  cursor.x += 30
+  tree.dragMove()
+  tree.update({ locked: true })
+  assert.deepEqual([overlay!.getBounds(), overlay!.visible], [bounds(), true])
+  assert.equal(bounds().x, before.x + 30)
+  tree.update({ locked: false })
+
+  tree.dragStart()
+  cursor.x += 40
+  tree.dragMove()
+  cursor.x -= 40
+  tree.dragMove()
+  tree.dragEnd()
+  assert.deepEqual([overlay!.getBounds(), overlay!.visible], [bounds(), true])
+  // 바뀐 것이 없으면 다시 옮기거나 보이지 않는다.
+  const count = overlay!.calls.length
   tree.update({ lightMode: 'off' })
-  assert.equal(overlay!.moves, moves)
+  assert.ok(!overlay!.calls.slice(count).some((call) => call === 'setBounds' || call === 'showInactive'))
+})
+
+test('Linux 드래그 중에 눈을 끄거나 위젯이 닫히면 눈 창을 없애고, 켜면 놓은 뒤에 만든다', () => {
+  const { tree, cursor, snows, snow, bounds, close } = setup({ snowfall: true }, 'linux')
+  tree.dragStart()
+  cursor.x = 20
+  tree.dragMove()
+  tree.update({ snowfall: false })
+  assert.equal(snow().length, 0)
+  tree.update({ snowfall: true })
+  assert.equal(snows.length, 1)
+  tree.dragEnd()
+  assert.equal(snow().length, 1)
+  assert.deepEqual(snow()[0]!.getBounds(), bounds())
+
+  tree.dragStart()
+  cursor.x = 60
+  tree.dragMove()
+  close()
+  assert.equal(snow().length, 0)
 })
 
 test('Linux 눈 창은 창 관리자가 표시하며 옮긴 자리를 위젯 창에 다시 맞춘다', () => {

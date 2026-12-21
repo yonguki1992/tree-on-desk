@@ -54,6 +54,8 @@ export function createTreeController({
 }: Options) {
   let win: BrowserWindow | null = null
   let snow: BrowserWindow | null = null
+  /** 드래그 동안 숨긴 눈 창 */
+  let snowHidden = false
   let drag: { cursor: Point; origin: Point } | null = null
   let editorOpen = false
   let shape: { key: string; rects: Box[]; applied: boolean } | null = null
@@ -142,6 +144,7 @@ export function createTreeController({
   function closeSnow(): void {
     const target = snow
     snow = null
+    snowHidden = false
     if (target && !target.isDestroyed()) target.destroy()
   }
 
@@ -153,6 +156,15 @@ export function createTreeController({
     if (platform !== 'linux') return
     if (!win || !store.get().snowfall) {
       closeSnow()
+      return
+    }
+    // 끄는 동안 눈 창을 매번 따라 옮기면 X11 왕복 때문에 위젯 이동이 늦어진다.
+    // 숨겨 두고 그 사이에는 눈 창에 아무 요청도 보내지 않으며, 드래그가 끝나면 새 자리에서 다시 보인다.
+    if (drag) {
+      if (snow && !snowHidden) {
+        snow.hide()
+        snowHidden = true
+      }
       return
     }
     // 위젯 창보다 먼저 표시된 눈 창은 창 관리자가 작업표시줄 제외를 놓칠 때가 있어 위젯 창이 보인 뒤에 만든다.
@@ -182,6 +194,11 @@ export function createTreeController({
       snow.setBounds(bounds)
     }
     syncAlwaysOnTop(snow)
+    if (snowHidden) {
+      snowHidden = false
+      // 위젯 창의 키 입력을 빼앗지 않도록 포커스 없이 다시 보인다.
+      snow.showInactive()
+    }
   }
 
   /** 위젯 창을 옮기고 눈 내리기 창을 따라오게 한다. */
@@ -266,6 +283,9 @@ export function createTreeController({
     dragMove(): void {
       if (!win || !drag) return
       const position = dragPosition(drag.origin, drag.cursor, screen.getCursorScreenPoint())
+      // 포인터가 움직이지 않은 입력으로 창을 건드리지 않는다. 클릭만으로 눈 창이 깜박이지 않는다.
+      const current = windowPosition(win)
+      if (position.x === current.x && position.y === current.y) return
       // setPosition만 쓰면 배율이 다른 모니터를 오갈 때 반올림으로 창 크기가 조금씩 변한다.
       setTreeBounds(win, { ...position, ...treeWindowSize(store.get().width) })
     },
@@ -274,13 +294,16 @@ export function createTreeController({
       const { origin } = drag
       drag = null
       const position = windowPosition(win)
-      if (position.x === origin.x && position.y === origin.y) return
       try {
+        if (position.x === origin.x && position.y === origin.y) return
         store.update({ position })
       } catch (error) {
         // 저장하지 못한 위치에 창만 남지 않도록 마지막으로 확정된 자리로 되돌린다.
-        setTreeBounds(win, { ...origin, ...treeWindowSize(store.get().width) })
+        win.setBounds({ ...origin, ...treeWindowSize(store.get().width) })
         throw error
+      } finally {
+        // 드래그 동안 숨긴 눈 창을 확정된 자리로 옮겨 다시 보인다.
+        syncSnow()
       }
     }
   }

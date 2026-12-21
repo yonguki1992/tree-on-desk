@@ -10,23 +10,44 @@ const workArea = { x: 0, y: 0, width: 1920, height: 1080 }
 /** 아래 테스트는 기본값과 관계없이 280px·항상 위 꺼짐에서 시작한다. */
 export const BASE: WidgetState = { ...DEFAULT_WIDGET_STATE, width: 280, alwaysOnTop: false }
 
-/** Linux 눈 내리기 창 대역. 받은 이벤트 처리기를 직접 부를 수 있다. */
+/** Linux 눈 내리기 창 대역. 받은 이벤트 처리기를 직접 부를 수 있고, 창에 보낸 요청을 calls에 남긴다. */
 function fakeSnowWindow(parent: BrowserWindow) {
   const listeners = new Map<string, () => void>()
+  const calls: string[] = []
   const snow = {
+    calls,
+    visible: true,
     on: (event: string, listener: () => void) => listeners.set(event, listener),
     parent,
     bounds: { ...parent.getBounds() } as Rectangle,
     onTop: false,
     destroyed: false,
     moves: 0,
-    getBounds: () => snow.bounds,
+    getBounds: () => {
+      calls.push('getBounds')
+      return snow.bounds
+    },
     setBounds: (next: Rectangle) => {
+      calls.push('setBounds')
       snow.bounds = next
       snow.moves += 1
     },
-    isAlwaysOnTop: () => snow.onTop,
-    setAlwaysOnTop: (next: boolean) => (snow.onTop = next),
+    isAlwaysOnTop: () => {
+      calls.push('isAlwaysOnTop')
+      return snow.onTop
+    },
+    setAlwaysOnTop: (next: boolean) => {
+      calls.push('setAlwaysOnTop')
+      snow.onTop = next
+    },
+    hide: () => {
+      calls.push('hide')
+      snow.visible = false
+    },
+    showInactive: () => {
+      calls.push('showInactive')
+      snow.visible = true
+    },
     isDestroyed: () => snow.destroyed,
     destroy: () => {
       snow.destroyed = true
