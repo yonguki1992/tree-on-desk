@@ -1,74 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { BrowserWindow, Rectangle } from 'electron'
-import type { WidgetState } from '../shared/types.ts'
-import { DEFAULT_WIDGET_STATE, shapeKey } from '../shared/widgetState.ts'
-import { createWidgetStore, logFailure } from './store.ts'
-import { createTreeController, type TreeController } from './treeController.ts'
-
-const workArea = { x: 0, y: 0, width: 1920, height: 1080 }
-
-function setup(saved: Partial<WidgetState> = {}, platform = 'win32') {
-  const cursor = { x: 0, y: 0 }
-  const changes: WidgetState[] = []
-  const ignored: boolean[] = []
-  const shapes: Rectangle[][] = []
-  const state = { ...DEFAULT_WIDGET_STATE, position: { x: 100, y: 200 }, ...saved }
-  let failing = false
-  let shapeFails = false
-  const storage = {
-    get store() {
-      return { ...state } as Record<string, unknown>
-    },
-    set store(_value) {
-      if (failing) throw new Error('디스크 오류')
-    }
-  }
-  let bounds: Rectangle = { ...state.position!, width: state.width, height: (state.width * 9) / 7 }
-  let onTop = state.alwaysOnTop
-  let close = () => {}
-  const win = {
-    webContents: {},
-    setShape: (rects: Rectangle[]) => {
-      if (shapeFails) throw new Error('모양 오류')
-      shapes.push(rects)
-    },
-    getBounds: () => bounds,
-    setBounds: (next: Rectangle) => (bounds = next),
-    isAlwaysOnTop: () => onTop,
-    setAlwaysOnTop: (next: boolean) => (onTop = next),
-    setIgnoreMouseEvents: (ignore: boolean) => ignored.push(ignore),
-    once: (_event: string, listener: () => void) => (close = listener)
-  }
-  const tree: TreeController = createTreeController({
-    store: createWidgetStore(storage, (next) => {
-      changes.push(next)
-      tree.applyState(next)
-    }),
-    screen: {
-      getCursorScreenPoint: () => ({ ...cursor }),
-      getDisplayMatching: () => ({ workArea }) as Electron.Display
-    },
-    createWindow: () => win as unknown as BrowserWindow,
-    platform
-  })
-  tree.open()
-  return {
-    tree,
-    win,
-    cursor,
-    changes,
-    ignored,
-    shapes,
-    bounds: () => bounds,
-    onTop: () => onTop,
-    /** 배율 때문에 OS가 요청과 다른 크기로 만든 창 */
-    resizeByOs: (width: number, height: number) => (bounds = { ...bounds, width, height }),
-    failShape: (next: boolean) => (shapeFails = next),
-    failSaving: (next: boolean) => (failing = next),
-    close: () => close()
-  }
-}
+import { shapeKey } from '../shared/widgetState.ts'
+import { logFailure } from './store.ts'
+import { BASE, setup } from './treeController.fixture.ts'
 
 test('드래그한 만큼 창을 옮기고 끝날 때 한 번만 저장한다', () => {
   const { tree, cursor, changes, bounds } = setup()
@@ -126,13 +60,13 @@ test('커진 창을 작업 영역 안으로 옮기고 크기와 위치를 한 �
 })
 
 test('연속 단계 입력을 빠뜨리지 않고 최소·최대에서는 저장하지 않는다', () => {
-  const { tree, changes, bounds } = setup()
+  const { tree, changes, bounds } = setup({ width: 140 })
   tree.stepWidth(-1, false)
   assert.equal(changes.length, 0)
   for (let i = 0; i < 7; i++) tree.stepWidth(1, false)
   tree.stepWidth(3, false)
-  assert.equal(changes.at(-1)!.width, 420)
-  assert.equal(bounds().height, 540)
+  assert.equal(changes.at(-1)!.width, 280)
+  assert.equal(bounds().height, 360)
   tree.stepWidth(100, false)
   const count = changes.length
   assert.equal(changes.at(-1)!.width, 560)
@@ -218,7 +152,7 @@ test('Windows·macOS는 투과를 켜고 끄며 창 모양을 바꾸지 않는�
     const { tree, ignored, shapes } = setup({}, platform)
     tree.setInteractive(true)
     tree.setInteractive(false)
-    const key = shapeKey({ ...DEFAULT_WIDGET_STATE })
+    const key = shapeKey(BASE)
     tree.setShape(key, { width: 280, height: 360 }, [{ x: 0, y: 0, width: 1, height: 1 }])
     tree.update({ width: 420 })
     assert.deepEqual(ignored, [true, false, true])
@@ -226,7 +160,7 @@ test('Windows·macOS는 투과를 켜고 끄며 창 모양을 바꾸지 않는�
   }
 })
 
-const shapeState = { ...DEFAULT_WIDGET_STATE }
+const shapeState = { ...BASE }
 const view = { width: 280, height: 360 }
 const whole = [{ x: 0, y: 0, ...view }]
 const outline = [{ x: 10, y: 20, width: 30, height: 40 }]
@@ -370,4 +304,18 @@ test('위젯 없이 편집 창만 열려 있어도 동작하고, 다시 연 위�
   assert.equal(onTop(), false)
   close()
   assert.doesNotThrow(() => tree.setEditorOpen(false))
+})
+
+test('140px 창도 드래그·크기 변경·잠금을 그대로 처리한다', () => {
+  const { tree, cursor, bounds, changes } = setup({ width: 140, position: { x: 10, y: 10 } })
+  assert.deepEqual(bounds(), { x: 10, y: 10, width: 140, height: 180 })
+  tree.dragStart()
+  Object.assign(cursor, { x: 30, y: 40 })
+  tree.dragMove()
+  tree.dragEnd()
+  assert.deepEqual(changes.at(-1)!.position, { x: 40, y: 50 })
+  tree.stepWidth(-1, false)
+  assert.equal(changes.length, 1)
+  tree.update({ width: 280 })
+  assert.deepEqual(bounds(), { x: 40, y: 50, width: 280, height: 360 })
 })

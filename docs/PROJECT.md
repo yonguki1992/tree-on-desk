@@ -10,17 +10,17 @@
 
 | 경로 | 책임 |
 | --- | --- |
-| `src/main/index.ts` | 앱 수명주기와 단일 실행. 저장 위치를 앱 데이터 폴더의 `tree-on-desk`로 고정(배포본의 productName과 무관, `--user-data-dir`을 넘기면 그 값). 저장소·위젯 창·메뉴·IPC를 연결. 사용법을 본 적이 없으면 위젯이 보인 뒤 사용법 창을 연다 |
-| `src/main/windows.ts` | 위젯·트리 꾸미기(`#/editor`)·사용법(`#/onboarding`) 창 생성. 트리 꾸미기와 사용법은 하나씩만 연다. 트리 꾸미기는 처음 열 때 위젯 옆에 놓고, 작업 영역이 작으면 창을 줄여 전체가 보이게 한다. 적용하지 않은 변경이 있는 트리 꾸미기 창은 확인을 받고 닫으며 앱 종료는 막지 않는다 |
+| `src/main/index.ts` | 앱 수명주기와 단일 실행. 앱 이름을 `Tree on Desk`로 정하고(`app.setName`, `package.json` productName과 같음), 저장 위치는 앱 데이터 폴더의 `tree-on-desk`로 고정(앱 이름과 무관, `--user-data-dir`을 넘기면 그 값). 저장소·위젯 창·메뉴·IPC를 연결. 사용법을 본 적이 없으면 위젯이 보인 뒤 사용법 창을 연다 |
+| `src/main/windows.ts` | 위젯·트리 꾸미기(`#/editor`)·사용법(`#/onboarding`)·Linux 눈 내리기(`#/snowfall`) 창 생성. 눈 내리기 창은 위젯 창을 부모로 둔 투명 창으로, 입력을 모두 통과시키고(`setIgnoreMouseEvents(true)`) 포커스 없이 표시한다(`showInactive`, X11 창 관리자가 항상 위를 다루도록 `focusable: false`는 쓰지 않음). 트리 꾸미기와 사용법은 하나씩만 연다. 트리 꾸미기는 처음 열 때 위젯 옆에 놓고, 작업 영역이 작으면 창을 줄여 전체가 보이게 한다. 적용하지 않은 변경이 있는 트리 꾸미기 창은 확인을 받고 닫으며 앱 종료는 막지 않는다 |
 | `src/main/onboardingController.ts` | 사용법 창을 하나만 열고, 열린 동안 주 모니터의 작업 영역을 덮게 유지(배율·모니터 구성 변경 대응). 사용자가 닫으면 봤다고 기록한다. 불러오기에 실패하거나 화면 프로세스가 죽으면 기록 없이 창을 없애 메뉴로 다시 열 수 있게 한다 |
-| `src/main/treeController.ts` | 위젯 창의 크기·드래그·위치 저장·클릭 투과. Windows·macOS는 포인터 판정에 따라 마우스 무시를 켜고 끄고, Linux는 창 모양(`setShape`)을 트리 윤곽으로 자른다. 트리 꾸미기 창이 열린 동안에는 저장값을 두고 위젯의 항상 위만 잠시 푼다 |
+| `src/main/treeController.ts` | 위젯 창의 크기·드래그·위치 저장·클릭 투과. Windows·macOS는 포인터 판정에 따라 마우스 무시를 켜고 끄고, Linux는 창 모양(`setShape`)을 트리 윤곽으로 자른다. 트리 꾸미기 창이 열린 동안에는 저장값을 두고 위젯의 항상 위만 잠시 푼다. Linux는 눈 내리기를 켠 동안만 눈 내리기 창을 위젯 창이 보인 뒤에 두고 위젯 창의 자리·크기(크기 변경, 저장 실패 복구, 창 관리자의 이동·크기 변경 포함)와 항상 위를 맞추며, 드래그 동안에는 눈 창을 숨기고 요청을 보내지 않다가 놓으면 새 자리에서 포커스 없이 다시 보이며, 끄거나 위젯 창이 닫히면 없앤다. 눈 창이 포커스를 받으면 위젯 창에 돌려준다 |
 | `src/main/menuTemplate.ts`, `src/main/trayAndMenu.ts` | 트리 우클릭과 트레이가 함께 쓰는 메뉴 항목(테마 아래 `눈 효과`: 눈 내리기·트리에 눈 덮기 체크와 모두 켜기·끄기), 트레이 아이콘과 앱 메뉴. 트레이 아이콘은 배포본에서 `resources/tray`(extraResources), 개발 중에는 저장소의 `resources/tray`에서 읽는다 |
 | `src/main/store.ts` | 위젯 상태의 단일 기준. 변경을 검증해 합치고 `electron-store` 파일에 저장. 읽을 수 없는 파일은 `config.json.broken-<시각>`으로, 개인 프리셋이 3개를 넘는 파일은 `config.json.presets-<내용 해시>`로 원본을 보존. 이 앱에 없는 장식은 시작할 때 저장 파일에 있던 것만 앱을 끌 때까지 허용 |
 | `src/main/position.ts` | 창 크기·위치 계산(작업 영역 보정, 드래그, 포인터 기준 크기 변경, 위젯 옆 창 배치) |
 | `src/main/ipc.ts` | 상태 조회·변경과 위젯 조작 IPC. 위젯 조작과 크기 변경은 위젯 창이 보낸 것만 처리. 상태 변경은 위젯과 편집 창만 할 수 있고, 창 위치와 사용법 기록은 Main만 바꾼다. 확정 상태를 열린 창에 전달. 개인 프리셋 저장·삭제와 클립보드는 편집 창이 보낸 요청만 처리 |
 | `src/main/presets.ts` | 개인 프리셋 저장·삭제. 이름과 3개 한도를 확인하고 새 ID를 만든다. 위젯 배치는 바꾸지 않는다 |
 | `src/main/shareClipboard.ts` | 공유 JSON 한도(UTF-8 64KiB) 안에서 클립보드 쓰기 |
-| `src/shared/types.ts`, `src/shared/widgetState.ts` | Main·preload·renderer 공용 상태 타입, 기본값·크기 규격·유효성 검사와 이전 저장값 변환. 눈 효과(`snowfall`, `treeSnow`)는 기본 꺼짐이고 창 모양 키(`shapeKey`)에 넣지 않는다 |
+| `src/shared/types.ts`, `src/shared/widgetState.ts` | Main·preload·renderer 공용 상태 타입, 기본값·크기 규격·유효성 검사와 이전 저장값 변환. 처음 실행 기본값은 멀티컬러 조명·항상 위·140px이고 저장 파일의 유효한 값은 그대로 쓴다. 너비는 140~560px(14px 간격), 빠른 크기는 140·280·560px이며 너비 대신 `size`를 저장하던 이전 파일은 그때 크기(280·420·560px)로 옮긴다. 눈 효과(`snowfall`, `treeSnow`)는 기본 꺼짐이고 창 모양 키(`shapeKey`)에 넣지 않는다 |
 | `src/shared/ornaments.ts` | 오너먼트 16종 목록과 상대 좌표를 캔버스 좌표로 바꾸는 계산 |
 | `src/shared/ornamentEdit.ts`, `src/shared/ornamentDraft.ts` | 편집 화면의 좌표 변환·이동·삭제 판정과 배치 목록 계산. `ornamentDraft.ts`는 초안과 저장된 배치의 전환 |
 | `src/shared/presets.ts` | 추천 프리셋 3종, 공유 JSON을 만들고 읽을 때의 검증과 안전 상한 |
@@ -30,13 +30,13 @@
 | `src/shared/snow.ts` | 내리는 눈송이의 위치·크기·속도·흔들림 계산. 픽셀 테마는 캔버스 1px 격자에 맞춘다 |
 | `src/shared/hitTest.ts`, `src/shared/widthInput.ts` | 불투명 영역 판정과 창 모양 사각형, 창 모양의 재계산 시점(`shapeSync`), 휠·단축키를 크기 단계로 바꾸는 계산 |
 | `src/preload/index.ts`, `src/preload/api.d.ts` | contextBridge로 허용된 호출만 `window.api`에 노출하고 그 타입을 정의 |
-| `src/renderer/` | React 단일 번들. 창 종류는 해시 라우트(`#/`, `#/editor`, `#/onboarding`)로 구분 |
-| `src/renderer/src/pages/WidgetPage.tsx`, `useTreeInteraction.ts` | 위젯 화면. 상태를 구독(`useWidgetState.ts`, 편집 화면과 공용)해 TreeCanvas에 전달하고(Linux는 내리는 눈을 트리 본체 윤곽 안으로 제한), 트리 위의 드래그·우클릭·크기 입력을 Main에 전달 |
+| `src/renderer/` | React 단일 번들. 창 종류는 해시 라우트(`#/`, `#/editor`, `#/onboarding`, Linux 눈 내리기 `#/snowfall`)로 구분 |
+| `src/renderer/src/pages/WidgetPage.tsx`, `useTreeInteraction.ts` | 위젯 화면. 상태를 구독(`useWidgetState.ts`, 편집 화면과 공용)해 TreeCanvas에 전달하고(Linux는 내리는 눈을 그리지 않고 `SnowfallPage.tsx`의 눈 내리기 창이 트리 주변 여백까지 그린다. 모든 OS에서 위젯을 끌어 옮기는 동안 내리는 눈을 숨겼다가 놓거나 취소·잠금되면 다시 보인다), 트리 위의 드래그·우클릭·크기 입력을 Main에 전달 |
 | `src/renderer/src/pages/EditorPage.tsx`, `useOrnamentDrag.ts` | 트리 꾸미기 화면. 초안을 창 안에만 두고 적용할 때만 `updateState({ ornaments })`로 저장. 새 장식 배치와 기존 장식 이동을 같은 끌기로 처리 |
 | `src/renderer/src/pages/OnboardingPage.tsx`, `onboarding.css` | 사용법 화면. 어두운 배경 위 3장 카드를 스와이프·좌우 키·점으로 넘긴다. 현재 점은 막대로 늘어난다. 작업 영역이 작으면 그림을 줄이거나 숨기고 글을 스크롤한다. 그림은 `TreeCanvas`와 추천 프리셋을 다시 쓰고, 종료는 창을 닫기만 하며 기록은 Main이 한다 |
 | `src/renderer/src/components/` | props만으로 그리는 공용 트리(`TreeCanvas`: 본체 → 쌓인 눈 → 전구 → 오너먼트 → 내리는 눈), 조명(`LightLayer`), 내리는 눈(`SnowfallLayer`: CSS transform 애니메이션, 입력 통과, 끄면 언마운트, 동작 줄이기 설정과 창이 안 보일 때 정지), 장식 팔레트(`OrnamentPalette`), 프리셋 패널(`PresetPanel`), 공유 JSON 입력과 불러오기(`SharePanel`), 미리보기 오른쪽 위의 공유 버튼(`ShareButton`), 본체·장식의 클릭 영역과 Linux 창 모양(`hitMask`), 테마별 에셋 주소 |
 | `electron.vite.config.ts`, `tsconfig*.json` | 빌드 설정과 Node(main·preload)/Web(renderer) 타입 검사 범위 |
-| `electron-builder.yml` | 배포 패키징. Windows 포터블 exe(x64), macOS dmg·zip(arm64·x64, ad-hoc 서명), Linux AppImage(x64). app.asar에는 `out/`과 런타임 의존성만 넣고 트레이 아이콘은 밖에 둔다 |
+| `electron-builder.yml` | 배포 패키징. Windows 포터블 exe(x64), macOS dmg·zip(arm64·x64, ad-hoc 서명), Linux AppImage(x64). app.asar에는 `out/`과 런타임 의존성만 넣고 트레이 아이콘은 밖에 둔다. 앱·실행 파일 이름은 `productName`(`Tree on Desk`)이고 Linux만 `linux.executableName`(`tree-on-desk`)을 쓴다. 배포 파일 이름(`artifactName`)은 `package.json`의 `name`을 따른다 |
 | `scripts/after-pack-linux.mjs` | Linux 실행 파일을 `<이름>.bin`으로 바꾸고 같은 이름의 셸 런처로 감싸 `--ozone-platform=x11`을 붙인다. 사용자가 `--ozone-platform`을 넘기면 그 값을 쓰고, 공백으로 나눈 형태는 Chromium이 읽는 등호 형태로 바꾼다. 값이 없으면 종료 코드 2로 알린다. `--` 뒤 앱 인자는 건드리지 않는다 |
 | `build/`, `scripts/make-app-icons.py` | 배포용 앱 아이콘(png·ico·icns)과 생성 스크립트. 픽셀 테마의 트리·전구·첫 추천 프리셋을 앱과 같은 좌표로 겹친다 |
 | `resources/tray/` | OS별 트레이 아이콘(Windows ico, macOS 템플릿 이미지, Linux png) |

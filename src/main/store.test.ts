@@ -63,7 +63,8 @@ test('잘못된 변경은 전체를 거부하고 상태·저장·알림을 건�
     { unknown: 1 },
     { theme: undefined },
     { theme: 'vector', width: 574 },
-    { width: 266 },
+    { width: 126 },
+    { width: 574 },
     { width: 281 },
     { width: 287 },
     { width: '280' },
@@ -125,14 +126,14 @@ test('이전 버전의 저장 파일을 다른 값 유실 없이 현재 계약�
     const expected = {
       ...legacy,
       lightMode: 'blink_random',
-      lightColor: 'warm',
+      lightColor: 'multicolor',
       snowfall: false,
       treeSnow: false,
       width
     }
     assert.deepEqual(store.get(), expected)
-    store.update({ lightColor: 'multicolor' })
-    assert.deepEqual(storage.store, { ...expected, lightColor: 'multicolor' })
+    store.update({ lightColor: 'warm' })
+    assert.deepEqual(storage.store, { ...expected, lightColor: 'warm' })
   }
 })
 
@@ -140,7 +141,7 @@ test('유효한 width가 레거시 size보다 우선하고 잘못된 width는 si
   const widthOf = (saved: unknown) => createWidgetStore(fakeStorage(saved), () => {}).get().width
   assert.equal(widthOf({ width: 294, size: 'lg' }), 294)
   assert.equal(widthOf({ width: 300, size: 'lg' }), 560)
-  assert.equal(widthOf({ width: 300, size: 'toString' }), 280)
+  assert.equal(widthOf({ width: 300, size: 'toString' }), 140)
 })
 
 test('색상을 바꿔도 조명 모드를 유지한다', () => {
@@ -155,12 +156,23 @@ test('색상을 바꿔도 조명 모드를 유지한다', () => {
 
 test('모든 너비 단계를 허용하고 높이는 18px씩 커지는 정수다', () => {
   const store = createWidgetStore(fakeStorage(), () => {})
-  for (let step = 0; step <= 20; step++) {
-    const width = 280 + step * 14
+  for (let step = 0; step <= 30; step++) {
+    const width = 140 + step * 14
     assert.equal(store.update({ width }).width, width)
-    assert.equal(widgetHeight(width), 360 + step * 18)
+    assert.equal(widgetHeight(width), 180 + step * 18)
   }
-  assert.deepEqual(WIDGET_SIZE_PRESETS, { sm: 280, md: 420, lg: 560 })
+  assert.deepEqual(WIDGET_SIZE_PRESETS, { sm: 140, md: 280, lg: 560 })
+})
+
+test('처음 실행하면 멀티컬러·항상 위·140px로 열고 저장 파일의 유효한 값은 그대로 둔다', () => {
+  const initial = createWidgetStore(fakeStorage(), () => {}).get()
+  assert.deepEqual([initial.lightColor, initial.alwaysOnTop, initial.width], ['multicolor', true, 140])
+  const saved = { lightColor: 'warm', alwaysOnTop: false, width: 280 }
+  const restored = createWidgetStore(fakeStorage(saved), () => {}).get()
+  assert.deepEqual(
+    [restored.lightColor, restored.alwaysOnTop, restored.width],
+    ['warm', false, 280]
+  )
 })
 
 test('프리셋 안의 잘못된 장식만 버리고 다시 저장한 뒤에도 프리셋을 유지한다', () => {

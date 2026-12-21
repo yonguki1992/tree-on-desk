@@ -8,6 +8,7 @@ import { type CommonMenu, createCommonMenu, setApplicationMenu } from './trayAnd
 import { createTreeController } from './treeController.ts'
 import {
   createOnboardingWindow,
+  createSnowfallWindow,
   createTreeWindow,
   isEditorFrame,
   isQuitting,
@@ -37,6 +38,7 @@ function start(): void {
       getDisplayMatching: (rect) => screen.getDisplayMatching(rect)
     },
     createWindow: createTreeWindow,
+    createSnowWindow: createSnowfallWindow,
     platform: process.platform
   })
 
@@ -70,8 +72,11 @@ function start(): void {
   })
 }
 
-// 배포본은 productName('Tree on Desk')을 앱 이름으로 써서 저장 위치가 달라진다.
-// 개발 중과 같은 tree-on-desk 폴더를 쓰도록 단일 실행 잠금보다 먼저 정한다. --user-data-dir을 넘기면 그 값을 쓴다.
+// 개발 중에도 메뉴·알림 등에 보이는 앱 이름을 배포본과 같게 맞춘다.
+app.setName('Tree on Desk')
+
+// 앱 이름(productName 'Tree on Desk')을 따르면 저장 위치가 달라진다.
+// 이전 버전·개발 중과 같은 tree-on-desk 폴더를 쓰도록 단일 실행 잠금보다 먼저 정한다. --user-data-dir을 넘기면 그 값을 쓴다.
 if (!app.commandLine.hasSwitch('user-data-dir')) {
   app.setPath('userData', join(app.getPath('appData'), 'tree-on-desk'))
 }
