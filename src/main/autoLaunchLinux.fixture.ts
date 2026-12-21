@@ -8,7 +8,11 @@ import { parseDesktopEntry } from './autoLaunchLinux.ts'
 
 /** Linux 자동 실행 테스트가 함께 쓰는 준비 코드 */
 export const noLoginItems = {} as LoginItems
-export const onPosix = { skip: process.platform === 'win32' ? '/bin/sh가 필요하다' : false }
+/**
+ * Windows에서는 쓰지 않는 Linux 경로다. Windows 경로의 \\는 Exec에 담을 수 없어 지원하지 않음이 되고,
+ * 실행 권한(chmod)과 /bin/sh도 없어 Linux 동작을 확인할 수 없다.
+ */
+export const onPosix = { skip: process.platform === 'win32' ? 'POSIX 경로·실행 권한과 /bin/sh가 필요하다' : false }
 
 /** 임시 홈 아래에 $0과 인자를 기록하는 가짜 AppImage를 두고 자동 실행을 만든다. */
 export function setup(

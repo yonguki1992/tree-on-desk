@@ -1,0 +1,31 @@
+{
+  "id": "HF001",
+  "title": "Windows 릴리스 빌드의 Linux 자동 실행 테스트 건너뛰기",
+  "status": "review",
+  "owner": "claude",
+  "branch": "hotfix/HF001-win-linux-test-skip",
+  "dependsOn": [
+    "T014"
+  ],
+  "scope": [
+    "src/main/autoLaunchLinux.test.ts, src/main/autoLaunchLinux.fixture.ts",
+    "package.json, package-lock.json(npm version 0.3.1 --no-git-tag-version)",
+    "docs/TODO.md, tasks/HF001.json"
+  ],
+  "acceptance": [
+    "Windows에서 동작을 확인할 수 없는 Linux 자동 실행 테스트는 win32에서 건너뛰고, Linux·macOS에서는 그대로 실행한다.",
+    "앱 코드는 바꾸지 않는다.",
+    "package.json과 package-lock.json의 앱 버전이 0.3.1이고 lockfile은 npm version으로만 바꾼다.",
+    "npm run typecheck, npm test, npm run build, node --test scripts/branch-guard.test.mjs scripts/after-pack-linux.test.mjs가 통과한다."
+  ],
+  "evidence": [
+    "용욱님 핫픽스 지시(agy 요청으로 전달): v0.3.0 Release 워크플로 run 50805071420에서 Windows package 작업의 npm test가 실패해 Windows 배포본이 만들어지지 않았다(ubuntu·macOS 성공, release 건너뜀)",
+    "원인(실패 로그) / Windows: tests 180, pass 167, fail 6, skipped 7. 실패 6개는 모두 src/main/autoLaunchLinux.test.ts의 onPosix 표시가 없던 테스트(34·47·73·101·118·161행 시작)다. 4개는 Windows 임시 경로·userData의 \\가 Exec에 담을 수 없는 문자라 Linux 자동 실행이 '지원하지 않음'이 되어 setEnabled가 던졌고, 2개(124·169행)는 같은 이유로 지원하지 않아 toggleAutoLaunch가 알림 없이 끝나 'failed'·'unreadable'을 받지 못했다. chmod로 실행 권한을 없애는 118행 테스트도 Windows에서는 의미가 없다. 앱 코드 결함이 아니라 Linux 전용 테스트가 Windows에서 돈 것이다",
+    "수정 / 6개 테스트에 기존 onPosix(win32에서 skip)를 붙이고 skip 사유를 'POSIX 경로·실행 권한과 /bin/sh가 필요하다'로 고쳤다. 61행 '담을 수 없는 경로면 지원하지 않는다'는 실패 run의 Windows에서 통과했고 지원하지 않음만 확인하므로 그대로 실행한다. autoLaunch.test.ts·menuTemplate.test.ts 등 다른 파일은 실패 run의 Windows에서 모두 통과해 바꾸지 않았다",
+    "win32 흉내(process.platform을 win32로 바꾼 --import 후 autoLaunchLinux·edge·autoLaunch 테스트 실행) / Linux Mint 22.3 / Linux 자동 실행 테스트 13개가 skip(실패 run의 7개 + 이번 6개). 61행 테스트는 흉내에서 os.tmpdir이 Windows 환경 변수를 찾아 실패했는데, 플랫폼만 바꾼 흉내의 한계이고 실제 Windows run에서는 통과했다",
+    "npm version 0.3.1 --no-git-tag-version / package.json의 version, package-lock.json의 루트 version과 packages[\"\"].version 3곳만 0.3.0에서 0.3.1로 변경. README·docs·electron-builder.yml·.github에 앱 버전 하드코딩 없음",
+    "npm run typecheck, npm test(180개 통과, skip 0), npm run build, node --test scripts/branch-guard.test.mjs scripts/after-pack-linux.test.mjs(18개), git diff --check / Linux Mint 22.3, Node v24.22.1 / 성공",
+    "미실행: 실제 Windows에서의 npm test. PR CI(Harness)는 Windows에서 branch-guard 테스트만 돌리고 npm test는 돌리지 않는다. 병합 후 v0.3.1 태그로 Release 워크플로의 Windows package 작업이 통과하는지 확인해야 한다"
+  ],
+  "handoff": "기준 main SHA: dea4ac6. 결함 대상 버전: 0.3.0(Release 워크플로 run 50805071420의 Windows npm test 실패로 Windows 배포본 미생성). 사유: src/main/autoLaunchLinux.test.ts의 Linux 전용 테스트(POSIX 경로·chmod 실행 권한)가 Windows 러너에서 실패. 패치 버전 0.3.1. main·develop 모두 병합 필요. PR: main 대상 https://github.com/yonguki1992/tree-on-desk/pull/29, develop 대상 https://github.com/yonguki1992/tree-on-desk/pull/30. 다음 행동: 로컬 Codex 검토 후 용욱님이 두 PR을 병합하고, main에서 v0.3.1 태그를 push해 Windows 포함 Release 워크플로 통과를 확인한다."
+}

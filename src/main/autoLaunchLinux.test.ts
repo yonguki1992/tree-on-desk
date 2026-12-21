@@ -31,7 +31,7 @@ test('Linux 런처는 고정 내용이고 잘못된 인자는 실행하지 않�
   }
 })
 
-test('Linux는 desktop 파일과 런처를 만들고 지우며, 이미 없어도 지우기는 성공한다', (t) => {
+test('Linux는 desktop 파일과 런처를 만들고 지우며, 이미 없어도 지우기는 성공한다', onPosix, (t) => {
   const { autoLaunch, dir, desktop, userData } = setup(t)
   assert.equal(autoLaunch.isEnabled(), false)
   autoLaunch.setEnabled(true)
@@ -44,7 +44,7 @@ test('Linux는 desktop 파일과 런처를 만들고 지우며, 이미 없어도
   assert.deepEqual(autoLaunch.setEnabled(false), { enabled: false, needsApproval: false })
 })
 
-test('Linux는 XDG_CONFIG_HOME이 없거나 비었거나 상대 경로면 홈의 .config를 쓴다', (t) => {
+test('Linux는 XDG_CONFIG_HOME이 없거나 비었거나 상대 경로면 홈의 .config를 쓴다', onPosix, (t) => {
   for (const value of [undefined, '', 'relative-config']) {
     const { root, make } = setup(t)
     const autoLaunch = make(value === undefined ? {} : { XDG_CONFIG_HOME: value })
@@ -70,7 +70,7 @@ test('Linux는 Exec에 담을 수 없는 경로면 지원하지 않는다', (t) 
   }
 })
 
-test('Linux는 세션이 시작하지 않을 항목을 꺼진 것으로 보고, 다시 켜면 깨끗한 항목으로 바꾼다', (t) => {
+test('Linux는 세션이 시작하지 않을 항목을 꺼진 것으로 보고, 다시 켜면 깨끗한 항목으로 바꾼다', onPosix, (t) => {
   const { autoLaunch, desktop } = setup(t)
   autoLaunch.setEnabled(true)
   const original = readFileSync(desktop, 'utf8')
@@ -98,7 +98,7 @@ test('Linux는 세션이 시작하지 않을 항목을 꺼진 것으로 보고, 
   assert.equal(readFileSync(desktop, 'utf8'), original)
 })
 
-test('Linux는 다른 AppImage를 가리키거나 런처가 없거나 바뀌었거나 AppImage가 없어지면 꺼진 것으로 본다', (t) => {
+test('Linux는 다른 AppImage를 가리키거나 런처가 없거나 바뀌었거나 AppImage가 없어지면 꺼진 것으로 본다', onPosix, (t) => {
   const { autoLaunch, desktop, launcher, appImage } = setup(t)
   autoLaunch.setEnabled(true)
   const original = readFileSync(desktop, 'utf8')
@@ -115,7 +115,7 @@ test('Linux는 다른 AppImage를 가리키거나 런처가 없거나 바뀌었�
   assert.equal(autoLaunch.isEnabled(), false)
 })
 
-test('Linux는 AppImage를 실행할 수 없으면 켜지 않고 실패를 알린다', (t) => {
+test('Linux는 AppImage를 실행할 수 없으면 켜지 않고 실패를 알린다', onPosix, (t) => {
   t.mock.method(console, 'error', () => {})
   const { autoLaunch, appImage, dir } = setup(t)
   chmodSync(appImage, 0o644)
@@ -158,7 +158,7 @@ test('Linux는 미리 놓인 심볼릭 링크를 따라 다른 파일을 덮어�
   assert.equal(readFileSync(sentinel, 'utf8'), 'keep me')
 })
 
-test('Linux 쓰기에 실패하면 임시 파일을 남기지 않고 알리며, 읽지 못하면 상태를 단정하지 않고 바꾸지 않는다', (t) => {
+test('Linux 쓰기에 실패하면 임시 파일을 남기지 않고 알리며, 읽지 못하면 상태를 단정하지 않고 바꾸지 않는다', onPosix, (t) => {
   const log = t.mock.method(console, 'error', () => {})
   // autostart 자리에 파일이 있어 폴더를 만들 수 없다.
   const blocked = setup(t)
