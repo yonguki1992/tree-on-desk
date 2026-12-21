@@ -1,7 +1,7 @@
 {
   "id": "T011",
   "title": "3대 OS 실기 테스트 피드백 반영: 최소 크기 140px·기본값 변경·Linux 눈 내리기 창·앱 이름",
-  "status": "in_progress",
+  "status": "review",
   "owner": "claude",
   "branch": "feat/T011-size-defaults-linux-snow",
   "dependsOn": [
@@ -38,7 +38,8 @@
     "검토 범위 밖 추가 수정: Codex가 검증 제한으로 남긴 '항상 위 꺼짐으로 시작한 눈 창에 SKIP_TASKBAR 없음·DEMANDS_ATTENTION'을 재현했다. 위젯 창이 보이기 전에 표시된 눈 창에서 metacity가 작업표시줄 제외를 놓친다(시작 6회 중 1회, 표시 후 setSkipTaskbar 재적용으로도 8회 중 2회). 위젯 창이 보인 뒤(위젯 창 show)에 눈 창을 만들도록 바꾸자 항상 위 꺼짐 10회·켜짐 8회 모두 SKIP_TASKBAR가 있고 DEMANDS_ATTENTION이 없었다. 창 종류 type: 'toolbar'는 부모가 있는 창이라 DIALOG로 남아 효과가 없어 쓰지 않았다",
     "반영 후 npm run typecheck, npm test(149개, 신규: 창 관리자 이동·크기 변경 추적과 미저장, 눈을 끈 Linux·Windows·macOS는 창 관리자 이동에 눈 창 미생성, 눈 창 포커스를 위젯 창에 돌려줌·없앤 창과 닫힌 위젯은 무시, 위젯 창 표시 뒤 생성), npm run build, node --test scripts/branch-guard.test.mjs scripts/after-pack-linux.test.mjs(12+6개), git diff --check / Linux Mint 22.3(X11), Node v24.22.1, Electron 45.7.0 / 성공",
     "반영 후 Linux 가상 화면 E2E / Xephyr :91 + metacity(--compositor=xrender), 반영 후 빌드 / wmctrl로 위젯 창을 (410,310)으로 옮기면 눈 창도 같은 자리·크기, 위치는 저장하지 않음. 이어서 본체 드래그 중·끝 위치 일치와 끝 위치 저장. 메뉴로 편집 창을 열면 두 창 ABOVE 해제, 닫으면 _NET_ACTIVE_WINDOW가 위젯 창이고 본체를 누르지 않고 Ctrl+=로 140→154px(두 창 154×198), Ctrl+-·Ctrl+0으로 140px. 다른 창(xev)에 포커스가 있을 때 눈을 껐다 켜도 포커스는 xev에 남음 / 성공. 참고: Xephyr에 Alt(Mod1)가 눌린 상태로 남아 있으면 주입한 Ctrl+=에 altKey가 붙어 단축키가 무시되므로 Alt를 해제한 뒤 측정했다",
-    "반영 후에도 미실행 항목은 위와 같다. 위젯 창 자체의 SKIP_TASKBAR 누락은 이번 변경 범위 밖으로 두었다"
+    "반영 후에도 미실행 항목은 위와 같다. 위젯 창 자체의 SKIP_TASKBAR 누락은 이번 변경 범위 밖으로 두었다",
+    "로컬 Codex 재검토(10a8663a31683deffa42015b8335c48390f4af96): https://github.com/yonguki1992/tree-on-desk/pull/23#issuecomment-7905996514. 기존 P2 2건·P3 2건 해결, 신규 지적 없음, 검토 완료·사용자 판단 대기"
   ],
-  "handoff": "base=develop d1f0554. PR: https://github.com/yonguki1992/tree-on-desk/pull/23. 로컬 Codex 검토(c64dd28)의 P2 2건·P3 2건을 반영했다. 다음 행동: 로컬 Codex 재검토, 용욱님 실기 확인(Linux 실제 데스크톱의 눈 창 포커스·작업표시줄, macOS 앱 이름) 후 병합 판단."
+  "handoff": "base=develop d1f0554. PR: https://github.com/yonguki1992/tree-on-desk/pull/23. 로컬 Codex 재검토(10a8663)에서 기존 지적 4건 해결·신규 지적 없음. 다음 행동: 용욱님 실기 확인(Linux 실제 데스크톱의 눈 창 포커스·작업표시줄, macOS 앱 이름) 후 병합 판단."
 }
