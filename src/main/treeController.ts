@@ -155,6 +155,8 @@ export function createTreeController({
       closeSnow()
       return
     }
+    // 위젯 창보다 먼저 표시된 눈 창은 창 관리자가 작업표시줄 제외를 놓칠 때가 있어 위젯 창이 보인 뒤에 만든다.
+    if (!snow && !win.isVisible()) return
     if (!snow) {
       const created = createSnowWindow(win)
       snow = created
@@ -163,6 +165,11 @@ export function createTreeController({
       })
       // 창 관리자가 표시하면서 옮긴 자리를 다시 맞춘다.
       created.once('show', syncSnow)
+      // 창 관리자가 눈 창에 포커스를 주면(편집 창을 닫은 뒤 등) 키 입력을 받는 위젯 창에 돌려준다.
+      // 눈 창이 포커스를 받은 때만 부르므로 다른 앱의 포커스를 가져오지 않는다.
+      created.on('focus', () => {
+        if (snow === created && win) win.focus()
+      })
     }
     const bounds = win.getBounds()
     const current = snow.getBounds()
@@ -197,6 +204,10 @@ export function createTreeController({
         shape = null
         closeSnow()
       })
+      // 창 관리자가 위젯 창을 옮기거나 크기를 바꿔도 눈 창이 따라오게 한다.
+      win.on('move', syncSnow)
+      win.on('resize', syncSnow)
+      win.on('show', syncSnow)
       syncShape(win, store.get())
       syncAlwaysOnTop(win)
       syncSnow()
