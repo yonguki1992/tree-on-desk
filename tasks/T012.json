@@ -1,0 +1,26 @@
+{
+  "id": "T012",
+  "title": "릴리스 0.2.1 버전 갱신",
+  "status": "review",
+  "owner": "claude",
+  "branch": "feat/T012-release-0.2.1",
+  "dependsOn": [
+    "T011"
+  ],
+  "scope": [
+    "package.json, package-lock.json(npm version 0.2.1 --no-git-tag-version)",
+    "docs/TODO.md, tasks/T012.json"
+  ],
+  "acceptance": [
+    "package.json과 package-lock.json의 앱 버전이 0.2.1이고 lockfile은 npm version으로만 바꾼다.",
+    "README·docs·electron-builder.yml·.github에 앱 버전 0.2.0이 하드코딩된 곳이 없다.",
+    "npm run typecheck, npm test, npm run build, node --test scripts/branch-guard.test.mjs scripts/after-pack-linux.test.mjs가 통과한다."
+  ],
+  "evidence": [
+    "용욱님 결정(agy 요청으로 전달): T011을 담은 앱 버전을 0.2.1로 올린다",
+    "npm version 0.2.1 --no-git-tag-version / package.json의 version, package-lock.json의 루트 version과 packages[\"\"].version 3곳만 0.2.0에서 0.2.1로 변경. README·docs·electron-builder.yml·.github에 앱 버전 0.2.0 참조 없음(docs/PROJECT.md·docs/TODO.md의 0.2.0은 공통 하네스 버전, T003-A·T003-B 카드는 Pillow 버전, T010 카드는 과거 기록이라 그대로 둔다)",
+    "npm run typecheck, npm test(155개), npm run build, node --test scripts/branch-guard.test.mjs scripts/after-pack-linux.test.mjs(12+6개), git diff --check / Linux Mint 22.3, Node v24.22.1 / 성공",
+    "미실행: 배포본 생성(npm run package:*)과 Release 워크플로·v0.2.1 태그. 버전 갱신 PR 범위가 아니며 병합 뒤 용욱님이 정한다"
+  ],
+  "handoff": "base=develop 780bbef. 버전 갱신과 검증을 마치고 PR 검토를 기다린다. 다음 행동: 로컬 Codex 경량 검토 후 용욱님이 병합 여부를 판단한다. 태그와 Release는 병합 뒤 별도로 진행한다."
+}
