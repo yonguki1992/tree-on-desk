@@ -1,7 +1,7 @@
 {
   "id": "T013",
   "title": "PC 시작 시 자동 실행과 공통 메뉴 토글",
-  "status": "review",
+  "status": "done",
   "owner": "claude",
   "branch": "feat/T013-auto-launch",
   "dependsOn": [
