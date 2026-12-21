@@ -14,7 +14,7 @@ export const MAX_PRESET_NAME_LENGTH = 30
 
 export const widgetHeight = (width: number): number => (width * 9) / 7
 
-/** 창 모양을 정하는 상태의 키. Main과 위젯 창이 같은 그림을 두고 이야기하는지 확인할 때 쓴다. */
+/** 창 모양을 정하는 상태의 키. Main과 위젯 창이 같은 그림을 두고 이야기하는지 확인할 때 쓴다. 눈 효과는 모양에 넣지 않으므로 빠진다. */
 export const shapeKey = ({ width, theme, ornaments }: WidgetState): string =>
   JSON.stringify([width, theme, ornaments])
 
@@ -26,6 +26,8 @@ export const DEFAULT_WIDGET_STATE: WidgetState = {
   theme: 'pixel',
   lightMode: 'on',
   lightColor: 'warm',
+  snowfall: false,
+  treeSnow: false,
   width: WIDGET_SIZE_PRESETS.sm,
   alwaysOnTop: false,
   locked: false,
@@ -84,6 +86,8 @@ const CHECKS: Record<keyof WidgetState, Check> = {
   theme: oneOf('pixel', 'vector'),
   lightMode: oneOf('on', 'blink_all', 'blink_random', 'off'),
   lightColor: oneOf('warm', 'multicolor'),
+  snowfall: isBoolean,
+  treeSnow: isBoolean,
   width: isWidgetWidth,
   alwaysOnTop: isBoolean,
   locked: isBoolean,

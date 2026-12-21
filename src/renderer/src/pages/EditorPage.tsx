@@ -110,7 +110,10 @@ function Editor({ state }: { state: WidgetState }): React.JSX.Element {
             lightMode={state.lightMode}
             lightColor={state.lightColor}
             ornaments={drag ? placeOnTop(ornaments, drag.placed) : ornaments}
+            snowfall={state.snowfall}
+            treeSnow={state.treeSnow}
             canvasRef={canvasRef}
+            draggingId={drag?.placed.instanceId}
             onOrnamentPointerDown={grabPlaced}
             onOrnamentContextMenu={(event, { instanceId }) => {
               event.preventDefault()
