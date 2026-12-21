@@ -1,7 +1,7 @@
 {
   "id": "T009",
   "title": "눈 내리기와 트리에 눈 덮기 효과",
-  "status": "in_progress",
+  "status": "review",
   "owner": "claude",
   "branch": "feat/T009-snow-effects",
   "dependsOn": [
@@ -34,7 +34,9 @@
     "P2 반영: 픽셀 눈송이는 세로(translate, -size → 180)와 가로(transform, 0 → sway → 0)를 따로 움직이고 단계 수를 이동 거리와 같게(shared/snow.ts pixelSteps: 세로 180+size, 가로 |sway|, 최소 1) 해 한 단계가 캔버스 1px이다. 벡터는 기존 연속 이동 유지. 픽셀 테마의 .snowfall에 image-rendering: pixelated를 넣어 마스크 보간을 없앴다",
     "반영 후 npm run typecheck, npm test(136개, 픽셀 단계 위치가 중간에도 정수이고 한 단계 1px 이하인지 검사 추가), npm run build, node --test scripts/branch-guard.test.mjs(12개), git diff --check / macOS 15.6.1, Node v24.22.1 / 성공",
     "반영 후 Chrome headless 측정 / macOS 15.6.1, Chrome, 560px(캔버스 1px = 4 CSS px), 실제 global.css / 픽셀 눈송이 20개의 애니메이션 40개를 200개 시점으로 옮겨 계산된 translate·transform 16,000개가 모두 4px 배수. 같은 측정을 d2d9f2e의 CSS에 돌리면 8,000개 중 3,544개가 격자를 벗어남(예 -5.81px). 마스크는 검은 배경에 본체와 빨강으로 채운 마스크를 나란히 그려 비교: 본체 밖 마스크 신호 0개(본체 안 120,768개), d2d9f2e의 CSS(보간)로는 5,168개로 검토 수치와 같음. 측정 파일은 저장소에 넣지 않음",
-    "반영 후에도 미실행 항목은 위와 같다"
+    "반영 후에도 미실행 항목은 위와 같다",
+    "로컬 Codex 재검토(b3bbc61727da9ed9c81b187a3c436e4f2df4c912): https://github.com/yonguki1992/tree-on-desk/pull/20#issuecomment-7897401358. 기존 P2 2건 해소, 신규 지적 없음(P0~P3 0), 검토 완료·사용자 판단 대기",
+    "GitHub PR CI Harness / verify / Windows runner, head b3bbc61 / 성공"
   ],
-  "handoff": "base=develop ff1886d. PR: https://github.com/yonguki1992/tree-on-desk/pull/20. 로컬 Codex 검토(d2d9f2e)의 P2 2건을 반영했다. 다음 행동: 로컬 Codex(t9)가 새 head를 재검토하고 CI를 확인한 뒤 review로 되돌린다. 이후 용욱님이 병합 여부를 판단한다. 실기 확인은 미실행 항목에 남겼다."
+  "handoff": "base=develop ff1886d. PR: https://github.com/yonguki1992/tree-on-desk/pull/20. 로컬 Codex 검토(d2d9f2e)의 P2 2건을 반영했고 재검토(b3bbc61)에서 해소와 신규 지적 없음을 확인했다. CI 성공. 다음 행동: 용욱님이 PR #20 병합 여부를 판단한다. 실기 확인은 미실행 항목에 남겼다."
 }
