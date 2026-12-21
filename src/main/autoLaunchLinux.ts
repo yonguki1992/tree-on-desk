@@ -1,4 +1,18 @@
-import { accessSync, constants, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
+import {
+  accessSync,
+  closeSync,
+  constants,
+  fstatSync,
+  mkdirSync,
+  mkdtempSync,
+  openSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  statSync,
+  unlinkSync,
+  writeFileSync
+} from 'node:fs'
 import { basename, delimiter, dirname, isAbsolute, join } from 'node:path'
 import type { AutoLaunch } from './autoLaunch.ts'
 
@@ -72,8 +86,10 @@ export function parseDesktopEntry(text: string): Map<string, string> {
 
 const isMissing = (error: unknown): boolean => (error as NodeJS.ErrnoException).code === 'ENOENT'
 
+/** 실행 권한이 있는 일반 파일인지(심볼릭 링크는 대상을 본다). 디렉터리는 X_OK를 통과하므로 따로 거른다. */
 function isExecutable(path: string): boolean {
   try {
+    if (!statSync(path).isFile()) return false
     accessSync(path, constants.X_OK)
     return true
   } catch {
@@ -132,12 +148,23 @@ function removeIfPresent(file: string): void {
   }
 }
 
+/**
+ * 일반 파일이면 내용을, 없으면 null을 돌려준다. FIFO는 쓰는 쪽이 없으면 읽기가 끝나지 않아 Main 전체가 멈추므로
+ * 막지 않는 모드로 열어 일반 파일인지 먼저 확인하고, 아니면(FIFO·디렉터리·장치) 예외로 확인 불가가 되게 한다.
+ */
 function readIfPresent(file: string): string | null {
+  let fd: number
   try {
-    return readFileSync(file, 'utf8')
+    fd = openSync(file, constants.O_RDONLY | (constants.O_NONBLOCK ?? 0))
   } catch (error) {
     if (isMissing(error)) return null
     throw error
+  }
+  try {
+    if (!fstatSync(fd).isFile()) throw new Error(`일반 파일이 아닙니다: ${file}`)
+    return readFileSync(fd, 'utf8')
+  } finally {
+    closeSync(fd)
   }
 }
 
@@ -178,8 +205,21 @@ export function linuxAutoLaunch({ env, homedir, userData }: LinuxOptions): AutoL
     setEnabled(enabled) {
       if (enabled) {
         if (!isExecutable(appImage)) throw new Error(`AppImage를 실행할 수 없습니다: ${appImage}`)
+        // 런처는 모든 등록이 함께 쓰므로, desktop 파일을 쓰지 못하면 런처를 원래대로 돌려
+        // 런처가 없어 꺼져 있던 이전 등록(예: 이전 버전 AppImage)이 되살아나지 않게 한다.
+        const previousLauncher = readIfPresent(launcher)
         writeAtomically(launcher, LAUNCHER)
-        writeAtomically(desktopFile, desktopEntry(accepted[0]!))
+        try {
+          writeAtomically(desktopFile, desktopEntry(accepted[0]!))
+        } catch (error) {
+          try {
+            if (previousLauncher === null) removeIfPresent(launcher)
+            else if (previousLauncher !== LAUNCHER) writeAtomically(launcher, previousLauncher)
+          } catch (restore) {
+            console.error('자동 실행 런처를 되돌리지 못했습니다.', restore)
+          }
+          throw error
+        }
       } else {
         removeIfPresent(desktopFile)
         removeIfPresent(launcher)

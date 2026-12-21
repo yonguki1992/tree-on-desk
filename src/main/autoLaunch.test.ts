@@ -86,7 +86,7 @@ test('개발 중이거나 실행 경로를 알 수 없으면 지원하지 않고
     const { seen, notify } = notices()
     toggleAutoLaunch(autoLaunch, true, notify)
     assert.deepEqual(seen, [])
-    assert.equal(watchAutoLaunch(autoLaunch, () => assert.fail('감시하지 않아야 한다'))(), undefined)
+    assert.equal(watchAutoLaunch(autoLaunch, () => false, () => assert.fail('감시하지 않아야 한다'))(), undefined)
   }
 })
 
@@ -212,23 +212,34 @@ test('실패 안내는 OS마다 확인할 곳을 알려 주고 다른 OS의 안�
   assert.match(autoLaunchNotice('needsApproval', 'darwin').detail, /로그인 항목에서 Tree on Desk를 허용/)
 })
 
-test('바깥에서 상태가 바뀌면 주기적으로 읽어 달라졌을 때만 알리고, 멈추면 더 읽지 않는다', (t) => {
+test('주기 확인은 트레이에 표시된 값과 비교해, 조회 사이에 앱과 OS에서 번갈아 바뀌어도 어긋난 채 남지 않는다', (t) => {
   t.mock.timers.enable({ apis: ['setInterval'] })
   t.mock.method(console, 'error', () => {})
   const fake = fakeAutoLaunch(false)
-  let changes = 0
-  const stop = watchAutoLaunch(fake.autoLaunch, () => (changes += 1), 1000)
+  let shown = readAutoLaunch(fake.autoLaunch).enabled
+  let refreshes = 0
+  const refresh = () => {
+    refreshes += 1
+    shown = readAutoLaunch(fake.autoLaunch).enabled
+  }
+  const stop = watchAutoLaunch(fake.autoLaunch, () => shown, refresh, 1000)
   t.mock.timers.tick(1000)
-  assert.equal(changes, 0)
+  assert.equal(refreshes, 0)
+  // 앱에서 켜 트레이를 다시 만든 뒤, 다음 확인 전에 OS에서 다시 끈다.
   fake.set(true)
+  refresh()
+  fake.set(false)
   t.mock.timers.tick(1000)
+  assert.equal(refreshes, 2)
+  assert.equal(shown, false)
   t.mock.timers.tick(1000)
-  assert.equal(changes, 1)
+  assert.equal(refreshes, 2)
   fake.set(new Error('EIO'))
   t.mock.timers.tick(1000)
-  assert.equal(changes, 2)
+  assert.equal(shown, null)
+  assert.equal(refreshes, 3)
   stop()
-  fake.set(false)
+  fake.set(true)
   t.mock.timers.tick(5000)
-  assert.equal(changes, 2)
+  assert.equal(refreshes, 3)
 })

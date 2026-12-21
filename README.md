@@ -25,7 +25,7 @@
 
 - **Windows**: 받은 포터블 exe의 위치를 현재 사용자의 시작프로그램에 등록합니다. 작업 관리자의 **시작 앱**에서 꺼 두면 메뉴에도 꺼진 것으로 보이고, 메뉴에서 다시 켜면 다시 켜집니다.
 - **macOS**: 앱을 로그인 항목에 등록합니다. 허용이 필요하다는 안내가 나오면 **시스템 설정 → 일반 → 로그인 항목**에서 Tree on Desk를 허용합니다. 앱을 응용 프로그램 폴더로 옮긴 뒤 켜는 것을 권장합니다.
-- **Linux**: `~/.config/autostart/tree-on-desk.desktop`(또는 `$XDG_CONFIG_HOME/autostart`)과, 이것이 실행하는 런처 `~/.config/tree-on-desk/autostart-launcher.sh`를 만듭니다. 세션 설정에서 끈 항목은 꺼진 것으로 보입니다. `--appimage-extract-and-run`으로 실행 중에 켜면 로그인 때도 같은 방식으로 실행합니다.
+- **Linux**: `~/.config/autostart/tree-on-desk.desktop`(또는 `$XDG_CONFIG_HOME/autostart`)과, 이것이 실행하는 런처 `~/.config/tree-on-desk/autostart-launcher.sh`를 만듭니다. 세션 설정에서 끈 항목은 꺼진 것으로 보입니다. `--appimage-extract-and-run`으로 실행 중에 켜면 로그인 때도 같은 방식으로 실행합니다. 설정 폴더 경로에 `"` `` ` `` `$` `\` `%`가 있으면 이 항목을 쓸 수 없어 비활성화됩니다.
 
 Windows 포터블 exe와 Linux AppImage는 파일 위치로 등록합니다. 파일을 옮기거나 새 버전 파일로 바꾸면 자동 실행이 꺼진 것으로 보이니, 새 파일을 실행한 뒤 메뉴에서 다시 켜 주세요. 개발 중(`npm run dev`)에는 이 항목을 쓸 수 없습니다.
 

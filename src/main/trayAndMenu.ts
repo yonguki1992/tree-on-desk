@@ -57,7 +57,7 @@ export function createCommonMenu(
   autoLaunch: AutoLaunch
 ): CommonMenu {
   const tray = new Tray(trayIcon())
-  const build = (): Menu =>
+  const build = (autoLaunchState = readAutoLaunch(autoLaunch)): Menu =>
     Menu.buildFromTemplate(
       menuTemplate(
         getState(),
@@ -74,15 +74,20 @@ export function createCommonMenu(
             refreshTray()
           }
         },
-        readAutoLaunch(autoLaunch)
+        autoLaunchState
       )
     )
-  const refreshTray = (): void => tray.setContextMenu(build())
+  /** 트레이 메뉴에 지금 표시된 자동 실행 상태. 주기 확인은 이 값과 OS 상태를 비교한다. */
+  let trayAutoLaunch = readAutoLaunch(autoLaunch)
+  const refreshTray = (): void => {
+    trayAutoLaunch = readAutoLaunch(autoLaunch)
+    tray.setContextMenu(build(trayAutoLaunch))
+  }
 
   tray.setToolTip('Tree on Desk')
   refreshTray()
   // Linux 트레이는 메뉴를 열기 전 이벤트가 없어, 바깥에서 바뀐 상태는 주기적으로 읽어 반영한다. 앱이 끝나면 타이머도 함께 끝난다.
-  watchAutoLaunch(autoLaunch, refreshTray)
+  watchAutoLaunch(autoLaunch, () => trayAutoLaunch.enabled, refreshTray)
   return { popup: (window) => build().popup({ window }), refreshTray }
 }
 

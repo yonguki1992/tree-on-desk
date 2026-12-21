@@ -172,21 +172,19 @@ export function autoLaunchNotice(notice: AutoLaunchNotice, platform: string): { 
 }
 
 /**
- * OS 상태를 주기적으로 다시 읽어, 마지막으로 본 값과 달라지면 onChange를 부른다(트레이 메뉴 다시 만들기).
+ * OS 상태를 주기적으로 다시 읽어, 트레이에 지금 표시된 값(shown)과 다르면 onChange를 부른다(트레이 메뉴 다시 만들기).
+ * 비교 기준을 마지막 조회값이 아니라 표시된 값으로 두어, 조회 사이에 앱과 OS에서 번갈아 바뀌어도 어긋난 채 남지 않는다.
  * 시스템 설정·작업 관리자·세션 설정에서 바꾸거나 macOS 승인이 끝난 경우를 반영한다. 멈추는 함수를 돌려준다.
  */
 export function watchAutoLaunch(
   autoLaunch: AutoLaunch,
+  shown: () => boolean | null,
   onChange: () => void,
   intervalMs = AUTO_LAUNCH_POLL_MS
 ): () => void {
   if (!autoLaunch.supported) return () => {}
-  let last = readAutoLaunch(autoLaunch).enabled
   const timer = setInterval(() => {
-    const now = readAutoLaunch(autoLaunch).enabled
-    if (now === last) return
-    last = now
-    onChange()
+    if (readAutoLaunch(autoLaunch).enabled !== shown()) onChange()
   }, intervalMs)
   timer.unref?.()
   return () => clearInterval(timer)
