@@ -1,7 +1,7 @@
 {
   "name": "tree-on-desk",
   "productName": "Tree on Desk",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "private": true,
   "description": "데스크톱 크리스마스 트리 위젯",
   "main": "./out/main/index.js",
