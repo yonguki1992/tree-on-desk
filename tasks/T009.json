@@ -31,5 +31,5 @@
     "정적 미리보기 / macOS 15.6.1, Chrome headless로 global.css와 실제 에셋을 그려 캡처 / 두 테마 × 4조합(280px), Linux용 마스크(280px), 둘 다 켬(560px)에서 쌓인 눈이 본체 위·전구와 별 아래에 있고 내리는 눈이 맨 위에 그려지며 마스크 시 본체 밖 눈송이가 보이지 않음을 확인. 미리보기 파일은 저장소에 넣지 않음",
     "미실행: Electron 앱을 띄운 실제 위젯·편집 창 확인(메뉴 클릭, 재실행 복원, 클릭 투과, 편집 창 끌기·흐림), Linux 실기의 setShape와 마스크, Windows 실기, prefers-reduced-motion·창 최소화 시 정지의 실기 확인, 배포본 생성. 렌더러 컴포넌트 단위 테스트 환경이 저장소에 없어 SnowfallLayer의 마운트·정지는 코드와 CSS 검토로만 확인. lint는 저장소에 스크립트와 설정이 없음"
   ],
-  "handoff": "base=develop ff1886d. 구현과 자동 검증을 마치고 PR 검토를 기다린다. 다음 행동: 로컬 Codex(t9) 검토, 지적 반영 후 용욱님이 병합 여부를 판단한다. 실기 확인은 미실행 항목에 남겼다."
+  "handoff": "base=develop ff1886d. PR: https://github.com/yonguki1992/tree-on-desk/pull/20. 구현과 자동 검증을 마치고 PR 검토를 기다린다. 다음 행동: 로컬 Codex(t9) 검토, 지적 반영 후 용욱님이 병합 여부를 판단한다. 실기 확인은 미실행 항목에 남겼다."
 }
