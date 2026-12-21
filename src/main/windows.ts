@@ -4,21 +4,27 @@ import type { BrowserWindowConstructorOptions, WebFrameMain } from 'electron'
 import type { WidgetState } from '../shared/types.ts'
 import { clampToWorkArea, fitSize, positionBeside, type Rect, treeWindowSize } from './position.ts'
 
-type Route = '/' | '/editor' | '/onboarding'
+type Route = '/' | '/editor' | '/onboarding' | '/snowfall'
 
-/** 같은 renderer 번들을 해시 라우트로 나눠 쓰는 창을 만든다. */
-function createWindow(route: Route, options: BrowserWindowConstructorOptions): BrowserWindow {
+/** 같은 renderer 번들을 해시 라우트로 나눠 쓰는 창을 만든다. inactive면 포커스를 가져가지 않고 표시한다. */
+function createWindow(
+  route: Route,
+  options: BrowserWindowConstructorOptions,
+  inactive = false
+): BrowserWindow {
   const win = new BrowserWindow({
     show: false,
     ...options,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,
+      // 배포본에서는 개발자 도구를 열 수 없게 한다. 개발 중(npm run dev·preview)에는 그대로 쓴다.
+      devTools: !app.isPackaged,
       nodeIntegration: false,
       sandbox: true
     }
   })
-  win.once('ready-to-show', () => win.show())
+  win.once('ready-to-show', () => (inactive ? win.showInactive() : win.show()))
 
   const devUrl = process.env['ELECTRON_RENDERER_URL']
   if (!app.isPackaged && devUrl) void win.loadURL(`${devUrl}#${route}`)
@@ -53,6 +59,21 @@ export function createTreeWindow(state: WidgetState): BrowserWindow {
     ...restorePosition(state),
     alwaysOnTop: state.alwaysOnTop
   })
+}
+
+/**
+ * Linux 위젯 창 위에 겹쳐 트리 주변 여백까지 눈을 그리는 창. 입력은 모두 아래로 통과한다.
+ * 자리·크기·항상 위는 treeController가 위젯 창에 맞춘다.
+ * X11에서 focusable: false는 창 관리자가 창을 다루지 않게 해 항상 위 전환이 듣지 않으므로 포커스 없이 표시만 한다.
+ */
+export function createSnowfallWindow(parent: BrowserWindow): BrowserWindow {
+  const win = createWindow(
+    '/snowfall',
+    { ...OVERLAY, ...parent.getBounds(), parent },
+    true
+  )
+  win.setIgnoreMouseEvents(true)
+  return win
 }
 
 /** 이미 열려 있으면 새로 만들지 않고 앞으로 가져온다. */

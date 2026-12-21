@@ -13,8 +13,6 @@ interface Props {
   /** 눈 효과. 사용법 화면처럼 넘기지 않으면 끈다. */
   snowfall?: boolean
   treeSnow?: boolean
-  /** 내리는 눈을 트리 본체 윤곽 안으로 제한한다(Linux 위젯). */
-  clipSnowToTree?: boolean
   /** 아래는 편집 화면에서만 쓴다. */
   canvasRef?: Ref<HTMLDivElement>
   /** 끌고 있는 장식. 트리 밖으로 나가면 흐리게 표시한다. */
@@ -33,7 +31,6 @@ export default function TreeCanvas({
   ornaments,
   snowfall = false,
   treeSnow = false,
-  clipSnowToTree = false,
   canvasRef,
   draggingId,
   onOrnamentPointerDown,
@@ -74,7 +71,7 @@ export default function TreeCanvas({
           />
         )
       })}
-      {snowfall && <SnowfallLayer theme={theme} clipToTree={clipSnowToTree} />}
+      {snowfall && <SnowfallLayer theme={theme} />}
     </div>
   )
 }

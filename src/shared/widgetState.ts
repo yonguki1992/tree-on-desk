@@ -2,11 +2,14 @@ import { isRegisteredOrnament } from './ornaments.ts'
 import type { PlacedOrnament, TreePreset, WidgetSize, WidgetState } from './types.ts'
 import { uniqueIds } from './uniqueIds.ts'
 
-export const MIN_WIDGET_WIDTH = 280
+export const MIN_WIDGET_WIDTH = 140
 export const MAX_WIDGET_WIDTH = 560
 /** 7의 배수라 7:9 비율의 높이도 항상 정수(18px 간격)다. */
 export const WIDGET_WIDTH_STEP = 14
-export const WIDGET_SIZE_PRESETS: Record<WidgetSize, number> = { sm: 280, md: 420, lg: 560 }
+/** 140×180 픽셀 아트의 1·2·4배 정수배라 도트가 고르게 보인다. */
+export const WIDGET_SIZE_PRESETS: Record<WidgetSize, number> = { sm: 140, md: 280, lg: 560 }
+/** 너비 대신 size를 저장하던 이전 버전의 크기. 빠른 크기가 바뀌어도 그때 보던 크기를 그대로 연다. */
+const LEGACY_SIZE_WIDTHS: Record<WidgetSize, number> = { sm: 280, md: 420, lg: 560 }
 
 /** 사용자가 저장하는 프리셋의 최대 개수. 추천 프리셋은 세지 않는다. */
 export const MAX_CUSTOM_PRESETS = 3
@@ -25,11 +28,11 @@ export const stepWidth = (width: number, steps: number): number =>
 export const DEFAULT_WIDGET_STATE: WidgetState = {
   theme: 'pixel',
   lightMode: 'on',
-  lightColor: 'warm',
+  lightColor: 'multicolor',
   snowfall: false,
   treeSnow: false,
   width: WIDGET_SIZE_PRESETS.sm,
-  alwaysOnTop: false,
+  alwaysOnTop: true,
   locked: false,
   hasSeenOnboarding: false,
   position: null,
@@ -135,7 +138,7 @@ function migrateLegacy(saved: Record<string, unknown>): Record<string, unknown> 
   const next = { ...saved }
   if (saved.lightMode === 'blinking') next.lightMode = 'blink_random'
   if (!isWidgetWidth(saved.width) && oneOf('sm', 'md', 'lg')(saved.size)) {
-    next.width = WIDGET_SIZE_PRESETS[saved.size as WidgetSize]
+    next.width = LEGACY_SIZE_WIDTHS[saved.size as WidgetSize]
   }
   return next
 }

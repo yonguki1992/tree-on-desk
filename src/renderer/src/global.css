@@ -36,8 +36,6 @@ body,
   overflow: hidden;
   pointer-events: none;
   container-type: size;
-  mask-size: 100% 100%;
-  mask-repeat: no-repeat;
 }
 
 .snowflake {
@@ -76,11 +74,6 @@ body,
  * 픽셀은 각진 눈송이가 캔버스 1px 격자 위에서만 움직인다.
  * 세로(translate)와 가로(transform)를 따로 움직이고, 단계 수를 이동 거리(캔버스 px)와 같게 해 한 단계가 정확히 1px이다.
  */
-.tree-canvas[data-theme='pixel'] .snowfall {
-  /* 확대한 PNG 마스크가 보간되면 본체 밖 1px까지 알파가 번진다. */
-  image-rendering: pixelated;
-}
-
 .tree-canvas[data-theme='pixel'] .snowflake {
   box-shadow: 0 var(--unit) 0 #9db8cf;
   animation-name: snowfall-pixel, snowsway-pixel;
