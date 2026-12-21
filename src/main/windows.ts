@@ -18,6 +18,8 @@ function createWindow(
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,
+      // 배포본에서는 개발자 도구를 열 수 없게 한다. 개발 중(npm run dev·preview)에는 그대로 쓴다.
+      devTools: !app.isPackaged,
       nodeIntegration: false,
       sandbox: true
     }

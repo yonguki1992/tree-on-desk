@@ -49,6 +49,7 @@ test('Linux 눈 창은 드래그 동안 숨고 요청을 받지 않다가 놓으
     'linux'
   )
   const [overlay] = snow()
+  overlay!.appear()
   overlay!.calls.length = 0
   tree.dragStart()
   cursor.x = 5
@@ -74,10 +75,14 @@ test('Linux 눈 창은 드래그 동안 숨고 요청을 받지 않다가 놓으
 test('Linux 눈 창은 움직이지 않은 클릭에 깜박이지 않는다', () => {
   const { tree, snow } = setup({ snowfall: true }, 'linux')
   const [overlay] = snow()
+  overlay!.appear()
   overlay!.calls.length = 0
   tree.dragStart()
   tree.dragMove()
+  // 누른 채 다른 설정이 바뀌어도 창을 옮기기 전이면 숨기지 않는다.
+  tree.update({ lightColor: 'warm', theme: 'vector' })
   tree.dragEnd()
+  assert.equal(overlay!.visible, true)
   assert.ok(!overlay!.calls.includes('hide'))
   assert.ok(!overlay!.calls.includes('showInactive'))
 })
@@ -86,6 +91,7 @@ test('Linux 눈 창은 저장 실패 복구·잠금·제자리로 돌아온 드�
   t.mock.method(console, 'error', () => {})
   const { tree, cursor, snow, bounds, failSaving } = setup({ snowfall: true }, 'linux')
   const [overlay] = snow()
+  overlay!.appear()
   const before = bounds()
   failSaving(true)
   tree.dragStart()
@@ -205,4 +211,49 @@ test('Linux 눈 창이 포커스를 받으면 위젯 창에 돌려준다', () =>
   close()
   next!.emit('focus')
   assert.equal(focused(), 1)
+})
+
+test('Linux 눈 창의 첫 표시가 드래그 중에 늦게 도착하면 다시 숨기고, 놓으면 보인다', () => {
+  const { tree, cursor, snow, bounds } = setup({ snowfall: true }, 'linux')
+  const [overlay] = snow()
+  tree.dragStart()
+  cursor.x = 30
+  tree.dragMove()
+  // 아직 표시 전인 창에는 hide를 보내지 않는다.
+  assert.ok(!overlay!.calls.includes('hide'))
+  overlay!.appear()
+  assert.equal(overlay!.visible, false)
+  cursor.x = 60
+  tree.dragMove()
+  tree.dragEnd()
+  assert.deepEqual([overlay!.visible, overlay!.getBounds()], [true, bounds()])
+})
+
+test('Linux 눈 창이 표시 전이면 드래그가 끝나도 앞당겨 보이지 않고 첫 표시를 기다린다', () => {
+  const { tree, cursor, snow } = setup({ snowfall: true }, 'linux')
+  const [overlay] = snow()
+  tree.dragStart()
+  cursor.x = 30
+  tree.dragMove()
+  tree.dragEnd()
+  assert.ok(!overlay!.calls.includes('showInactive'))
+  assert.equal(overlay!.visible, false)
+  overlay!.appear()
+  assert.equal(overlay!.visible, true)
+})
+
+test('Linux 드래그 동안 숨긴 눈 창이 따로 닫히면 숨김 기록도 버리고, 놓으면 새 창은 첫 표시를 기다린다', () => {
+  const { tree, cursor, snows, snow } = setup({ snowfall: true }, 'linux')
+  snows[0]!.appear()
+  tree.dragStart()
+  cursor.x = 30
+  tree.dragMove()
+  assert.equal(snows[0]!.visible, false)
+  snows[0]!.destroy()
+  tree.dragEnd()
+  const [next] = snow()
+  assert.equal(snows.length, 2)
+  assert.ok(!next!.calls.includes('showInactive'))
+  next!.appear()
+  assert.equal(next!.visible, true)
 })

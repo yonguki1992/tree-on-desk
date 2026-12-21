@@ -53,10 +53,10 @@ export function createTreeController({
   platform
 }: Options) {
   let win: BrowserWindow | null = null
-  let snow: BrowserWindow | null = null
-  /** 드래그 동안 숨긴 눈 창 */
-  let snowHidden = false
-  let drag: { cursor: Point; origin: Point } | null = null
+  /** shown: 창이 처음 표시됐는지(ready-to-show 전이면 false), hidden: 드래그 동안 숨겼는지 */
+  let snow: { win: BrowserWindow; shown: boolean; hidden: boolean } | null = null
+  /** moved: 이번 드래그에서 창을 실제로 옮겼는지 */
+  let drag: { cursor: Point; origin: Point; moved: boolean } | null = null
   let editorOpen = false
   let shape: { key: string; rects: Box[]; applied: boolean } | null = null
 
@@ -142,10 +142,29 @@ export function createTreeController({
   }
 
   function closeSnow(): void {
-    const target = snow
+    const target = snow?.win
     snow = null
-    snowHidden = false
     if (target && !target.isDestroyed()) target.destroy()
+  }
+
+  function openSnow(parent: BrowserWindow): NonNullable<typeof snow> {
+    const entry = { win: createSnowWindow(parent), shown: false, hidden: false }
+    entry.win.once('closed', () => {
+      if (snow === entry) snow = null
+    })
+    entry.win.on('show', () => {
+      if (snow !== entry) return
+      entry.shown = true
+      // 첫 표시가 드래그 중에 늦게 도착하면 다시 숨긴다. 아니면 창 관리자가 표시하며 옮긴 자리를 다시 맞춘다.
+      if (entry.hidden) entry.win.hide()
+      else syncSnow()
+    })
+    // 창 관리자가 눈 창에 포커스를 주면(편집 창을 닫은 뒤 등) 키 입력을 받는 위젯 창에 돌려준다.
+    // 눈 창이 포커스를 받은 때만 부르므로 다른 앱의 포커스를 가져오지 않는다.
+    entry.win.on('focus', () => {
+      if (snow === entry && win) win.focus()
+    })
+    return entry
   }
 
   /**
@@ -159,45 +178,34 @@ export function createTreeController({
       return
     }
     // 끄는 동안 눈 창을 매번 따라 옮기면 X11 왕복 때문에 위젯 이동이 늦어진다.
-    // 숨겨 두고 그 사이에는 눈 창에 아무 요청도 보내지 않으며, 드래그가 끝나면 새 자리에서 다시 보인다.
-    if (drag) {
-      if (snow && !snowHidden) {
-        snow.hide()
-        snowHidden = true
+    // 창을 실제로 옮기기 시작하면 숨겨 두고 그 사이에는 눈 창에 아무 요청도 보내지 않으며, 드래그가 끝나면 새 자리에서 다시 보인다.
+    // 아직 표시되지 않은 창은 첫 표시 때 숨긴다(show 처리).
+    if (drag?.moved) {
+      if (snow && !snow.hidden) {
+        snow.hidden = true
+        if (snow.shown) snow.win.hide()
       }
       return
     }
     // 위젯 창보다 먼저 표시된 눈 창은 창 관리자가 작업표시줄 제외를 놓칠 때가 있어 위젯 창이 보인 뒤에 만든다.
     if (!snow && !win.isVisible()) return
-    if (!snow) {
-      const created = createSnowWindow(win)
-      snow = created
-      created.once('closed', () => {
-        if (snow === created) snow = null
-      })
-      // 창 관리자가 표시하면서 옮긴 자리를 다시 맞춘다.
-      created.once('show', syncSnow)
-      // 창 관리자가 눈 창에 포커스를 주면(편집 창을 닫은 뒤 등) 키 입력을 받는 위젯 창에 돌려준다.
-      // 눈 창이 포커스를 받은 때만 부르므로 다른 앱의 포커스를 가져오지 않는다.
-      created.on('focus', () => {
-        if (snow === created && win) win.focus()
-      })
-    }
+    snow ??= openSnow(win)
+    const target = snow.win
     const bounds = win.getBounds()
-    const current = snow.getBounds()
+    const current = target.getBounds()
     if (
       current.x !== bounds.x ||
       current.y !== bounds.y ||
       current.width !== bounds.width ||
       current.height !== bounds.height
     ) {
-      snow.setBounds(bounds)
+      target.setBounds(bounds)
     }
-    syncAlwaysOnTop(snow)
-    if (snowHidden) {
-      snowHidden = false
-      // 위젯 창의 키 입력을 빼앗지 않도록 포커스 없이 다시 보인다.
-      snow.showInactive()
+    syncAlwaysOnTop(target)
+    if (snow.hidden) {
+      snow.hidden = false
+      // 위젯 창의 키 입력을 빼앗지 않도록 포커스 없이 다시 보인다. 아직 표시 전이면 ready-to-show가 보인다.
+      if (snow.shown) target.showInactive()
     }
   }
 
@@ -207,8 +215,13 @@ export function createTreeController({
     syncSnow()
   }
 
+  /** 끄는 중에 다시 부르면(크기 변경) 기준만 바꾸고 이미 옮겼다는 기록은 유지한다. */
   function startDrag(target: BrowserWindow): void {
-    drag = { cursor: screen.getCursorScreenPoint(), origin: windowPosition(target) }
+    drag = {
+      cursor: screen.getCursorScreenPoint(),
+      origin: windowPosition(target),
+      moved: drag?.moved ?? false
+    }
   }
 
   return {
@@ -278,6 +291,7 @@ export function createTreeController({
     },
     dragStart(): void {
       if (!win || store.get().locked) return
+      drag = null
       startDrag(win)
     },
     dragMove(): void {
@@ -286,6 +300,7 @@ export function createTreeController({
       // 포인터가 움직이지 않은 입력으로 창을 건드리지 않는다. 클릭만으로 눈 창이 깜박이지 않는다.
       const current = windowPosition(win)
       if (position.x === current.x && position.y === current.y) return
+      drag.moved = true
       // setPosition만 쓰면 배율이 다른 모니터를 오갈 때 반올림으로 창 크기가 조금씩 변한다.
       setTreeBounds(win, { ...position, ...treeWindowSize(store.get().width) })
     },

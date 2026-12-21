@@ -10,13 +10,16 @@ const workArea = { x: 0, y: 0, width: 1920, height: 1080 }
 /** 아래 테스트는 기본값과 관계없이 280px·항상 위 꺼짐에서 시작한다. */
 export const BASE: WidgetState = { ...DEFAULT_WIDGET_STATE, width: 280, alwaysOnTop: false }
 
-/** Linux 눈 내리기 창 대역. 받은 이벤트 처리기를 직접 부를 수 있고, 창에 보낸 요청을 calls에 남긴다. */
+/**
+ * Linux 눈 내리기 창 대역. 받은 이벤트 처리기를 직접 부를 수 있고, 창에 보낸 요청을 calls에 남긴다.
+ * 실제 창처럼 처음에는 보이지 않고 appear()(ready-to-show 뒤 표시)나 showInactive()로 보이며 show를 알린다.
+ */
 function fakeSnowWindow(parent: BrowserWindow) {
   const listeners = new Map<string, () => void>()
   const calls: string[] = []
   const snow = {
     calls,
-    visible: true,
+    visible: false,
     on: (event: string, listener: () => void) => listeners.set(event, listener),
     parent,
     bounds: { ...parent.getBounds() } as Rectangle,
@@ -46,7 +49,12 @@ function fakeSnowWindow(parent: BrowserWindow) {
     },
     showInactive: () => {
       calls.push('showInactive')
+      snow.appear()
+    },
+    /** windows.ts가 ready-to-show에서 처음 표시한다. */
+    appear: () => {
       snow.visible = true
+      listeners.get('show')?.()
     },
     isDestroyed: () => snow.destroyed,
     destroy: () => {

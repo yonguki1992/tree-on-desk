@@ -41,8 +41,13 @@ export function useTreeInteraction(
   const locked = state?.locked ?? false
   const lockedRef = useRef(locked)
   lockedRef.current = locked
+  /** 드래그를 시작한 포인터의 화면 좌표. 움직이기 시작하거나 취소되면 null로 비운다. */
+  const pressedAtRef = useRef<Point | null>(null)
   useEffect(() => {
-    if (locked) setMoving(false)
+    if (!locked) return
+    // Main은 잠금으로 이번 드래그를 끝낸다. 첫 이동 전이었어도 다시 숨기지 않도록 대기 상태까지 비운다.
+    pressedAtRef.current = null
+    setMoving(false)
   }, [locked])
 
   // 상태를 받을 때마다 배열이 새로 만들어지므로 내용이 바뀔 때만 다시 그린다.
@@ -73,8 +78,6 @@ export function useTreeInteraction(
     let dragging = false
     let wheelTimer: number | undefined
     let judged = 0
-    /** 드래그를 시작한 포인터의 화면 좌표. 움직이기 시작하면 null로 비운다. */
-    let pressedAt: Point | null = null
     const wheelSteps = createWheelStepper()
 
     const isOnTree = ({ x, y }: Point): boolean => {
@@ -119,7 +122,7 @@ export function useTreeInteraction(
     const endDrag = (): void => {
       if (!dragging) return
       dragging = false
-      pressedAt = null
+      pressedAtRef.current = null
       setMoving(false)
       tree.dragEnd()
       refresh()
@@ -138,7 +141,7 @@ export function useTreeInteraction(
         if (!isOnTree(clientPoint(event))) return
         root.setPointerCapture(event.pointerId)
         dragging = true
-        pressedAt = lockedRef.current ? null : { x: event.screenX, y: event.screenY }
+        pressedAtRef.current = lockedRef.current ? null : { x: event.screenX, y: event.screenY }
         tree.dragStart()
       },
       { signal }
@@ -149,8 +152,9 @@ export function useTreeInteraction(
         // 창에 키보드 포커스가 없으면 keyup이 오지 않으므로 Ctrl을 놓았는지 여기서도 확인한다.
         if (!isSizeModifier(event, platform)) endWheel()
         if (dragging) {
+          const pressedAt = pressedAtRef.current
           if (pressedAt && (event.screenX !== pressedAt.x || event.screenY !== pressedAt.y)) {
-            pressedAt = null
+            pressedAtRef.current = null
             if (!lockedRef.current) setMoving(true)
           }
           tree.dragMove()
