@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createSnowflakes, SNOWFLAKE_COUNT } from './snow.ts'
+import { createSnowflakes, pixelSteps, SNOWFLAKE_COUNT } from './snow.ts'
 
 const sequence = (...values: number[]) => {
   let index = 0
@@ -31,4 +31,27 @@ test('픽셀 테마의 눈송이는 캔버스 1px 격자에 맞춘다', () => {
   }
   assert.deepEqual(new Set(flakes.map(({ size }) => size)), new Set([1, 2]))
   assert.ok(createSnowflakes('vector', 50).some(({ size }) => !Number.isInteger(size)))
+})
+
+/** CSS steps(n)(jump-end)로 from에서 to까지 나눈 위치들 */
+const stepped = (from: number, to: number, steps: number): number[] =>
+  Array.from({ length: steps + 1 }, (_, index) => from + ((to - from) * index) / steps)
+
+test('픽셀 눈송이는 애니메이션 중간에도 캔버스 1px 격자 위에 있고 한 단계에 1px씩 움직인다', () => {
+  const flakes = createSnowflakes('pixel', 200, sequence(0.13, 0.58, 0.91, 0.27, 0.44, 0.76, 0.05, 0.99, 0))
+  // 흔들림이 없거나 가장 큰 경우도 넣는다.
+  for (const sway of [0, -6, 6]) flakes.push({ ...flakes[0]!, sway })
+  for (const flake of flakes) {
+    const steps = pixelSteps(flake)
+    assert.ok(Number.isInteger(steps.fall) && Number.isInteger(steps.sway) && steps.sway >= 1)
+    // global.css의 snowfall-pixel(-size → 180), snowsway-pixel(0 → sway → 0)과 같은 구간이다.
+    const fall = stepped(-flake.size, 180, steps.fall)
+    const sway = [...stepped(0, flake.sway, steps.sway), ...stepped(flake.sway, 0, steps.sway)]
+    for (const positions of [fall, sway]) {
+      assert.ok(positions.every(Number.isInteger), JSON.stringify(flake))
+      for (let index = 1; index < positions.length; index += 1) {
+        assert.ok(Math.abs(positions[index]! - positions[index - 1]!) <= 1, JSON.stringify(flake))
+      }
+    }
+  }
 })

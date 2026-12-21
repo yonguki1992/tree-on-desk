@@ -40,3 +40,12 @@ export function createSnowflakes(
     }
   })
 }
+
+/**
+ * 픽셀 눈송이 애니메이션의 단계 수. 세로는 캔버스 위로 몸 크기만큼 숨은 곳에서 바닥(180)까지,
+ * 가로는 흔들림 반 주기마다 그 거리만큼 나눠 한 단계가 캔버스 1px이 되게 한다.
+ */
+export const pixelSteps = ({ size, sway }: Snowflake): { fall: number; sway: number } => ({
+  fall: 180 + size,
+  sway: Math.max(1, Math.abs(sway))
+})

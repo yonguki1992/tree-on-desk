@@ -1,5 +1,5 @@
 import { type CSSProperties, useEffect, useMemo, useState } from 'react'
-import { createSnowflakes } from '../../../shared/snow'
+import { createSnowflakes, pixelSteps } from '../../../shared/snow'
 import type { ThemeType } from '../../../shared/types'
 import { assetUrl } from './assetUrl'
 
@@ -33,22 +33,28 @@ export default function SnowfallLayer({ theme, clipToTree = false }: Props): Rea
       style={mask ? { maskImage: `url("${mask}")` } : undefined}
       aria-hidden
     >
-      {flakes.map(({ x, size, duration, delay, sway, opacity }, index) => (
-        <span
-          key={index}
-          className="snowflake"
-          style={
-            {
-              '--x': x,
-              '--size': size,
-              '--sway': sway,
-              opacity,
-              animationDuration: `${duration}s`,
-              animationDelay: `${delay}s`
-            } as CSSProperties
-          }
-        />
-      ))}
+      {flakes.map((flake, index) => {
+        const steps = pixelSteps(flake)
+        return (
+          <span
+            key={index}
+            className="snowflake"
+            style={
+              {
+                '--x': flake.x,
+                '--size': flake.size,
+                '--sway': flake.sway,
+                // 픽셀 테마만 쓴다(global.css).
+                '--fall-steps': steps.fall,
+                '--sway-steps': steps.sway,
+                opacity: flake.opacity,
+                animationDuration: `${flake.duration}s`,
+                animationDelay: `${flake.delay}s`
+              } as CSSProperties
+            }
+          />
+        )
+      })}
     </div>
   )
 }
