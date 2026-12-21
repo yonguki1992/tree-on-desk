@@ -34,6 +34,8 @@ test('모든 필드를 연속으로 바꿔도 유실 없이 다시 열 때 복�
     theme: 'vector',
     lightMode: 'blink_all',
     lightColor: 'multicolor',
+    snowfall: true,
+    treeSnow: true,
     width: 434,
     alwaysOnTop: true,
     locked: true,
@@ -69,6 +71,10 @@ test('잘못된 변경은 전체를 거부하고 상태·저장·알림을 건�
     { size: 'md' },
     { lightMode: 'blinking' },
     { lightColor: 'neon' },
+    { snowfall: 'true' },
+    { snowfall: 1 },
+    { treeSnow: null },
+    { snowfall: true, treeSnow: 'no' },
     { position: { x: Number.NaN, y: 0 } },
     { ornaments: [{ ...star, x: 1.01 }] },
     { ornaments: [{ ...star, y: -0.01 }] },
@@ -86,6 +92,8 @@ test('손상된 필드만 기본값으로 두고 유효한 값과 항목은 살�
     theme: 'vector',
     size: 'huge',
     lightColor: 'neon',
+    snowfall: 'yes',
+    treeSnow: true,
     width: 300,
     ornaments: [star, { ...star, x: 9 }],
     customPresets: 'broken',
@@ -94,6 +102,7 @@ test('손상된 필드만 기본값으로 두고 유효한 값과 항목은 살�
   assert.deepEqual(createWidgetStore(storage, () => {}).get(), {
     ...DEFAULT_WIDGET_STATE,
     theme: 'vector',
+    treeSnow: true,
     ornaments: [star]
   })
 })
@@ -112,7 +121,15 @@ test('이전 버전의 저장 파일을 다른 값 유실 없이 현재 계약�
   for (const [size, width] of [['sm', 280], ['md', 420], ['lg', 560]] as const) {
     const storage = fakeStorage({ ...legacy, size })
     const store = createWidgetStore(storage, () => {})
-    const expected = { ...legacy, lightMode: 'blink_random', lightColor: 'warm', width }
+    // 눈 효과가 없던 버전의 파일은 둘 다 끈 상태로 연다.
+    const expected = {
+      ...legacy,
+      lightMode: 'blink_random',
+      lightColor: 'warm',
+      snowfall: false,
+      treeSnow: false,
+      width
+    }
     assert.deepEqual(store.get(), expected)
     store.update({ lightColor: 'multicolor' })
     assert.deepEqual(storage.store, { ...expected, lightColor: 'multicolor' })

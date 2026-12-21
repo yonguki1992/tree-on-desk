@@ -34,11 +34,13 @@ test('현재 상태를 선택 표시로 보여 준다', () => {
       lightMode: 'blink_random',
       lightColor: 'multicolor',
       theme: 'vector',
+      snowfall: true,
+      treeSnow: true,
       width: 560,
       alwaysOnTop: true,
       locked: true
     }).checked,
-    ['무작위 점멸', '멀티컬러', '벡터', '크게 (LG) 560px', '항상 위', '위치 잠금']
+    ['무작위 점멸', '멀티컬러', '벡터', '눈 내리기', '트리에 눈 덮기', '크게 (LG) 560px', '항상 위', '위치 잠금']
   )
 })
 
@@ -62,4 +64,26 @@ test('각 항목이 해당 상태만 바꾼다', () => {
   assert.equal(click('트리 꾸미기'), 'editor')
   assert.equal(click('사용법'), 'onboarding')
   assert.equal(click('종료'), 'quit')
+})
+
+test('눈 효과는 각각 켜고 끄며 모두 켜기·끄기는 바꿀 것이 있을 때만 쓸 수 있다', () => {
+  const enabled = (state: Partial<WidgetState>) => {
+    const { flat } = open(state)
+    const find = (label: string) => flat.find((item) => item.label === label)!.enabled !== false
+    return [find('모두 켜기'), find('모두 끄기')]
+  }
+  assert.deepEqual(enabled({}), [true, false])
+  assert.deepEqual(enabled({ snowfall: true }), [true, true])
+  assert.deepEqual(enabled({ treeSnow: true }), [true, true])
+  assert.deepEqual(enabled({ snowfall: true, treeSnow: true }), [false, true])
+
+  assert.deepEqual(open({ treeSnow: true }).checked, ['점등', '웜', '픽셀', '트리에 눈 덮기', '작게 (SM) 280px'])
+  const off = open()
+  assert.deepEqual(off.click('눈 내리기'), { snowfall: true })
+  assert.deepEqual(off.click('트리에 눈 덮기'), { treeSnow: true })
+  assert.deepEqual(off.click('모두 켜기'), { snowfall: true, treeSnow: true })
+  const on = open({ snowfall: true, treeSnow: true })
+  assert.deepEqual(on.click('눈 내리기'), { snowfall: false })
+  assert.deepEqual(on.click('트리에 눈 덮기'), { treeSnow: false })
+  assert.deepEqual(on.click('모두 끄기'), { snowfall: false, treeSnow: false })
 })

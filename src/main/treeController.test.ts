@@ -246,6 +246,21 @@ test('Linux는 그림이 바뀌면 창 전체를 열고 새 모양을 받아 적
   assert.deepEqual(shapes.at(-1), [{ x: 0, y: 0, width: 420, height: 540 }])
 })
 
+test('Linux는 눈 효과를 바꿔도 창 모양을 다시 계산하지 않는다', () => {
+  const { tree, shapes } = setup({}, 'linux')
+  tree.setShape(shapeKey(shapeState), view, outline)
+  assert.deepEqual(shapes, [whole, outline])
+  for (const patch of [{ snowfall: true }, { treeSnow: true }, { snowfall: false, treeSnow: false }]) {
+    tree.update(patch)
+  }
+  assert.deepEqual(shapes, [whole, outline])
+  // 눈 효과를 켠 뒤에도 같은 키로 계산한 모양을 받는다.
+  tree.update({ snowfall: true, treeSnow: true })
+  assert.equal(shapeKey({ ...shapeState, snowfall: true, treeSnow: true }), shapeKey(shapeState))
+  tree.setShape(shapeKey(shapeState), view, [{ x: 1, y: 2, width: 3, height: 4 }])
+  assert.deepEqual(shapes.at(-1), [{ x: 1, y: 2, width: 3, height: 4 }])
+})
+
 test('너비가 같아도 이전 테마·장식으로 계산한 모양은 버린다', () => {
   const { tree, shapes } = setup({}, 'linux')
   const old = shapeKey(shapeState)
