@@ -1,7 +1,7 @@
 {
   "id": "T012",
   "title": "릴리스 0.2.1 버전 갱신",
-  "status": "review",
+  "status": "done",
   "owner": "claude",
   "branch": "feat/T012-release-0.2.1",
   "dependsOn": [
