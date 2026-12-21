@@ -124,3 +124,11 @@ test('자동 실행을 쓸 수 없으면 항목을 비활성화하고 눌러도 
   click('시작 시 자동 실행')
   assert.deepEqual(calls, [])
 })
+
+test('자동 실행 상태를 읽지 못하면 체크하지 않고 확인 불가로 표시하며, 누르면 켜기를 요청해 다시 확인하게 한다', () => {
+  const { flat, click, checked } = open({}, { supported: true, enabled: null })
+  const item = flat.find((candidate) => candidate.label === '시작 시 자동 실행 (상태 확인 불가)')!
+  assert.equal(item.enabled, true)
+  assert.ok(!checked.includes(item.label))
+  assert.deepEqual(click('시작 시 자동 실행 (상태 확인 불가)'), { autoLaunch: true })
+})

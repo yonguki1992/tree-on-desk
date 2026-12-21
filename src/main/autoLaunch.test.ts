@@ -1,34 +1,43 @@
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
 import { test } from 'node:test'
 import type { LaunchItems, LoginItemSettings, Settings } from 'electron'
 import {
   AUTO_LAUNCH_NAME,
+  type AutoLaunch,
   type AutoLaunchNotice,
+  autoLaunchNotice,
   createAutoLaunch,
-  desktopEntry,
   type LoginItems,
   readAutoLaunch,
-  toggleAutoLaunch
+  toggleAutoLaunch,
+  watchAutoLaunch
 } from './autoLaunch.ts'
 
 const EXE = 'C:\\Users\\용욱\\Downloads\\tree-on-desk-0.2.1-win-x64.exe'
+const base = { homedir: '/nonexistent', userData: '/nonexistent/tree-on-desk' }
 
-/** Windows 레지스트리 Run 항목과 작업 관리자 사용 여부를 흉내 낸다. */
-function fakeWindows() {
+/**
+ * Electron 45의 Windows 로그인 항목: 켜면 HKCU Run 값을 쓰고 작업 관리자의 사용 안 함 표시(StartupApproved)를 지운다.
+ * blocked면 그룹 정책 등으로 바뀌지 않는다.
+ */
+function fakeWindows(blocked = false) {
   const items: LaunchItems[] = []
+  let writes = 0
   const app = {
     getLoginItemSettings: () => ({ launchItems: items.map((item) => ({ ...item })) }) as LoginItemSettings,
     setLoginItemSettings: ({ openAtLogin, path, name }: Settings) => {
-      const index = items.findIndex((item) => item.name === name)
+      writes += 1
+      if (blocked) return
+      const index = items.findIndex((item) => item.name === name && item.scope === 'user')
       if (index >= 0) items.splice(index, 1)
       if (openAtLogin) items.push({ name: name!, path: path!, args: [], scope: 'user', enabled: true })
     }
   }
-  return { app: app as unknown as LoginItems, items }
+  return { app: app as unknown as LoginItems, items, writes: () => writes }
 }
+
+const windowsAutoLaunch = (app: LoginItems): AutoLaunch =>
+  createAutoLaunch({ ...base, platform: 'win32', isPackaged: true, env: { PORTABLE_EXECUTABLE_FILE: EXE }, app })
 
 /** macOS 로그인 항목. approval이면 켤 때 사용자 승인을 기다린다. */
 function fakeMac(approval = false) {
@@ -43,6 +52,8 @@ function fakeMac(approval = false) {
   }
   return {
     app: app as unknown as LoginItems,
+    /** 사용자가 시스템 설정에서 허용했다. */
+    approve: () => (status = 'enabled'),
     /** status가 없는 이전 macOS */
     dropStatus: () => (status = undefined)
   }
@@ -58,40 +69,34 @@ function notices() {
   return { seen, notify: (notice: AutoLaunchNotice) => seen.push(notice) }
 }
 
-test('개발 중이거나 실행 경로를 알 수 없으면 지원하지 않고 OS 설정을 건드리지 않는다', (t) => {
-  t.mock.method(console, 'error', () => {})
-  const cases = [
+test('개발 중이거나 실행 경로를 알 수 없으면 지원하지 않고 OS 설정을 건드리지 않는다', () => {
+  const cases: { platform: string; isPackaged: boolean; env: Record<string, string> }[] = [
     { platform: 'win32', isPackaged: false, env: { PORTABLE_EXECUTABLE_FILE: EXE } },
     { platform: 'darwin', isPackaged: false, env: {} },
     { platform: 'linux', isPackaged: false, env: { APPIMAGE: '/a/b.AppImage' } },
     { platform: 'win32', isPackaged: true, env: {} },
     { platform: 'linux', isPackaged: true, env: {} },
-    { platform: 'linux', isPackaged: true, env: { APPIMAGE: '/a/줄\n바꿈.AppImage' } },
     { platform: 'freebsd', isPackaged: true, env: {} }
   ]
   for (const options of cases) {
-    const autoLaunch = createAutoLaunch({ ...options, homedir: '/nonexistent', app: noLoginItems })
+    const autoLaunch = createAutoLaunch({ ...options, ...base, app: noLoginItems })
     assert.equal(autoLaunch.supported, false, JSON.stringify(options))
-    assert.equal(autoLaunch.isEnabled(), false)
     assert.throws(() => autoLaunch.setEnabled(true))
     assert.deepEqual(readAutoLaunch(autoLaunch), { supported: false, enabled: false })
     const { seen, notify } = notices()
     toggleAutoLaunch(autoLaunch, true, notify)
     assert.deepEqual(seen, [])
+    assert.equal(watchAutoLaunch(autoLaunch, () => assert.fail('감시하지 않아야 한다'))(), undefined)
   }
 })
 
-test('Windows 포터블은 받은 exe 경로를 정해진 이름으로 등록하고 해제한다', () => {
+test('Windows 포터블은 받은 exe 경로를 정해진 이름으로 현재 사용자에 등록하고 해제한다', () => {
   const { app, items } = fakeWindows()
-  const env = { PORTABLE_EXECUTABLE_FILE: EXE }
-  const autoLaunch = createAutoLaunch({ platform: 'win32', isPackaged: true, env, homedir: '', app })
+  const autoLaunch = windowsAutoLaunch(app)
   assert.equal(autoLaunch.supported, true)
   assert.equal(autoLaunch.isEnabled(), false)
   assert.deepEqual(autoLaunch.setEnabled(true), { enabled: true, needsApproval: false })
-  assert.deepEqual(
-    items.map(({ name, path, args }) => ({ name, path, args })),
-    [{ name: AUTO_LAUNCH_NAME, path: EXE, args: [] }]
-  )
+  assert.deepEqual(items, [{ name: AUTO_LAUNCH_NAME, path: EXE, args: [], scope: 'user', enabled: true }])
   // 레지스트리는 경로의 대소문자·구분자를 다르게 돌려줄 수 있다.
   items[0]!.path = EXE.toUpperCase().replaceAll('\\', '/')
   assert.equal(autoLaunch.isEnabled(), true)
@@ -99,180 +104,131 @@ test('Windows 포터블은 받은 exe 경로를 정해진 이름으로 등록하
   assert.deepEqual(items, [])
 })
 
-test('Windows 작업 관리자에서 끈 항목이나 다른 위치의 exe 항목은 켜진 것으로 보지 않고, 켜지 못하면 알린다', () => {
+test('Windows 작업 관리자에서 끈 항목은 꺼짐으로 보이고, 메뉴에서 켜면 다시 켜지며, 정책이 막으면 실패를 알린다', () => {
   const { app, items } = fakeWindows()
-  const env = { PORTABLE_EXECUTABLE_FILE: EXE }
-  const autoLaunch = createAutoLaunch({ platform: 'win32', isPackaged: true, env, homedir: '', app })
-  items.push({ name: AUTO_LAUNCH_NAME, path: EXE, args: [], scope: 'user', enabled: false })
-  assert.equal(autoLaunch.isEnabled(), false)
-  // 작업 관리자의 사용 안 함은 앱이 다시 등록해도 풀리지 않는다.
-  const app2 = {
-    ...app,
-    setLoginItemSettings: () => {}
-  } as unknown as LoginItems
-  const disabled = createAutoLaunch({ platform: 'win32', isPackaged: true, env, homedir: '', app: app2 })
-  const { seen, notify } = notices()
-  toggleAutoLaunch(disabled, true, notify)
-  assert.deepEqual(seen, ['failed'])
+  const autoLaunch = windowsAutoLaunch(app)
+  autoLaunch.setEnabled(true)
+  items[0]!.enabled = false
+  assert.deepEqual(readAutoLaunch(autoLaunch), { supported: true, enabled: false })
+  const reenabled = notices()
+  toggleAutoLaunch(autoLaunch, true, reenabled.notify)
+  assert.deepEqual(reenabled.seen, [])
+  assert.equal(autoLaunch.isEnabled(), true)
 
-  items.splice(0, 1, { name: AUTO_LAUNCH_NAME, path: 'D:\\old\\tree.exe', args: [], scope: 'user', enabled: true })
-  assert.equal(autoLaunch.isEnabled(), false)
-  items.splice(0, 1, { name: 'Other App', path: EXE, args: [], scope: 'user', enabled: true })
-  assert.equal(autoLaunch.isEnabled(), false)
+  const blocked = fakeWindows(true)
+  const policy = notices()
+  toggleAutoLaunch(windowsAutoLaunch(blocked.app), true, policy.notify)
+  assert.deepEqual(policy.seen, ['failed'])
+  assert.equal(blocked.writes(), 1)
 })
 
-test('macOS는 앱을 로그인 항목으로 켜고 끄며, 승인이 필요하면 알린다', () => {
+test('Windows는 다른 이름·경로·인자나 시스템 범위 항목을 이 앱의 등록으로 보지 않는다', () => {
+  const { app, items } = fakeWindows()
+  const autoLaunch = windowsAutoLaunch(app)
+  const mine: LaunchItems = { name: AUTO_LAUNCH_NAME, path: EXE, args: [], scope: 'user', enabled: true }
+  for (const other of [
+    { ...mine, name: 'Other App' },
+    { ...mine, path: 'D:\\old\\tree.exe' },
+    { ...mine, args: ['--hidden'] },
+    { ...mine, scope: 'machine' as const }
+  ]) {
+    items.splice(0, items.length, other)
+    assert.equal(autoLaunch.isEnabled(), false, JSON.stringify(other))
+  }
+})
+
+test('macOS는 앱을 로그인 항목으로 켜고 끄며, 승인이 필요하면 알리고 허용 뒤에는 켜짐으로 읽는다', () => {
   const mac = fakeMac()
-  const autoLaunch = createAutoLaunch({ platform: 'darwin', isPackaged: true, env: {}, homedir: '', app: mac.app })
+  const autoLaunch = createAutoLaunch({ ...base, platform: 'darwin', isPackaged: true, env: {}, app: mac.app })
   assert.equal(autoLaunch.supported, true)
   assert.equal(autoLaunch.isEnabled(), false)
   assert.deepEqual(autoLaunch.setEnabled(true), { enabled: true, needsApproval: false })
   assert.deepEqual(autoLaunch.setEnabled(false), { enabled: false, needsApproval: false })
-  // status가 없는 이전 macOS
   autoLaunch.setEnabled(true)
   mac.dropStatus()
   assert.equal(autoLaunch.isEnabled(), true)
 
   const waiting = fakeMac(true)
-  const pending = createAutoLaunch({ platform: 'darwin', isPackaged: true, env: {}, homedir: '', app: waiting.app })
-  assert.deepEqual(pending.setEnabled(true), { enabled: false, needsApproval: true })
+  const pending = createAutoLaunch({ ...base, platform: 'darwin', isPackaged: true, env: {}, app: waiting.app })
   const { seen, notify } = notices()
   toggleAutoLaunch(pending, true, notify)
   assert.deepEqual(seen, ['needsApproval'])
-  toggleAutoLaunch(pending, false, notify)
-  assert.deepEqual(seen, ['needsApproval'])
+  assert.equal(pending.isEnabled(), false)
+  waiting.approve()
+  assert.equal(pending.isEnabled(), true)
 })
 
-/**
- * Desktop Entry 규격대로 Exec 값을 인자 목록으로 바꾼다.
- * 문자열 값의 escape(\\s \\n \\t \\r \\\\)를 먼저 풀고, 큰따옴표 인자 안의 \\" \\` \\$ \\\\를 푼 뒤 %%를 %로 바꾼다.
- */
-function parseExec(value: string): string[] {
-  const unescaped = value.replace(/\\([sntr\\])/g, (_, c: string) =>
-    ({ s: ' ', n: '\n', t: '\t', r: '\r', '\\': '\\' })[c]!
-  )
-  const args: string[] = []
-  let index = 0
-  while (index < unescaped.length) {
-    if (unescaped[index] === ' ') {
-      index += 1
-      continue
+/** 상태를 직접 정하는 대역. 켜기 쓰기는 늘 실패한다. */
+function fakeAutoLaunch(initial: boolean | Error) {
+  let state = initial
+  const writes: boolean[] = []
+  const autoLaunch: AutoLaunch = {
+    supported: true,
+    isEnabled: () => {
+      if (state instanceof Error) throw state
+      return state
+    },
+    setEnabled: (enabled) => {
+      writes.push(enabled)
+      if (enabled) throw new Error('쓰기 실패')
+      state = enabled
+      return { enabled, needsApproval: false }
     }
-    let arg = ''
-    if (unescaped[index] === '"') {
-      index += 1
-      while (unescaped[index] !== '"') {
-        if (index >= unescaped.length) throw new Error('닫히지 않은 따옴표')
-        if (unescaped[index] === '\\') {
-          const next = unescaped[index + 1]!
-          assert.ok('"`$\\'.includes(next), `따옴표 안의 잘못된 escape: \\${next}`)
-          arg += next
-          index += 2
-        } else {
-          arg += unescaped[index]
-          index += 1
-        }
-      }
-      index += 1
-    } else {
-      while (index < unescaped.length && unescaped[index] !== ' ') arg += unescaped[index++]
-    }
-    assert.ok(!/%[^%]/.test(arg.replaceAll('%%', '')), `남은 필드 코드: ${arg}`)
-    args.push(arg.replaceAll('%%', '%'))
   }
-  return args
+  return { autoLaunch, writes, set: (next: boolean | Error) => (state = next) }
 }
 
-const execOf = (entry: string): string =>
-  entry.split('\n').find((line) => line.startsWith('Exec='))!.slice('Exec='.length)
-
-test('Linux 자동 실행 항목은 공백·한글·%·=·따옴표·백슬래시·$·`가 든 경로도 셸 래퍼에 그대로 넘긴다', () => {
-  for (const path of [
-    '/home/user/Applications/tree-on-desk-0.2.1-linux-x86_64.AppImage',
-    '/home/사용자/내 앱/Tree on Desk %f=1 "q" \'s\' back\\slash $HOME `id`.AppImage',
-    '/tmp/100% done/a=b/%%u.AppImage'
-  ]) {
-    assert.deepEqual(parseExec(execOf(desktopEntry(path))), [
-      '/bin/sh',
-      '-c',
-      'exec "$@"',
-      'tree-on-desk',
-      path
-    ])
-  }
-})
-
-function linuxSetup(appImage = '/opt/apps/Tree on Desk 100%.AppImage') {
-  const root = mkdtempSync(join(tmpdir(), 'tod-autostart-'))
-  const configHome = join(root, 'config')
-  const env = { APPIMAGE: appImage, XDG_CONFIG_HOME: configHome }
-  const autoLaunch = createAutoLaunch({ platform: 'linux', isPackaged: true, env, homedir: root, app: noLoginItems })
-  const dir = join(configHome, 'autostart')
-  const file = join(dir, 'tree-on-desk.desktop')
-  return { root, dir, file, env, autoLaunch, cleanup: () => rmSync(root, { recursive: true, force: true }) }
-}
-
-test('Linux AppImage는 XDG autostart에 항목을 만들고 지우며, 이미 없어도 지우기는 성공한다', (t) => {
-  const { dir, file, autoLaunch, cleanup } = linuxSetup()
-  t.after(cleanup)
-  assert.equal(autoLaunch.supported, true)
-  assert.equal(autoLaunch.isEnabled(), false)
-  assert.deepEqual(autoLaunch.setEnabled(true), { enabled: true, needsApproval: false })
-  assert.equal(readFileSync(file, 'utf8'), desktopEntry('/opt/apps/Tree on Desk 100%.AppImage'))
-  assert.deepEqual(readdirSync(dir), ['tree-on-desk.desktop'])
-  assert.deepEqual(autoLaunch.setEnabled(false), { enabled: false, needsApproval: false })
-  assert.deepEqual(readdirSync(dir), [])
-  assert.deepEqual(autoLaunch.setEnabled(false), { enabled: false, needsApproval: false })
-})
-
-test('Linux는 XDG_CONFIG_HOME이 없으면 홈의 .config를 쓴다', (t) => {
-  const root = mkdtempSync(join(tmpdir(), 'tod-autostart-'))
-  t.after(() => rmSync(root, { recursive: true, force: true }))
-  const autoLaunch = createAutoLaunch({
-    platform: 'linux',
-    isPackaged: true,
-    env: { APPIMAGE: '/a.AppImage', XDG_CONFIG_HOME: '' },
-    homedir: root,
-    app: noLoginItems
-  })
-  autoLaunch.setEnabled(true)
-  assert.deepEqual(readdirSync(join(root, '.config', 'autostart')), ['tree-on-desk.desktop'])
-})
-
-test('Linux는 Hidden=true이거나 다른 AppImage를 가리키는 항목을 켜진 것으로 보지 않고, 켜면 지금 경로로 바꾼다', (t) => {
-  const { dir, file, autoLaunch, cleanup } = linuxSetup()
-  t.after(cleanup)
-  autoLaunch.setEnabled(true)
-  writeFileSync(file, `${readFileSync(file, 'utf8')}Hidden=true\n`)
-  assert.equal(autoLaunch.isEnabled(), false)
-  // 이전 버전·위치의 AppImage
-  writeFileSync(file, desktopEntry('/opt/apps/tree-on-desk-0.2.0.AppImage'))
-  assert.equal(autoLaunch.isEnabled(), false)
-  assert.deepEqual(autoLaunch.setEnabled(true), { enabled: true, needsApproval: false })
-  assert.equal(readFileSync(file, 'utf8'), desktopEntry('/opt/apps/Tree on Desk 100%.AppImage'))
-  assert.deepEqual(readdirSync(dir), ['tree-on-desk.desktop'])
-})
-
-test('Linux 쓰기에 실패하면 반쯤 쓴 파일을 남기지 않고 실패를 알리며 메뉴는 실제 상태를 읽는다', (t) => {
+test('메뉴 토글은 바꾸기 전에 다시 읽어, 이미 원하는 상태면 쓰지 않고 읽지 못하면 바꾸지 않는다', (t) => {
   const log = t.mock.method(console, 'error', () => {})
-  // autostart 자리에 파일이 있어 폴더를 만들 수 없다.
-  const blocked = linuxSetup()
-  t.after(blocked.cleanup)
-  mkdirSync(join(blocked.dir, '..'), { recursive: true })
-  writeFileSync(blocked.dir, '')
-  const first = notices()
-  toggleAutoLaunch(blocked.autoLaunch, true, first.notify)
-  assert.deepEqual(first.seen, ['failed'])
+  const stale = fakeAutoLaunch(false)
+  const quiet = notices()
+  // 체크가 남은 오래된 메뉴에서 끄기를 눌렀지만 이미 꺼져 있다.
+  toggleAutoLaunch(stale.autoLaunch, false, quiet.notify)
+  assert.deepEqual(stale.writes, [])
+  assert.deepEqual(quiet.seen, [])
 
-  // 항목 자리에 폴더가 있어 바꿔 넣을 수 없다. 임시 파일은 지운다.
-  const occupied = linuxSetup()
-  t.after(occupied.cleanup)
-  mkdirSync(occupied.file, { recursive: true })
-  const second = notices()
-  toggleAutoLaunch(occupied.autoLaunch, true, second.notify)
-  assert.deepEqual(second.seen, ['failed'])
-  assert.deepEqual(readdirSync(occupied.dir), ['tree-on-desk.desktop'])
-  // 읽을 수 없는 항목은 꺼진 것으로 보여 준다.
-  assert.deepEqual(readAutoLaunch(occupied.autoLaunch), { supported: true, enabled: false })
-  assert.ok(log.mock.callCount() >= 3)
+  const unreadable = fakeAutoLaunch(new Error('EACCES'))
+  assert.deepEqual(readAutoLaunch(unreadable.autoLaunch), { supported: true, enabled: null })
+  const blocked = notices()
+  toggleAutoLaunch(unreadable.autoLaunch, true, blocked.notify)
+  assert.deepEqual(unreadable.writes, [])
+  assert.deepEqual(blocked.seen, ['unreadable'])
+
+  const failing = fakeAutoLaunch(false)
+  const failed = notices()
+  toggleAutoLaunch(failing.autoLaunch, true, failed.notify)
+  assert.deepEqual(failing.writes, [true])
+  assert.deepEqual(failed.seen, ['failed'])
+  assert.ok(log.mock.callCount() >= 2)
+})
+
+test('실패 안내는 OS마다 확인할 곳을 알려 주고 다른 OS의 안내를 섞지 않는다', () => {
+  assert.match(autoLaunchNotice('failed', 'win32').detail, /작업 관리자/)
+  assert.match(autoLaunchNotice('failed', 'darwin').detail, /로그인 항목/)
+  const linux = autoLaunchNotice('failed', 'linux').detail
+  assert.match(linux, /AppImage/)
+  assert.doesNotMatch(linux, /작업 관리자|로그인 항목/)
+  assert.match(autoLaunchNotice('unreadable', 'linux').message, /확인할 수 없어/)
+  assert.match(autoLaunchNotice('needsApproval', 'darwin').detail, /로그인 항목에서 Tree on Desk를 허용/)
+})
+
+test('바깥에서 상태가 바뀌면 주기적으로 읽어 달라졌을 때만 알리고, 멈추면 더 읽지 않는다', (t) => {
+  t.mock.timers.enable({ apis: ['setInterval'] })
+  t.mock.method(console, 'error', () => {})
+  const fake = fakeAutoLaunch(false)
+  let changes = 0
+  const stop = watchAutoLaunch(fake.autoLaunch, () => (changes += 1), 1000)
+  t.mock.timers.tick(1000)
+  assert.equal(changes, 0)
+  fake.set(true)
+  t.mock.timers.tick(1000)
+  t.mock.timers.tick(1000)
+  assert.equal(changes, 1)
+  fake.set(new Error('EIO'))
+  t.mock.timers.tick(1000)
+  assert.equal(changes, 2)
+  stop()
+  fake.set(false)
+  t.mock.timers.tick(5000)
+  assert.equal(changes, 2)
 })

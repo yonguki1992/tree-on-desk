@@ -11,10 +11,10 @@ export interface MenuActions {
   quit: () => void
 }
 
-/** 메뉴를 만들 때 OS에서 읽은 시작 시 자동 실행 상태 */
+/** 메뉴를 만들 때 OS에서 읽은 시작 시 자동 실행 상태. enabled가 null이면 읽지 못했다. */
 export interface AutoLaunchItem {
   supported: boolean
-  enabled: boolean
+  enabled: boolean | null
 }
 
 const LIGHT_MODES = [
@@ -116,13 +116,14 @@ export function menuTemplate(
       click: () => actions.update({ locked: !state.locked })
     },
     {
-      label: '시작 시 자동 실행',
+      // 상태를 읽지 못하면 체크하지 않고 그렇다고 표시한다. 누르면 다시 읽어 보고 이유를 안내한다.
+      label: autoLaunch.enabled === null ? '시작 시 자동 실행 (상태 확인 불가)' : '시작 시 자동 실행',
       type: 'checkbox',
       // 개발 중이거나 실행 경로를 알 수 없는 실행 형태에서는 쓸 수 없다.
       enabled: autoLaunch.supported,
-      checked: autoLaunch.supported && autoLaunch.enabled,
+      checked: autoLaunch.supported && autoLaunch.enabled === true,
       click: () => {
-        if (autoLaunch.supported) actions.setAutoLaunch(!autoLaunch.enabled)
+        if (autoLaunch.supported) actions.setAutoLaunch(autoLaunch.enabled !== true)
       }
     },
     { type: 'separator' },

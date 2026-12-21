@@ -68,6 +68,7 @@ function start(): void {
         isPackaged: app.isPackaged,
         env: process.env,
         homedir: homedir(),
+        userData: app.getPath('userData'),
         app
       })
     )
