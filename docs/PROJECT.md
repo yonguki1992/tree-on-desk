@@ -14,7 +14,8 @@
 | `src/main/windows.ts` | 위젯·트리 꾸미기(`#/editor`)·사용법(`#/onboarding`)·Linux 눈 내리기(`#/snowfall`) 창 생성. 눈 내리기 창은 위젯 창을 부모로 둔 투명 창으로, 입력을 모두 통과시키고(`setIgnoreMouseEvents(true)`) 포커스 없이 표시한다(`showInactive`, X11 창 관리자가 항상 위를 다루도록 `focusable: false`는 쓰지 않음). 트리 꾸미기와 사용법은 하나씩만 연다. 트리 꾸미기는 처음 열 때 위젯 옆에 놓고, 작업 영역이 작으면 창을 줄여 전체가 보이게 한다. 적용하지 않은 변경이 있는 트리 꾸미기 창은 확인을 받고 닫으며 앱 종료는 막지 않는다 |
 | `src/main/onboardingController.ts` | 사용법 창을 하나만 열고, 열린 동안 주 모니터의 작업 영역을 덮게 유지(배율·모니터 구성 변경 대응). 사용자가 닫으면 봤다고 기록한다. 불러오기에 실패하거나 화면 프로세스가 죽으면 기록 없이 창을 없애 메뉴로 다시 열 수 있게 한다 |
 | `src/main/treeController.ts` | 위젯 창의 크기·드래그·위치 저장·클릭 투과. Windows·macOS는 포인터 판정에 따라 마우스 무시를 켜고 끄고, Linux는 창 모양(`setShape`)을 트리 윤곽으로 자른다. 트리 꾸미기 창이 열린 동안에는 저장값을 두고 위젯의 항상 위만 잠시 푼다. Linux는 눈 내리기를 켠 동안만 눈 내리기 창을 위젯 창이 보인 뒤에 두고 위젯 창의 자리·크기(크기 변경, 저장 실패 복구, 창 관리자의 이동·크기 변경 포함)와 항상 위를 맞추며, 드래그 동안에는 눈 창을 숨기고 요청을 보내지 않다가 놓으면 새 자리에서 포커스 없이 다시 보이며, 끄거나 위젯 창이 닫히면 없앤다. 눈 창이 포커스를 받으면 위젯 창에 돌려준다 |
-| `src/main/menuTemplate.ts`, `src/main/trayAndMenu.ts` | 트리 우클릭과 트레이가 함께 쓰는 메뉴 항목(테마 아래 `눈 효과`: 눈 내리기·트리에 눈 덮기 체크와 모두 켜기·끄기), 트레이 아이콘과 앱 메뉴. 트레이 아이콘은 배포본에서 `resources/tray`(extraResources), 개발 중에는 저장소의 `resources/tray`에서 읽는다 |
+| `src/main/autoLaunch.ts` | 시작 시 자동 실행. 저장 파일 없이 OS 설정을 직접 읽고 바꾼다. Windows 포터블은 `PORTABLE_EXECUTABLE_FILE`을 `Tree on Desk` 이름으로 로그인 항목에 등록하고 작업 관리자에서 끈 항목은 꺼진 것으로 본다. macOS는 앱을 로그인 항목으로 등록하고 승인 대기(`requires-approval`)를 알린다. Linux AppImage는 `APPIMAGE`로 XDG autostart desktop 파일을 원자적으로 쓰고 지운다(Exec는 고정 셸 래퍼, Hidden=true·다른 경로는 꺼짐). 개발 중이거나 경로가 없으면 지원하지 않는다 |
+| `src/main/menuTemplate.ts`, `src/main/trayAndMenu.ts` | 트리 우클릭과 트레이가 함께 쓰는 메뉴 항목(테마 아래 `눈 효과`: 눈 내리기·트리에 눈 덮기 체크와 모두 켜기·끄기, 위치 잠금 아래 `시작 시 자동 실행`: 메뉴를 만들 때마다 OS 상태를 다시 읽고 바꾼 뒤 트레이를 다시 만들며 실패·승인 대기는 대화 상자로 알림), 트레이 아이콘과 앱 메뉴. 트레이 아이콘은 배포본에서 `resources/tray`(extraResources), 개발 중에는 저장소의 `resources/tray`에서 읽는다 |
 | `src/main/store.ts` | 위젯 상태의 단일 기준. 변경을 검증해 합치고 `electron-store` 파일에 저장. 읽을 수 없는 파일은 `config.json.broken-<시각>`으로, 개인 프리셋이 3개를 넘는 파일은 `config.json.presets-<내용 해시>`로 원본을 보존. 이 앱에 없는 장식은 시작할 때 저장 파일에 있던 것만 앱을 끌 때까지 허용 |
 | `src/main/position.ts` | 창 크기·위치 계산(작업 영역 보정, 드래그, 포인터 기준 크기 변경, 위젯 옆 창 배치) |
 | `src/main/ipc.ts` | 상태 조회·변경과 위젯 조작 IPC. 위젯 조작과 크기 변경은 위젯 창이 보낸 것만 처리. 상태 변경은 위젯과 편집 창만 할 수 있고, 창 위치와 사용법 기록은 Main만 바꾼다. 확정 상태를 열린 창에 전달. 개인 프리셋 저장·삭제와 클립보드는 편집 창이 보낸 요청만 처리 |
@@ -50,7 +51,7 @@ Node 22.12.0 이상(Electron 45 요구, `package.json` engines)에서 저장소 
 npm ci              # 의존성 설치(lockfile 기준)
 npm run dev         # 개발 모드: renderer dev server + Electron TreeWindow 실행
 npm run typecheck   # main·preload·renderer 타입 검사
-npm test            # 상태 저장·위젯 창·메뉴·장식 좌표·에셋·편집·프리셋·입력·사용법·눈 효과 단위 테스트(node:test)
+npm test            # 상태 저장·위젯 창·메뉴·장식 좌표·에셋·편집·프리셋·입력·사용법·눈 효과·자동 실행 단위 테스트(node:test)
 npm run build       # 타입 검사 후 out/ 에 main·preload·renderer 번들 생성
 npm run preview     # 빌드 결과로 앱 실행
 ```

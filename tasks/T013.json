@@ -1,0 +1,35 @@
+{
+  "id": "T013",
+  "title": "PC 시작 시 자동 실행과 공통 메뉴 토글",
+  "status": "review",
+  "owner": "claude",
+  "branch": "feat/T013-auto-launch",
+  "dependsOn": [
+    "T008"
+  ],
+  "scope": [
+    "src/main/autoLaunch.ts(신규): OS별 자동 실행 조회·변경, 지원 여부, 메뉴용 읽기·토글(실패·승인 대기 알림)",
+    "src/main/menuTemplate.ts, src/main/trayAndMenu.ts, src/main/index.ts: 위치 잠금 아래 '시작 시 자동 실행' 체크 항목, 메뉴를 만들 때마다 OS 상태 재조회, 토글 뒤 트레이 재생성, 비동기 안내 대화 상자",
+    "단위 테스트: src/main/autoLaunch.test.ts(신규), src/main/menuTemplate.test.ts",
+    "문서: README.md(자동 실행 설명·파일 이동/교체 시 재등록 안내), docs/PROJECT.md(모듈 표), docs/TODO.md, tasks/T013.json"
+  ],
+  "acceptance": [
+    "자동 실행 상태는 WidgetState·config.json·Renderer IPC에 두지 않고 OS 설정을 직접 읽고 바꾼다.",
+    "개발 중(!app.isPackaged)이거나 Windows에서 PORTABLE_EXECUTABLE_FILE, Linux에서 APPIMAGE가 없으면 지원하지 않는다. 메뉴 항목은 비활성화되고 클릭해도 OS 설정을 바꾸지 않는다.",
+    "Windows 포터블은 받은 exe 경로를 이름 'Tree on Desk', 인자 없이 로그인 항목으로 등록·해제하고, launchItems에서 같은 이름·경로이며 enabled인 항목만 켜진 것으로 본다(작업 관리자에서 끈 상태 반영).",
+    "macOS는 앱을 로그인 항목(mainAppService)으로 등록·해제하고 status가 enabled일 때(status가 없으면 openAtLogin) 켜진 것으로 본다. 켰을 때 requires-approval이면 시스템 설정 → 로그인 항목에서 허용하라고 비동기로 안내한다.",
+    "Linux AppImage는 XDG_CONFIG_HOME(없으면 ~/.config)/autostart/tree-on-desk.desktop을 같은 폴더 임시 파일과 rename으로 원자적으로 쓰고, 끄면 지운다(없어도 성공). Exec는 고정 셸 래퍼(/bin/sh -c \"exec \\\"$@\\\"\" tree-on-desk \"<경로>\")로 경로의 공백·한글·%·=·따옴표·백슬래시·$·`를 그대로 넘긴다. 파일이 없거나 Hidden=true이거나 다른 경로를 가리키면 꺼진 것으로 본다.",
+    "공통 메뉴의 위치 잠금 아래에 '시작 시 자동 실행' 체크 항목이 있고, 우클릭 메뉴를 열거나 토글할 때 OS 상태를 다시 읽어 체크를 맞춘다. 토글 성공·실패 모두 트레이 메뉴를 다시 만든다. 실패하면 앱이 멈추지 않고 로그와 비동기 안내를 남기며 체크는 실제 OS 상태를 따른다.",
+    "README에 자동 실행 설명과 Windows 포터블·Linux AppImage를 옮기거나 새 버전으로 바꾸면 다시 켜야 한다는 안내가 있고, docs/PROJECT.md 모듈 표에 src/main/autoLaunch.ts가 있다.",
+    "npm run typecheck, npm test, npm run build, node --test scripts/branch-guard.test.mjs scripts/after-pack-linux.test.mjs가 통과한다."
+  ],
+  "evidence": [
+    "용욱님 결정(agy Phase 1 합의 메모로 전달): OS 설정을 SSOT로 직접 조회·변경, 지원 불가 조건(개발 중·Windows PORTABLE_EXECUTABLE_FILE·Linux APPIMAGE 없음), Windows는 portable exe 경로·이름 'Tree on Desk'·launchItems enabled 확인, macOS는 mainAppService·status 확인·requires-approval 안내, Linux는 XDG autostart desktop 파일 원자적 교체·고정 셸 래퍼 Exec·Hidden=true·경로 일치 확인, 메뉴는 위치 잠금 아래 체크 항목·열 때와 토글 때 재조회·refreshTray·실패 시 로그와 비동기 안내",
+    "합의 메모에 없던 구현 세부: 토글 뒤 실제 상태가 원하는 값과 다르면(예: Windows 작업 관리자에서 끈 항목을 켜려 할 때) 실패로 안내한다. Windows 경로는 대소문자와 / \\ 구분 없이 비교한다. Linux APPIMAGE 경로에 줄바꿈이 있으면 Exec 한 줄에 담을 수 없어 지원하지 않는다. 상태를 읽지 못하면(예: 항목 자리에 폴더) 로그를 남기고 꺼진 것으로 보여 준다. 안내 문구의 macOS 경로는 '시스템 설정 → 일반 → 로그인 항목'으로 적었다",
+    "npm run typecheck, npm test(166개, 신규: autoLaunch.test.ts 9개 — 개발 중·경로 없음·줄바꿈 경로·기타 OS 미지원과 OS 미접근, Windows 등록·해제·경로 대소문자/구분자·작업 관리자 비활성·다른 경로·다른 이름·켜기 실패 안내, macOS 켜기·끄기·status 없는 이전 버전·requires-approval 안내, Linux Exec 규격 파서로 특수문자 경로 3종 왕복, 만들기·지우기·없는 파일 지우기, XDG_CONFIG_HOME 없을 때 ~/.config, Hidden=true·이전 경로 항목은 꺼짐·다시 켜면 교체·임시 파일 없음, 폴더 생성·교체 실패 시 안내·임시 파일 정리·읽기 실패는 꺼짐 / menuTemplate.test.ts 2개 — 위치 잠금 바로 아래 위치·체크·반대값 전달, 미지원 시 비활성·체크 없음·클릭 무시), npm run build, node --test scripts/branch-guard.test.mjs scripts/after-pack-linux.test.mjs(12+6개), git diff --check / Linux Mint 22.3(X11), Node v24.22.1, Electron 45.7.0 / 성공",
+    "Linux 임시 XDG 디렉터리 실제 실행 / 임시 폴더 아래 '내 앱 100% a=b \"q\" 's' back\\slash $HOME `id`/Tree on Desk %f.AppImage' 경로에 $0과 인자를 기록하는 스크립트를 두고 createAutoLaunch(APPIMAGE, XDG_CONFIG_HOME=임시)로 켬 → desktop-file-validate 통과, gio launch로 실행하자 기록된 $0이 원래 경로와 정확히 같고 추가 인자 없음 / 성공. 실제 홈의 ~/.config/autostart에는 파일이 생기지 않았음을 확인",
+    "Linux 가상 화면(Xephyr + metacity) 개발 빌드 / 우클릭 메뉴에서 '시작 시 자동 실행'이 위치 잠금 바로 아래에 비활성으로 표시되고, 눌러도 메뉴가 닫히지 않으며 대화 상자·OS 변경 없음 / 성공",
+    "미실행: Windows·macOS·Linux 배포본에서 실제로 켜고 끈 뒤 재로그인해 자동으로 뜨는지(실기), Windows 작업 관리자 시작 앱·macOS 시스템 설정 로그인 항목과의 실제 연동, macOS requires-approval 안내 대화 상자 표시, 배포본 생성(npm run package:*). Electron 로그인 항목 API는 단위 테스트에서 대역으로 확인했다. lint는 저장소에 스크립트와 설정이 없음"
+  ],
+  "handoff": "base=develop 1390d41. 구현과 검증을 마치고 PR 검토를 기다린다. 다음 행동: 로컬 Codex 검토, 용욱님 3개 OS 배포본 실기(켜기·끄기·재로그인·작업 관리자/로그인 항목 연동) 확인 후 병합 판단."
+}

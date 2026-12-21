@@ -6,7 +6,15 @@ export interface MenuActions {
   update: (patch: RendererStatePatch) => void
   openEditor: () => void
   openOnboarding: () => void
+  /** 시작 시 자동 실행을 켜거나 끈다. */
+  setAutoLaunch: (enabled: boolean) => void
   quit: () => void
+}
+
+/** 메뉴를 만들 때 OS에서 읽은 시작 시 자동 실행 상태 */
+export interface AutoLaunchItem {
+  supported: boolean
+  enabled: boolean
 }
 
 const LIGHT_MODES = [
@@ -32,7 +40,8 @@ const SIZES: [WidgetSize, string][] = [
 /** 트리 우클릭과 트레이가 함께 쓰는 메뉴 */
 export function menuTemplate(
   state: WidgetState,
-  actions: MenuActions
+  actions: MenuActions,
+  autoLaunch: AutoLaunchItem
 ): MenuItemConstructorOptions[] {
   const choices = <Key extends 'lightMode' | 'lightColor' | 'theme'>(
     key: Key,
@@ -105,6 +114,16 @@ export function menuTemplate(
       type: 'checkbox',
       checked: state.locked,
       click: () => actions.update({ locked: !state.locked })
+    },
+    {
+      label: '시작 시 자동 실행',
+      type: 'checkbox',
+      // 개발 중이거나 실행 경로를 알 수 없는 실행 형태에서는 쓸 수 없다.
+      enabled: autoLaunch.supported,
+      checked: autoLaunch.supported && autoLaunch.enabled,
+      click: () => {
+        if (autoLaunch.supported) actions.setAutoLaunch(!autoLaunch.enabled)
+      }
     },
     { type: 'separator' },
     { label: '트리 꾸미기', click: actions.openEditor },
