@@ -48,7 +48,8 @@
     "용욱님 추가 결정(agy 전달): 드래그 동안 눈을 숨겼다가 놓을 때 다시 내리는 연출을 Windows·macOS에도 똑같이 적용한다. Linux는 눈 창 hide()·showInactive()를 유지한다",
     "구현 세부: useTreeInteraction이 '포인터를 누른 뒤 화면 좌표가 실제로 움직였고 잠기지 않음'을 상태로 돌려주고 WidgetPage가 그동안 SnowfallLayer를 내리지 않는다(언마운트 후 다시 마운트되어 새로 내린다). 놓기(pointerup)·pointercancel·lostpointercapture·window blur·우클릭(contextmenu)·effect 정리 모두 endDrag에서 풀린다. 잠긴 상태에서 누르면 숨기지 않고, 끄는 중에 잠기면 바로 다시 보이며 그 드래그 동안에는 잠금을 풀어도 다시 숨기지 않는다. 움직이지 않은 클릭은 숨기지 않는다",
     "Windows·macOS 드래그 눈 숨김 검증 / Windows·macOS 실기가 없어 Linux 가상 화면(Xephyr + metacity)에서 WidgetPage의 Linux 제외 조건만 임시로 뺀 빌드로 위젯 창 안 .snowflake 수를 확인(임시 변경은 되돌리고 다시 빌드, 커밋하지 않음) / 시작 24, 누르기만 24, 움직이는 중 0, 놓으면 24, 클릭만 24. 끄는 중 잠금 24·잠긴 채 이동 24·잠금 해제 후 계속 눌러도 24·놓은 뒤 24. 잠긴 상태에서 누르고 이동 24(창 위치 그대로). 끄는 중 우클릭 0→24. 끄는 중 다른 창(xev)으로 포커스 이동 0→24 / 성공. 실제 Windows·macOS 화면은 미확인",
-    "Windows·macOS 반영 후 npm run typecheck, npm test(152개, renderer 컴포넌트 단위 테스트 환경은 저장소에 없음), npm run build, node --test scripts/branch-guard.test.mjs scripts/after-pack-linux.test.mjs(12+6개), git diff --check / 성공"
+    "Windows·macOS 반영 후 npm run typecheck, npm test(152개, renderer 컴포넌트 단위 테스트 환경은 저장소에 없음), npm run build, node --test scripts/branch-guard.test.mjs scripts/after-pack-linux.test.mjs(12+6개), git diff --check / 성공",
+    "용욱님 실기 확인(2026-12-21, head 43b6ba5): Windows·macOS·Linux 3개 OS에서 직접 실행해 본 결과 만족스럽다고 알려 왔다. 세부 항목별 결과는 따로 받지 않았다"
   ],
-  "handoff": "base=develop d1f0554. PR: https://github.com/yonguki1992/tree-on-desk/pull/23. 용욱님 실기 피드백(Linux 드래그 시 눈 창 딜레이)을 드래그 중 눈 창 숨김으로 반영하고, 같은 연출을 Windows·macOS에도 적용했다. 다음 행동: 로컬 Codex 재검토, 용욱님 실기에서 3개 OS 드래그 체감 확인 후 병합 판단."
+  "handoff": "base=develop d1f0554. PR: https://github.com/yonguki1992/tree-on-desk/pull/23. 드래그 중 눈 숨김(Linux 딜레이 제거, Windows·macOS 통일)을 반영했고 용욱님이 3개 OS 실기에서 만족을 확인했다. 다음 행동: 로컬 Codex 재검토 후 review 복귀, 용욱님 병합 판단."
 }
