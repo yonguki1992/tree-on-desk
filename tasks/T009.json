@@ -1,7 +1,7 @@
 {
   "id": "T009",
   "title": "눈 내리기와 트리에 눈 덮기 효과",
-  "status": "review",
+  "status": "done",
   "owner": "claude",
   "branch": "feat/T009-snow-effects",
   "dependsOn": [
