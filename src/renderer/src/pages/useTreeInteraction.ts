@@ -1,4 +1,4 @@
-import { type RefObject, useEffect, useRef } from 'react'
+import { type RefObject, useEffect, useRef, useState } from 'react'
 import { type AlphaMask, isInRects, isOpaqueAt } from '../../../shared/hitTest'
 import { createShapeSync } from '../../../shared/shapeSync'
 import type { Point, WidgetState } from '../../../shared/types'
@@ -26,13 +26,24 @@ const shapeSync = createShapeSync<WidgetState>({
   onError: reportError
 })
 
-/** 트리 위에서만 마우스를 받고 나머지는 뒤 창으로 통과시킨다. 드래그·메뉴·크기 입력도 여기서 Main에 전달한다. */
+/**
+ * 트리 위에서만 마우스를 받고 나머지는 뒤 창으로 통과시킨다. 드래그·메뉴·크기 입력도 여기서 Main에 전달한다.
+ * 포인터를 눌러 실제로 움직이기 시작한 뒤 놓거나 취소될 때까지 true를 돌려준다(위젯을 끌어 옮기는 중).
+ * 잠긴 상태에서 누르거나 끄는 중에 잠기면 Main이 창을 옮기지 않으므로 그 드래그는 false로 끝낸다.
+ */
 export function useTreeInteraction(
   elementRef: RefObject<HTMLElement | null>,
   state: WidgetState | null
-): void {
+): boolean {
   const maskRef = useRef<AlphaMask | null>(null)
   const refreshRef = useRef<() => void>(() => {})
+  const [moving, setMoving] = useState(false)
+  const locked = state?.locked ?? false
+  const lockedRef = useRef(locked)
+  lockedRef.current = locked
+  useEffect(() => {
+    if (locked) setMoving(false)
+  }, [locked])
 
   // 상태를 받을 때마다 배열이 새로 만들어지므로 내용이 바뀔 때만 다시 그린다.
   const maskKey = state && JSON.stringify([state.theme, state.ornaments])
@@ -62,6 +73,8 @@ export function useTreeInteraction(
     let dragging = false
     let wheelTimer: number | undefined
     let judged = 0
+    /** 드래그를 시작한 포인터의 화면 좌표. 움직이기 시작하면 null로 비운다. */
+    let pressedAt: Point | null = null
     const wheelSteps = createWheelStepper()
 
     const isOnTree = ({ x, y }: Point): boolean => {
@@ -106,6 +119,8 @@ export function useTreeInteraction(
     const endDrag = (): void => {
       if (!dragging) return
       dragging = false
+      pressedAt = null
+      setMoving(false)
       tree.dragEnd()
       refresh()
     }
@@ -123,6 +138,7 @@ export function useTreeInteraction(
         if (!isOnTree(clientPoint(event))) return
         root.setPointerCapture(event.pointerId)
         dragging = true
+        pressedAt = lockedRef.current ? null : { x: event.screenX, y: event.screenY }
         tree.dragStart()
       },
       { signal }
@@ -132,8 +148,13 @@ export function useTreeInteraction(
       (event) => {
         // 창에 키보드 포커스가 없으면 keyup이 오지 않으므로 Ctrl을 놓았는지 여기서도 확인한다.
         if (!isSizeModifier(event, platform)) endWheel()
-        if (dragging) tree.dragMove()
-        else judge(clientPoint(event))
+        if (dragging) {
+          if (pressedAt && (event.screenX !== pressedAt.x || event.screenY !== pressedAt.y)) {
+            pressedAt = null
+            if (!lockedRef.current) setMoving(true)
+          }
+          tree.dragMove()
+        } else judge(clientPoint(event))
       },
       { signal }
     )
@@ -211,7 +232,9 @@ export function useTreeInteraction(
       listeners.abort()
       endWheel()
       endDrag()
+      setMoving(false)
       if (interactive) tree.setInteractive(false)
     }
   }, [elementRef])
+  return moving
 }

@@ -31,7 +31,7 @@
 | `src/shared/hitTest.ts`, `src/shared/widthInput.ts` | 불투명 영역 판정과 창 모양 사각형, 창 모양의 재계산 시점(`shapeSync`), 휠·단축키를 크기 단계로 바꾸는 계산 |
 | `src/preload/index.ts`, `src/preload/api.d.ts` | contextBridge로 허용된 호출만 `window.api`에 노출하고 그 타입을 정의 |
 | `src/renderer/` | React 단일 번들. 창 종류는 해시 라우트(`#/`, `#/editor`, `#/onboarding`, Linux 눈 내리기 `#/snowfall`)로 구분 |
-| `src/renderer/src/pages/WidgetPage.tsx`, `useTreeInteraction.ts` | 위젯 화면. 상태를 구독(`useWidgetState.ts`, 편집 화면과 공용)해 TreeCanvas에 전달하고(Linux는 내리는 눈을 그리지 않고 `SnowfallPage.tsx`의 눈 내리기 창이 트리 주변 여백까지 그린다), 트리 위의 드래그·우클릭·크기 입력을 Main에 전달 |
+| `src/renderer/src/pages/WidgetPage.tsx`, `useTreeInteraction.ts` | 위젯 화면. 상태를 구독(`useWidgetState.ts`, 편집 화면과 공용)해 TreeCanvas에 전달하고(Linux는 내리는 눈을 그리지 않고 `SnowfallPage.tsx`의 눈 내리기 창이 트리 주변 여백까지 그린다. 모든 OS에서 위젯을 끌어 옮기는 동안 내리는 눈을 숨겼다가 놓거나 취소·잠금되면 다시 보인다), 트리 위의 드래그·우클릭·크기 입력을 Main에 전달 |
 | `src/renderer/src/pages/EditorPage.tsx`, `useOrnamentDrag.ts` | 트리 꾸미기 화면. 초안을 창 안에만 두고 적용할 때만 `updateState({ ornaments })`로 저장. 새 장식 배치와 기존 장식 이동을 같은 끌기로 처리 |
 | `src/renderer/src/pages/OnboardingPage.tsx`, `onboarding.css` | 사용법 화면. 어두운 배경 위 3장 카드를 스와이프·좌우 키·점으로 넘긴다. 현재 점은 막대로 늘어난다. 작업 영역이 작으면 그림을 줄이거나 숨기고 글을 스크롤한다. 그림은 `TreeCanvas`와 추천 프리셋을 다시 쓰고, 종료는 창을 닫기만 하며 기록은 Main이 한다 |
 | `src/renderer/src/components/` | props만으로 그리는 공용 트리(`TreeCanvas`: 본체 → 쌓인 눈 → 전구 → 오너먼트 → 내리는 눈), 조명(`LightLayer`), 내리는 눈(`SnowfallLayer`: CSS transform 애니메이션, 입력 통과, 끄면 언마운트, 동작 줄이기 설정과 창이 안 보일 때 정지), 장식 팔레트(`OrnamentPalette`), 프리셋 패널(`PresetPanel`), 공유 JSON 입력과 불러오기(`SharePanel`), 미리보기 오른쪽 위의 공유 버튼(`ShareButton`), 본체·장식의 클릭 영역과 Linux 창 모양(`hitMask`), 테마별 에셋 주소 |

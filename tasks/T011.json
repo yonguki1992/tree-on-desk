@@ -11,7 +11,7 @@
   "scope": [
     "src/shared/widgetState.ts, src/shared/types.ts: 너비 140~560px(14px 간격, 31단계), 빠른 크기 140·280·560px, 이전 size 저장값은 별도 상수(280·420·560px)로 변환, 기본값 lightColor multicolor·alwaysOnTop true·width 140",
     "src/main/treeController.ts, src/main/windows.ts, src/main/index.ts: Linux 눈 내리기 창(#/snowfall) 생성·동기화·제거, 위젯 창을 부모로 둔 OVERLAY 창, setIgnoreMouseEvents(true), showInactive 표시",
-    "src/renderer/src/App.tsx, pages/SnowfallPage.tsx, pages/WidgetPage.tsx, components/TreeCanvas.tsx, components/SnowfallLayer.tsx, global.css: Linux 위젯 창의 내리는 눈과 트리 마스크 제거, 눈 내리기 창 화면",
+    "src/renderer/src/App.tsx, pages/SnowfallPage.tsx, pages/WidgetPage.tsx, components/TreeCanvas.tsx, components/SnowfallLayer.tsx, global.css: Linux 위젯 창의 내리는 눈과 트리 마스크 제거, 눈 내리기 창 화면; 모든 OS에서 드래그 동안 내리는 눈 숨김(useTreeInteraction.ts가 끌어 옮기는 중인지 돌려줌)",
     "앱 이름: package.json productName 'Tree on Desk', src/main/index.ts app.setName('Tree on Desk')(저장 위치 tree-on-desk 고정 유지), electron-builder.yml executableName을 linux 아래로 이동(artifactName 유지)",
     "단위 테스트: src/main/store.test.ts, src/main/menuTemplate.test.ts, src/main/treeController.test.ts, src/main/treeController.snow.test.ts(Linux 눈 창), src/main/treeController.fixture.ts(두 테스트 파일이 함께 쓰는 가짜 창·저장소)",
     "문서: docs/PROJECT.md, docs/design/asset-list.md, docs/TODO.md, tasks/T011.json"
@@ -19,7 +19,7 @@
   "acceptance": [
     "위젯 너비를 140~560px에서 14px 단계로 바꿀 수 있고 빠른 크기는 140·280·560px이다. 너비 대신 size를 저장한 이전 파일은 280·420·560px로 연다.",
     "처음 실행하면 멀티컬러 조명·항상 위·140px로 열고, 저장 파일에 유효한 값이 있으면 그대로 쓴다.",
-    "Linux에서 눈 내리기를 켠 동안만 위젯 창과 같은 자리·크기의 투명 창이 트리 주변 여백까지 눈을 그리고, 클릭은 모두 아래로 통과하며 작업표시줄에 나오지 않는다. 드래그 중·크기 변경·저장 실패 복구 때 위치·크기를, 항상 위와 편집 창 열림 때 항상 위를 위젯 창과 맞추고, 눈을 끄거나 위젯이 닫히면 없앤다. Windows·macOS는 기존 단일 창을 유지한다.",
+    "Linux에서 눈 내리기를 켠 동안만 위젯 창과 같은 자리·크기의 투명 창이 트리 주변 여백까지 눈을 그리고, 클릭은 모두 아래로 통과하며 작업표시줄에 나오지 않는다. 드래그 중·크기 변경·저장 실패 복구 때 위치·크기를, 항상 위와 편집 창 열림 때 항상 위를 위젯 창과 맞추고, 눈을 끄거나 위젯이 닫히면 없앤다. Windows·macOS는 기존 단일 창을 유지한다. 모든 OS에서 위젯을 끌어 옮기는 동안 내리는 눈을 숨기고, 놓거나 취소·잠금되면 다시 보인다(Linux는 눈 창 hide·showInactive, Windows·macOS는 위젯 창의 눈 레이어).",
     "앱 이름이 'Tree on Desk'로 표시되고 저장 위치는 tree-on-desk 폴더 그대로다. macOS·Windows 실행 파일은 productName을, Linux는 tree-on-desk와 afterPack 런처를 쓰며 배포 파일 이름은 바뀌지 않는다.",
     "npm run typecheck, npm test, npm run build, node --test scripts/branch-guard.test.mjs가 통과하고 Linux 가상 화면 E2E 결과를 기록한다."
   ],
@@ -44,7 +44,11 @@
     "합의 메모에 없던 구현 세부: 포인터가 움직이지 않은 dragMove는 창을 건드리지 않아 클릭만으로는 눈 창을 숨기지 않는다. 드래그 중 눈을 켜면 놓은 뒤에 만든다. 제자리로 돌아온 드래그(저장 없음)도 놓을 때 다시 보인다",
     "파일 길이: src/main/treeController.ts가 310줄이 되었지만 나누지 않는다. 눈 창 동기화가 위젯 창·드래그 상태·편집 창 열림·저장 상태를 함께 읽어, 떼어 내면 이 상태를 모두 넘기는 계층이 생긴다",
     "드래그 딜레이 반영 후 npm run typecheck, npm test(152개, 신규·수정: 드래그 동안 hide 한 번 외 눈 창 요청 없음·창 관리자 이동 무시, 놓으면 새 bounds·항상 위 반영 후 showInactive 한 번, 움직이지 않은 클릭에 hide·showInactive 없음, 저장 실패 복구·드래그 중 잠금·제자리 복귀 뒤 다시 보임, 드래그 중 눈 끄기·켜기·위젯 닫기), npm run build, node --test scripts/branch-guard.test.mjs scripts/after-pack-linux.test.mjs(12+6개), git diff --check / Linux Mint 22.3(X11), Node v24.22.1, Electron 45.7.0 / 성공",
-    "드래그 딜레이 반영 후 Linux 가상 화면 E2E / Xephyr :91 + metacity(--compositor=xrender), 반영 후 빌드, 항상 위·눈 켬 / 드래그 중 두 지점에서 위젯은 이동하고 눈 창은 IsUnMapped, 놓으면 두 창 (530,320) 일치·눈 창 IsViewable·SKIP_TASKBAR·ABOVE 유지, 끝 위치 저장. 놓은 뒤 _NET_ACTIVE_WINDOW는 위젯 창이고 클릭 없이 Ctrl+=로 140→154px(두 창 154×198). 눈 창 구조 이벤트(xev)로 본체 클릭만 할 때 Unmap·Map 0회, 이어진 드래그 3회는 각 1회씩이며 매번 위치 일치·SKIP_TASKBAR·ABOVE 유지·포커스 위젯. 항상 위 꺼짐 드래그 뒤 눈 창 SKIP_TASKBAR 유지·ABOVE 없음. 편집 창을 닫은 뒤 클릭 없이 Ctrl+-로 154→140px / 성공. 체감 딜레이는 실기에서만 확인할 수 있어 용욱님 확인이 필요하다"
+    "드래그 딜레이 반영 후 Linux 가상 화면 E2E / Xephyr :91 + metacity(--compositor=xrender), 반영 후 빌드, 항상 위·눈 켬 / 드래그 중 두 지점에서 위젯은 이동하고 눈 창은 IsUnMapped, 놓으면 두 창 (530,320) 일치·눈 창 IsViewable·SKIP_TASKBAR·ABOVE 유지, 끝 위치 저장. 놓은 뒤 _NET_ACTIVE_WINDOW는 위젯 창이고 클릭 없이 Ctrl+=로 140→154px(두 창 154×198). 눈 창 구조 이벤트(xev)로 본체 클릭만 할 때 Unmap·Map 0회, 이어진 드래그 3회는 각 1회씩이며 매번 위치 일치·SKIP_TASKBAR·ABOVE 유지·포커스 위젯. 항상 위 꺼짐 드래그 뒤 눈 창 SKIP_TASKBAR 유지·ABOVE 없음. 편집 창을 닫은 뒤 클릭 없이 Ctrl+-로 154→140px / 성공. 체감 딜레이는 실기에서만 확인할 수 있어 용욱님 확인이 필요하다",
+    "용욱님 추가 결정(agy 전달): 드래그 동안 눈을 숨겼다가 놓을 때 다시 내리는 연출을 Windows·macOS에도 똑같이 적용한다. Linux는 눈 창 hide()·showInactive()를 유지한다",
+    "구현 세부: useTreeInteraction이 '포인터를 누른 뒤 화면 좌표가 실제로 움직였고 잠기지 않음'을 상태로 돌려주고 WidgetPage가 그동안 SnowfallLayer를 내리지 않는다(언마운트 후 다시 마운트되어 새로 내린다). 놓기(pointerup)·pointercancel·lostpointercapture·window blur·우클릭(contextmenu)·effect 정리 모두 endDrag에서 풀린다. 잠긴 상태에서 누르면 숨기지 않고, 끄는 중에 잠기면 바로 다시 보이며 그 드래그 동안에는 잠금을 풀어도 다시 숨기지 않는다. 움직이지 않은 클릭은 숨기지 않는다",
+    "Windows·macOS 드래그 눈 숨김 검증 / Windows·macOS 실기가 없어 Linux 가상 화면(Xephyr + metacity)에서 WidgetPage의 Linux 제외 조건만 임시로 뺀 빌드로 위젯 창 안 .snowflake 수를 확인(임시 변경은 되돌리고 다시 빌드, 커밋하지 않음) / 시작 24, 누르기만 24, 움직이는 중 0, 놓으면 24, 클릭만 24. 끄는 중 잠금 24·잠긴 채 이동 24·잠금 해제 후 계속 눌러도 24·놓은 뒤 24. 잠긴 상태에서 누르고 이동 24(창 위치 그대로). 끄는 중 우클릭 0→24. 끄는 중 다른 창(xev)으로 포커스 이동 0→24 / 성공. 실제 Windows·macOS 화면은 미확인",
+    "Windows·macOS 반영 후 npm run typecheck, npm test(152개, renderer 컴포넌트 단위 테스트 환경은 저장소에 없음), npm run build, node --test scripts/branch-guard.test.mjs scripts/after-pack-linux.test.mjs(12+6개), git diff --check / 성공"
   ],
-  "handoff": "base=develop d1f0554. PR: https://github.com/yonguki1992/tree-on-desk/pull/23. 용욱님 실기 피드백(Linux 드래그 시 눈 창 딜레이)을 드래그 중 눈 창 숨김으로 반영했다. 다음 행동: 로컬 Codex 재검토, 용욱님 실기에서 드래그 체감 확인 후 병합 판단."
+  "handoff": "base=develop d1f0554. PR: https://github.com/yonguki1992/tree-on-desk/pull/23. 용욱님 실기 피드백(Linux 드래그 시 눈 창 딜레이)을 드래그 중 눈 창 숨김으로 반영하고, 같은 연출을 Windows·macOS에도 적용했다. 다음 행동: 로컬 Codex 재검토, 용욱님 실기에서 3개 OS 드래그 체감 확인 후 병합 판단."
 }
