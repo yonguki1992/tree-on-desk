@@ -1,7 +1,7 @@
 {
   "id": "T015",
   "title": "Linux 창 아이콘과 0.3.2 버전 갱신",
-  "status": "review",
+  "status": "done",
   "owner": "claude",
   "branch": "fix/T015-linux-window-icon",
   "dependsOn": [
