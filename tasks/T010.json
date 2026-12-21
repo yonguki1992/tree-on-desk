@@ -1,7 +1,7 @@
 {
   "id": "T010",
   "title": "릴리스 0.2.0 버전 갱신",
-  "status": "review",
+  "status": "done",
   "owner": "claude",
   "branch": "feat/T010-release-0.2.0",
   "dependsOn": [
