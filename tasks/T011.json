@@ -1,7 +1,7 @@
 {
   "id": "T011",
   "title": "3대 OS 실기 테스트 피드백 반영: 최소 크기 140px·기본값 변경·Linux 눈 내리기 창·앱 이름",
-  "status": "in_progress",
+  "status": "review",
   "owner": "claude",
   "branch": "feat/T011-size-defaults-linux-snow",
   "dependsOn": [
@@ -56,7 +56,8 @@
     "용욱님 추가 요청(agy 전달): 배포본에서 개발자 도구를 비활성화한다. src/main/windows.ts createWindow의 webPreferences에 devTools: !app.isPackaged를 넣어 위젯·편집·사용법·눈 창 모두에 적용했다",
     "P2-1 반영: 눈 창마다 첫 표시 여부(shown)와 드래그 숨김(hidden)을 함께 두고 show 이벤트를 계속 구독한다. 드래그 중 첫 표시가 도착하면 다시 hide하고, 표시 전 창에는 hide·showInactive를 보내지 않아 놓은 뒤에도 ready-to-show가 표시하게 둔다. 숨긴 창이 따로 닫히면 그 창의 기록과 함께 버린다. P3-1 반영: 드래그 상태에 실제로 창을 옮겼는지(moved)를 두고 moved일 때만 숨긴다(끄는 중 크기 변경으로 기준을 다시 잡아도 유지). P2-2 반영: useTreeInteraction의 첫 이동 대기 좌표를 ref로 옮겨 잠금되면 moving과 함께 비운다. P3-2 반영: acceptance의 Linux 눈 창 문구를 드래그 중 숨김·요청 생략·놓을 때 복귀로 고쳤다",
     "반영 후 npm run typecheck, npm test(155개, 신규·수정: 첫 표시가 드래그 중 늦게 오면 다시 숨기고 놓으면 보임, 표시 전 창은 놓아도 showInactive 없이 첫 표시를 기다림, 숨긴 창이 따로 닫히면 새 창은 첫 표시를 기다림, 이동 없이 누른 채 테마·조명 변경 시 숨기지 않음), npm run build(out/main/index.js에 devTools 반영 확인), node --test scripts/branch-guard.test.mjs scripts/after-pack-linux.test.mjs(12+6개), git diff --check / Linux Mint 22.3(X11), Node v24.22.1, Electron 45.7.0 / 성공",
-    "반영 후 Linux 가상 화면 E2E / Xephyr + metacity, WidgetPage의 Linux 제외 조건만 임시로 뺀 빌드(되돌린 뒤 다시 빌드, 커밋하지 않음)로 Linux 눈 창과 위젯 창 눈 레이어를 함께 확인 / 누른 채 이동 없이 테마·조명 변경: 눈 창 IsViewable·위젯 눈송이 24·Unmap 0회. 누른 뒤 첫 이동 전 잠금→해제→이동: 위젯 위치 그대로·눈 창 IsViewable·위젯 눈송이 24·Unmap 0회. 일반 드래그: 이동 중 눈 창 IsUnMapped·위젯 눈송이 0, 놓으면 두 창 같은 자리·SKIP_TASKBAR·ABOVE·위젯 눈송이 24·포커스 위젯·클릭 없이 Ctrl+= 140→154. 누른 채 눈을 켜 창을 만들자마자 이동(4회): 드래그 동안 새 눈 창 IsUnMapped 유지(0.6초 뒤에도), 놓으면 같은 자리·IsViewable·SKIP_TASKBAR·ABOVE / 성공. 첫 표시가 드래그 중 도착했는지는 X11에서 직접 관측하지 못했고 단위 테스트로 확인한다. 배포본 개발자 도구 비활성화는 패키징 실행을 하지 않아 실기 미확인"
+    "반영 후 Linux 가상 화면 E2E / Xephyr + metacity, WidgetPage의 Linux 제외 조건만 임시로 뺀 빌드(되돌린 뒤 다시 빌드, 커밋하지 않음)로 Linux 눈 창과 위젯 창 눈 레이어를 함께 확인 / 누른 채 이동 없이 테마·조명 변경: 눈 창 IsViewable·위젯 눈송이 24·Unmap 0회. 누른 뒤 첫 이동 전 잠금→해제→이동: 위젯 위치 그대로·눈 창 IsViewable·위젯 눈송이 24·Unmap 0회. 일반 드래그: 이동 중 눈 창 IsUnMapped·위젯 눈송이 0, 놓으면 두 창 같은 자리·SKIP_TASKBAR·ABOVE·위젯 눈송이 24·포커스 위젯·클릭 없이 Ctrl+= 140→154. 누른 채 눈을 켜 창을 만들자마자 이동(4회): 드래그 동안 새 눈 창 IsUnMapped 유지(0.6초 뒤에도), 놓으면 같은 자리·IsViewable·SKIP_TASKBAR·ABOVE / 성공. 첫 표시가 드래그 중 도착했는지는 X11에서 직접 관측하지 못했고 단위 테스트로 확인한다. 배포본 개발자 도구 비활성화는 패키징 실행을 하지 않아 실기 미확인",
+    "로컬 Codex 최종 재검토(4d0aeb4729dfce82d05207087e5f9a387285f00a): https://github.com/yonguki1992/tree-on-desk/pull/23#issuecomment-7906621169. 이전 P2 2건·P3 2건 해결, DevTools 변경 확인, 신규 지적 없음, 검토 완료·사용자 판단 대기"
   ],
-  "handoff": "base=develop d1f0554. PR: https://github.com/yonguki1992/tree-on-desk/pull/23. 로컬 Codex 재검토(43b6ba5)의 P2 2건·P3 2건과 배포본 개발자 도구 비활성화를 반영했다. 다음 행동: 로컬 Codex 최종 재검토 → 지적이 없으면 review 복귀·CI 확인 → 용욱님 병합 판단."
+  "handoff": "base=develop d1f0554. PR: https://github.com/yonguki1992/tree-on-desk/pull/23. 로컬 Codex 최종 재검토(4d0aeb4)에서 이전 지적 4건 해결·DevTools 변경 확인·신규 지적 없음. 다음 행동: 용욱님 병합 판단."
 }
