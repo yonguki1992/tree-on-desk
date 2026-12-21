@@ -3,9 +3,12 @@ import { test } from 'node:test'
 import type { MenuItemConstructorOptions } from 'electron'
 import type { WidgetState } from '../shared/types.ts'
 import { DEFAULT_WIDGET_STATE } from '../shared/widgetState.ts'
-import { menuTemplate } from './menuTemplate.ts'
+import { type AutoLaunchItem, menuTemplate } from './menuTemplate.ts'
 
-function open(state: Partial<WidgetState> = {}) {
+function open(
+  state: Partial<WidgetState> = {},
+  autoLaunch: AutoLaunchItem = { supported: true, enabled: false }
+) {
   const calls: unknown[] = []
   const items = menuTemplate(
     { ...DEFAULT_WIDGET_STATE, ...state },
@@ -13,8 +16,10 @@ function open(state: Partial<WidgetState> = {}) {
       update: (patch) => calls.push(patch),
       openEditor: () => calls.push('editor'),
       openOnboarding: () => calls.push('onboarding'),
+      setAutoLaunch: (enabled) => calls.push({ autoLaunch: enabled }),
       quit: () => calls.push('quit')
-    }
+    },
+    autoLaunch
   )
   const flat = items.flatMap((item) =>
     Array.isArray(item.submenu) ? (item.submenu as MenuItemConstructorOptions[]) : [item]
@@ -24,7 +29,12 @@ function open(state: Partial<WidgetState> = {}) {
     ;(item!.click as () => void)()
     return calls.at(-1)
   }
-  return { flat, click, checked: flat.filter((item) => item.checked).map((item) => item.label) }
+  return {
+    flat,
+    click,
+    calls,
+    checked: flat.filter((item) => item.checked).map((item) => item.label)
+  }
 }
 
 test('현재 상태를 선택 표시로 보여 준다', () => {
@@ -93,4 +103,32 @@ test('눈 효과는 각각 켜고 끄며 모두 켜기·끄기는 바꿀 것이 
   assert.deepEqual(on.click('눈 내리기'), { snowfall: false })
   assert.deepEqual(on.click('트리에 눈 덮기'), { treeSnow: false })
   assert.deepEqual(on.click('모두 끄기'), { snowfall: false, treeSnow: false })
+})
+
+test('시작 시 자동 실행은 위치 잠금 아래에서 OS 상태를 보여 주고 반대로 바꾼다', () => {
+  const off = open()
+  const labels = off.flat.map((item) => item.label)
+  assert.equal(labels.indexOf('시작 시 자동 실행'), labels.indexOf('위치 잠금') + 1)
+  assert.ok(!off.checked.includes('시작 시 자동 실행'))
+  assert.deepEqual(off.click('시작 시 자동 실행'), { autoLaunch: true })
+  const on = open({}, { supported: true, enabled: true })
+  assert.ok(on.checked.includes('시작 시 자동 실행'))
+  assert.deepEqual(on.click('시작 시 자동 실행'), { autoLaunch: false })
+})
+
+test('자동 실행을 쓸 수 없으면 항목을 비활성화하고 눌러도 바꾸지 않는다', () => {
+  const { flat, click, calls, checked } = open({}, { supported: false, enabled: true })
+  const item = flat.find((candidate) => candidate.label === '시작 시 자동 실행')!
+  assert.equal(item.enabled, false)
+  assert.ok(!checked.includes('시작 시 자동 실행'))
+  click('시작 시 자동 실행')
+  assert.deepEqual(calls, [])
+})
+
+test('자동 실행 상태를 읽지 못하면 체크하지 않고 확인 불가로 표시하며, 누르면 켜기를 요청해 다시 확인하게 한다', () => {
+  const { flat, click, checked } = open({}, { supported: true, enabled: null })
+  const item = flat.find((candidate) => candidate.label === '시작 시 자동 실행 (상태 확인 불가)')!
+  assert.equal(item.enabled, true)
+  assert.ok(!checked.includes(item.label))
+  assert.deepEqual(click('시작 시 자동 실행 (상태 확인 불가)'), { autoLaunch: true })
 })

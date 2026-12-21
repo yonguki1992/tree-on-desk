@@ -1,6 +1,8 @@
+import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { app, screen } from 'electron'
 import ElectronStore from 'electron-store'
+import { createAutoLaunch } from './autoLaunch.ts'
 import { broadcastState, registerIpc } from './ipc.ts'
 import { createOnboardingController } from './onboardingController.ts'
 import { createWidgetStore, logFailure, preserveSavedFile } from './store.ts'
@@ -53,12 +55,23 @@ function start(): void {
       markSeen: () => logFailure(() => tree.update({ hasSeenOnboarding: true })),
       isQuitting
     })
-    const commonMenu = createCommonMenu(store.get, {
-      update: tree.update,
-      openEditor: () => openEditorWindow(tree.window()?.getBounds(), tree.setEditorOpen),
-      openOnboarding: onboarding.open,
-      quit: () => app.quit()
-    })
+    const commonMenu = createCommonMenu(
+      store.get,
+      {
+        update: tree.update,
+        openEditor: () => openEditorWindow(tree.window()?.getBounds(), tree.setEditorOpen),
+        openOnboarding: onboarding.open,
+        quit: () => app.quit()
+      },
+      createAutoLaunch({
+        platform: process.platform,
+        isPackaged: app.isPackaged,
+        env: process.env,
+        homedir: homedir(),
+        userData: app.getPath('userData'),
+        app
+      })
+    )
     menu = commonMenu
     registerIpc(store, tree, commonMenu.popup, isEditorFrame)
     openTree()
