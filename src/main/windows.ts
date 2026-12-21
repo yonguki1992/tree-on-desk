@@ -1,10 +1,27 @@
 import { join } from 'node:path'
-import { app, BrowserWindow, dialog, screen } from 'electron'
+import { app, BrowserWindow, dialog, type NativeImage, nativeImage, screen } from 'electron'
 import type { BrowserWindowConstructorOptions, WebFrameMain } from 'electron'
 import type { WidgetState } from '../shared/types.ts'
 import { clampToWorkArea, fitSize, positionBeside, type Rect, treeWindowSize } from './position.ts'
 
 type Route = '/' | '/editor' | '/onboarding' | '/snowfall'
+
+let linuxIcon: NativeImage | undefined | null = null
+
+/**
+ * Linux는 창 아이콘(_NET_WM_ICON)을 실행 파일에서 가져오지 않아, 지정하지 않으면 작업 표시줄·창 전환기에 기본 아이콘이 보인다.
+ * 배포본은 extraResources로 넣은 icon.png, 개발 중에는 저장소의 build/icon.png를 한 번만 읽는다. 읽지 못하면 아이콘 없이 연다.
+ */
+function windowIcon(): NativeImage | undefined {
+  if (process.platform !== 'linux') return undefined
+  if (linuxIcon !== null) return linuxIcon
+  const file = app.isPackaged ? join(process.resourcesPath, 'icon.png') : join(app.getAppPath(), 'build', 'icon.png')
+  const image = nativeImage.createFromPath(file)
+  if (image.isEmpty()) console.error('창 아이콘을 읽지 못했습니다.', file)
+  // 원본 1024px를 그대로 넘기면 창마다 4MB짜리 X11 속성이 된다. 정수배로 줄여 도트를 유지한다.
+  linuxIcon = image.isEmpty() ? undefined : image.resize({ width: 256, height: 256, quality: 'good' })
+  return linuxIcon
+}
 
 /** 같은 renderer 번들을 해시 라우트로 나눠 쓰는 창을 만든다. inactive면 포커스를 가져가지 않고 표시한다. */
 function createWindow(
@@ -12,8 +29,10 @@ function createWindow(
   options: BrowserWindowConstructorOptions,
   inactive = false
 ): BrowserWindow {
+  const icon = windowIcon()
   const win = new BrowserWindow({
     show: false,
+    ...(icon ? { icon } : {}),
     ...options,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),

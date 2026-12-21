@@ -13,6 +13,9 @@ asar: true
 extraResources:
   - from: resources/tray
     to: tray
+  # Linux 창 아이콘(src/main/windows.ts). Windows·macOS는 실행 파일 아이콘을 쓰므로 읽지 않는다.
+  - from: build/icon.png
+    to: icon.png
 afterPack: scripts/after-pack-linux.mjs
 publish: null
 
@@ -44,3 +47,7 @@ linux:
   category: Utility
   icon: build/icon.png
   synopsis: 데스크톱 크리스마스 트리 위젯
+  desktop:
+    entry:
+      # 실제 창의 WM_CLASS는 "tree-on-desk", "tree-on-desk"다(xprop으로 확인). 기본값(productName)이면 창과 항목이 연결되지 않는다.
+      StartupWMClass: tree-on-desk
