@@ -1,7 +1,7 @@
 {
   "id": "HF001",
   "title": "Windows 릴리스 빌드의 Linux 자동 실행 테스트 건너뛰기",
-  "status": "review",
+  "status": "done",
   "owner": "claude",
   "branch": "hotfix/HF001-win-linux-test-skip",
   "dependsOn": [
