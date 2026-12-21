@@ -1,7 +1,7 @@
 {
   "id": "T011",
   "title": "3대 OS 실기 테스트 피드백 반영: 최소 크기 140px·기본값 변경·Linux 눈 내리기 창·앱 이름",
-  "status": "review",
+  "status": "done",
   "owner": "claude",
   "branch": "feat/T011-size-defaults-linux-snow",
   "dependsOn": [
